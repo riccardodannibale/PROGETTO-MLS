@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 UPSTREAM_DIR="${MODELXRAY_UPSTREAM_DIR:-$HOME/upstream/ModelXRay-a880e33}"
 VENV="${MODELXRAY_VENV:-$HOME/.venvs/modelxray-cpu}"
 EXPECTED_COMMIT="a880e332f556fc71faf8d3753931005d5d019339"
@@ -27,14 +26,21 @@ fi
 echo "[1/6] Installing managed CPython 3.11.9 via uv"
 uv python install 3.11.9
 
-echo "[2/6] Creating isolated venv at $VENV"
-mkdir -p "$(dirname "$VENV")"
-if [ -e "$VENV" ]; then
-  echo "ERROR: target environment already exists: $VENV" >&2
-  echo "To recreate intentionally, rename/remove that directory yourself, then rerun." >&2
+echo "[2/6] Reusing or creating isolated venv at $VENV"
+if [ -x "$VENV/bin/python" ]; then
+  EXISTING_VERSION="$("$VENV/bin/python" -c 'import platform; print(platform.python_version())')"
+  if [ "$EXISTING_VERSION" != "3.11.9" ]; then
+    echo "ERROR: existing venv uses Python $EXISTING_VERSION, expected 3.11.9: $VENV" >&2
+    exit 1
+  fi
+  echo "Reusing existing Python $EXISTING_VERSION environment."
+elif [ -e "$VENV" ]; then
+  echo "ERROR: target path exists but is not a usable venv: $VENV" >&2
   exit 1
+else
+  mkdir -p "$(dirname "$VENV")"
+  uv venv --python 3.11.9 "$VENV"
 fi
-uv venv --python 3.11.9 "$VENV"
 
 echo "[3/6] Installing pinned non-framework requirements from upstream"
 TMP_REQ="$(mktemp)"
@@ -51,9 +57,16 @@ uv pip install --python "$VENV/bin/python" \
   "torch==2.4.0" "torchvision==0.19.0" "torchaudio==2.4.0" \
   --index-url https://download.pytorch.org/whl/cpu
 
-echo "[6/6] Installing upstream project + GHRP package in editable mode (external checkout only)"
+echo "[6/6] Installing vendored GHRP package in editable mode (external checkout only)"
+# The upstream artifact vendors GHRP source under external_code/ghrp but omits
+# the nested .git metadata. Its setup.py uses setuptools-scm, so version
+# inference otherwise fails. This environment variable supplies packaging
+# metadata only; it does not modify any source file or runtime behavior.
+SETUPTOOLS_SCM_PRETEND_VERSION_FOR_NEURIPS_2022_GENERATIVE_HYPER_REPRESENTATIONS=0.0.0 \
+  uv pip install --python "$VENV/bin/python" -e "$UPSTREAM_DIR/external_code/ghrp"
+
+# Install Model X-Ray after GHRP, keeping both editable installs outside this repo.
 uv pip install --python "$VENV/bin/python" -e "$UPSTREAM_DIR"
-uv pip install --python "$VENV/bin/python" -e "$UPSTREAM_DIR/external_code/ghrp"
 
 echo
 echo "=== Dependency consistency ==="
@@ -65,13 +78,16 @@ echo "=== Import / device verification ==="
 import sys
 import tensorflow as tf
 import torch
+import ghrp
+import model_xray
 
 print("Python:", sys.version)
 print("TensorFlow:", tf.__version__)
 print("TensorFlow GPUs:", tf.config.list_physical_devices("GPU"))
 print("PyTorch:", torch.__version__)
 print("PyTorch CUDA available:", torch.cuda.is_available())
-print("PyTorch CUDA build:", torch.version.cuda)
+print("GHRP package:", ghrp.__file__)
+print("Model X-Ray package:", model_xray.__file__)
 
 assert sys.version_info[:2] == (3, 11), "Expected Python 3.11"
 assert tf.__version__.startswith("2.15."), "Expected TensorFlow 2.15.x"
