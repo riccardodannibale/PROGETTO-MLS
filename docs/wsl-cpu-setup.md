@@ -126,11 +126,18 @@ wget -c "https://zenodo.org/records/6634139/files/dataset_stl_small_seed.pt?down
 echo "afd64c690e8888a10d31dfed4eadda78  dataset_stl_small_seed.pt" | md5sum -c -
 ```
 
-Then load it one at a time in the CPU venv and inspect the object structure and split cardinalities before extracting weights:
+The user has now verified CPU imports and downloaded this file. The exact byte size is 1,555,241,577 and the published MD5 `afd64c690e8888a10d31dfed4eadda78` passed. GHRP and Model X-Ray import from the pinned external checkout, and `uv pip check` reports all 113 packages compatible.
+
+Next, inspect the serialized structure and run `__get_weights__()` on one split only. Capture peak RSS; do not extract all splits or concatenate zoos yet:
 
 ```bash
 source "$HOME/.venvs/modelxray-cpu/bin/activate"
-python - <<'PY'
+export OMP_NUM_THREADS=2
+export OPENBLAS_NUM_THREADS=2
+export MKL_NUM_THREADS=2
+cd "$HOME/data/modelxray/preprocessed_stl10"
+
+/usr/bin/time -v python - <<'PY'
 from pathlib import Path
 import gc
 import torch
@@ -139,22 +146,37 @@ p = Path.home() / "data/modelxray/preprocessed_stl10/dataset_stl_small_seed.pt"
 ds = torch.load(p, map_location="cpu", weights_only=False)
 print("container:", type(ds).__name__)
 print("keys:", list(ds.keys()))
+
 for split in ("trainset", "valset", "testset"):
     part = ds[split]
-    print(split, type(part).__name__, "len=", len(part),
-          "has __get_weights__=", hasattr(part, "__get_weights__"))
-    if hasattr(part, "__dict__"):
-        print("  attrs:", list(vars(part).keys()))
-    w = part.__get_weights__()
-    print("  weights:", tuple(w.shape), w.dtype)
-    del w
-    gc.collect()
-del ds
+    print(f"{split}: class={type(part).__name__}, len={len(part)}, "
+          f"mode={getattr(part, 'mode', None)}, "
+          f"has_get_weights={hasattr(part, '__get_weights__')}")
+    for attr in ("data_in", "data_out", "weights_in"):
+        value = getattr(part, attr, None)
+        if value is not None:
+            print(f"  {attr}: type={type(value).__name__}, len={len(value)}")
+    if hasattr(part, "data_in") and len(part.data_in):
+        first = part.data_in[0]
+        if isinstance(first, dict):
+            print("  first checkpoint keys:", list(first.keys())[:12])
+            for key, value in list(first.items())[:4]:
+                if torch.is_tensor(value):
+                    print(f"    {key}: shape={tuple(value.shape)}, dtype={value.dtype}")
+
+# Controlled extraction smoke test: test split only.
+part = ds["testset"]
+weights = part.__get_weights__()
+print("TEST WEIGHTS:", tuple(weights.shape), weights.dtype,
+      f"{weights.numel() * weights.element_size() / 1024**2:.2f} MiB")
+assert weights.ndim == 2 and weights.dtype == torch.float32
+del weights, part, ds
 gc.collect()
+print("SINGLE-SPLIT EXTRACTION PASS")
 PY
 ```
 
-Record stdout and peak memory. This loads a 1.45 GiB pickle: use only the trusted Zenodo artifact, with `weights_only=False` required for its custom dataset classes. Do not load multiple preprocessed files together yet.
+This pickle contains trusted custom classes, so `weights_only=False` is necessary after the published checksum passes. Do not run this with other large jobs in WSL. If peak memory is close to the 7.6 GiB WSL limit or the process is killed, stop and send the log; do not retry by changing system memory settings blindly. The seed zoo is still only a compatibility probe, not yet the declared full D1 population.
 
 The full D1 population choice remains to be checked against the pinned 2026 artifact: current raw inventory is 6,120 trial directories (2,560 fixed-hyperparameter seeds + 2,560 random-hyperparameter seeds + 1,000 uniform seeds), each with 51 checkpoints. The 2024 preprint's approximate 50,000 count and the current artifact's approximate 5,000 count are not yet reconciled. The current raw download script fetches all three zoos, but the compile entry point does not aggregate them and defaults to a non-existent `stl10` path. Any integration/aggregation adapter must live in this MLS repository; never patch the external upstream checkout for convenience.
 

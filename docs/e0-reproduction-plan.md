@@ -124,3 +124,18 @@ E0 non è “completato” quando gli script terminano. Per ogni esperimento si 
 6. commit che registra script MLS di supporto e report di replica, senza copiare codice upstream.
 
 Una replica può essere dichiarata parziale se una condizione non è riproducibile, purché la deviazione sia esplicita.
+
+
+## D1 progress update — 2026-12-14 17:27 Europe/Rome
+
+Environment checks now confirmed by the user:
+- TensorFlow 2.15.1; PyTorch 2.4.0+cpu.
+- GHRP and Model X-Ray both import from the pinned external checkout.
+- `uv pip check`: all 113 packages compatible.
+
+Zenodo preprocessed STL10 record 6634139:
+- `dataset_stl_small_seed.pt` downloaded to `$HOME/data/modelxray/preprocessed_stl10/`.
+- Exact file size 1,555,241,577 bytes.
+- MD5 `afd64c690e8888a10d31dfed4eadda78` verified successfully.
+
+Next gate: inspect the preprocessed pickle one split at a time and invoke `__get_weights__()` only for a controlled single-split test. Capture output dimensions/dtype and peak RSS. Do not yet create a full merged cache, download the other large preprocessed files, or launch any Exp 1 training. The seed zoo is a compatibility probe, not yet the declared full D1 population.

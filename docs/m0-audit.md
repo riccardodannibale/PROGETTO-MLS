@@ -88,3 +88,38 @@ The current pinned upstream `REPRODUCING.md` describes D1 as approximately 5,000
 - [ ] Build and validate the benign D1 `weights.npy` cache.
 - [ ] Run reduced real-data OSL/FSL check.
 - [ ] Run full original Exp 1 protocol and compare with the current journal artifact.
+
+
+## 13. CPU environment and first preprocessed artifact integrity check (2026-12-14)
+
+User-executed checks from WSL:
+
+- `tensorflow==2.15.1`, `torch==2.4.0+cpu`.
+- `import tensorflow as tf, torch, ghrp, model_xray` succeeded.
+- `ghrp` resolved to `$HOME/upstream/ModelXRay-a880e33/external_code/ghrp/src/ghrp/__init__.py`.
+- `model_xray` resolved to `$HOME/upstream/ModelXRay-a880e33/model_xray/__init__.py`.
+- `uv pip check` reported all 113 packages compatible.
+
+The first preprocessed small-STL10 artifact was downloaded from Zenodo record 6634139:
+
+- File: `$HOME/data/modelxray/preprocessed_stl10/dataset_stl_small_seed.pt`
+- Exact downloaded size: 1,555,241,577 bytes (reported by wget as 1.45 GiB).
+- Published and verified MD5: `afd64c690e8888a10d31dfed4eadda78`.
+- The download completed with HTTP 200 and `md5sum -c` returned `OK`.
+
+The artifact has not yet been loaded with `torch.load`; its split structure, cardinalities and `__get_weights__()` behavior remain to be verified. No weights array has been created and no training has run.
+
+### Updated D1 gate
+
+- [x] CPU imports for TensorFlow, PyTorch, GHRP and Model X-Ray verified.
+- [x] CPU environment dependency check passed (113 packages).
+- [x] Smallest preprocessed STL10 seed artifact downloaded.
+- [x] Published MD5 verified.
+- [ ] Inspect serialized preprocessed dataset and split metadata.
+- [ ] Run `__get_weights__()` on one split as a controlled extraction smoke test; record output shape/dtype and peak RSS.
+- [ ] Establish which preprocessed zoo(s) and epoch/checkpoint units match journal 2026 D1.
+- [ ] Resolve upstream download/compile layout mismatch in the MLS project only.
+- [ ] Build D1 `weights.npy` cache with provenance manifest.
+- [ ] Run reduced real-data OSL/FSL check.
+- [ ] Run full original Exp 1 protocol and compare with journal artifact.
+
