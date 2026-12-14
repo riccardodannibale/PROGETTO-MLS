@@ -224,3 +224,18 @@ Next:
 - Download the two remaining preprocessed STL10 files (fixed and random hyperparameter configurations), verify MD5, and inspect serialization header before loading.
 - Audit each artifact against the corresponding raw root, using memory mapping only if its torch serialization format supports it.
 - Then inspect how to construct the single stl10/dataset.pt expected by the pinned Model X-Ray compiler. Do not merge the three splits or build final weights.npy until ordering and partition semantics are understood.
+
+
+## Memory-safe metadata audit option
+
+The D1 path audit now accepts --mmap for preprocessed artifacts saved in PyTorch's newer ZIP serialization format. First inspect the first four bytes of a downloaded file; ZIP-format files begin with PK followed by ZIP signature bytes. Do not pass --mmap to legacy-format PyTorch checkpoint files, because torch.load will reject mmap for those.
+
+Example:
+```bash
+python scripts/diagnostics/audit_d1_trial_path_mapping.py \
+  --dataset "$HOME/data/modelxray/preprocessed_stl10/dataset_stl_small_hyp_fix.pt" \
+  --raw-root "$HOME/data/modelxray/ghrp_zoos/tune_zoo_stl_small_hyperparameter_10_fixed_seeds" \
+  --mmap
+```
+
+This option memory-maps tensor storages and is intended for path/epoch metadata checks that do not access the full tensor contents. It does not guarantee low peak memory for subsequent vectorization.

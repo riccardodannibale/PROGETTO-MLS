@@ -37,6 +37,10 @@ def main() -> int:
         / "data/modelxray/ghrp_zoos/tune_zoo_stl_small_uniform",
     )
     parser.add_argument("--expected-epochs", type=int, nargs="+", default=list(range(51)))
+    parser.add_argument(
+        "--mmap", action="store_true",
+        help="Memory-map tensor storages; requires a torch.save ZIP-format file.",
+    )
     args = parser.parse_args()
 
     if not args.dataset.is_file():
@@ -47,7 +51,9 @@ def main() -> int:
     print(f"Preprocessed dataset: {args.dataset}")
     print(f"Raw zoo root:         {args.raw_root}")
     print("Loading GHRP metadata (no weight vectorization)...")
-    dataset = torch.load(args.dataset, map_location="cpu", weights_only=False)
+    dataset = torch.load(
+        args.dataset, map_location="cpu", weights_only=False, mmap=args.mmap
+    )
 
     raw_names = {
         p.name for p in args.raw_root.iterdir()
