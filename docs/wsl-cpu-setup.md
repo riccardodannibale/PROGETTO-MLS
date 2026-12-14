@@ -204,3 +204,26 @@ The upstream runner's seed argument is not proof of deterministic TensorFlow/Pyt
 ## Screenshot policy for this stage
 
 No screenshot is required yet. Once the cached plots and the local synthetic GF check both pass, capture one relevant evidence screenshot showing actual shell commands and generated GF shape/output path. Keep synthetic diagnostics distinct from scientific figures and detector results.
+
+
+### Legacy import namespace required by preprocessed GHRP pickle
+
+The first verified preprocessed STL10 file serialized legacy module paths such as `checkpoints_to_datasets.dataset_base`. The installed editable package is available under `ghrp.checkpoints_to_datasets`, which alone does not satisfy those pickled module names.
+
+Before loading the pickle, make the vendored GHRP package directory an additional import root in the active shell:
+
+```bash
+export UPSTREAM_DIR="$HOME/upstream/ModelXRay-a880e33"
+export GHRP_LEGACY_ROOT="$UPSTREAM_DIR/external_code/ghrp/src/ghrp"
+export PYTHONPATH="$GHRP_LEGACY_ROOT${PYTHONPATH:+:$PYTHONPATH}"
+
+python - <<'PY'
+import checkpoints_to_datasets.dataset_base as legacy
+import ghrp.checkpoints_to_datasets.dataset_base as packaged
+print("legacy:", legacy.__file__)
+print("packaged:", packaged.__file__)
+print("class:", legacy.ModelDatasetBase)
+PY
+```
+
+This is an environment-only compatibility path; do not modify vendored or upstream source. If the import check passes, retry the one-file load/extract test. If it fails, stop and retain the traceback. The first unpickle attempt reached the missing class path with maximum RSS 733,128 KiB, so it was not killed by the WSL memory limit.

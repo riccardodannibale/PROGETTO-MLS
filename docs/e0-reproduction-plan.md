@@ -139,3 +139,10 @@ Zenodo preprocessed STL10 record 6634139:
 - MD5 `afd64c690e8888a10d31dfed4eadda78` verified successfully.
 
 Next gate: inspect the preprocessed pickle one split at a time and invoke `__get_weights__()` only for a controlled single-split test. Capture output dimensions/dtype and peak RSS. Do not yet create a full merged cache, download the other large preprocessed files, or launch any Exp 1 training. The seed zoo is a compatibility probe, not yet the declared full D1 population.
+
+
+## D1 update — legacy GHRP pickle import (2026-12-14)
+
+The first `torch.load` attempt on the checksum-verified `dataset_stl_small_seed.pt` failed before extraction with `ModuleNotFoundError: No module named 'checkpoints_to_datasets'`. The serialized objects use the legacy top-level module name documented in Model Zoo's loader notebook; the vendored source is also installed under `ghrp.checkpoints_to_datasets`. This is an import-root issue, not evidence of archive corruption or memory exhaustion (max RSS 733,128 KiB; no swap; Python exited normally with status 1).
+
+Next: add `$HOME/upstream/ModelXRay-a880e33/external_code/ghrp/src/ghrp` to `PYTHONPATH`, test the top-level import without loading a pickle, then rerun the one-file / one-split extraction test. No upstream source modification.

@@ -123,3 +123,47 @@ The artifact has not yet been loaded with `torch.load`; its split structure, car
 - [ ] Run reduced real-data OSL/FSL check.
 - [ ] Run full original Exp 1 protocol and compare with journal artifact.
 
+
+
+## 14. First preprocessed-pickle load attempt — legacy GHRP import namespace (2026-12-14)
+
+The user ran the controlled load of `dataset_stl_small_seed.pt` after synchronizing project commit `5539797`. The process failed at `torch.load(..., weights_only=False)` with:
+
+```
+ModuleNotFoundError: No module named 'checkpoints_to_datasets'
+```
+
+This occurred during pickle global/class resolution, before split inspection or weight extraction. The artifact had already passed its Zenodo MD5 check. The error indicates a Python import-namespace mismatch: the serialized GHRP classes refer to the legacy top-level package `checkpoints_to_datasets`, while the installed source is normally importable as `ghrp.checkpoints_to_datasets`. The Model Zoo notebook uses imports from `checkpoints_to_datasets.dataset_base`, confirming this legacy top-level namespace.
+
+The `/usr/bin/time -v` output reported maximum RSS 733,128 KiB, zero swaps, and exit status 1. This was not an OOM kill; memory behavior during a successful unpickle and weight extraction is still unknown.
+
+### Next safe import-path check
+
+Before retrying `torch.load`, expose the vendored GHRP package directory itself as a Python import root (not merely the `src` directory):
+
+```bash
+export UPSTREAM_DIR="$HOME/upstream/ModelXRay-a880e33"
+export GHRP_LEGACY_ROOT="$UPSTREAM_DIR/external_code/ghrp/src/ghrp"
+export PYTHONPATH="$GHRP_LEGACY_ROOT${PYTHONPATH:+:$PYTHONPATH}"
+
+python - <<'PY'
+import checkpoints_to_datasets.dataset_base as legacy
+import ghrp.checkpoints_to_datasets.dataset_base as packaged
+print("legacy module:", legacy.__file__)
+print("packaged module:", packaged.__file__)
+print("legacy ModelDatasetBase:", legacy.ModelDatasetBase)
+PY
+```
+
+If this import-only check passes, retry the same one-file pickle inspection under `/usr/bin/time -v`, with only the test split passed to `__get_weights__()`. Do not edit the installed GHRP source, the Model X-Ray checkout, or the Zenodo pickle. If import-only check fails, capture the complete traceback and stop before another unpickle attempt.
+
+### Current gate status
+
+- [x] Environment and dependency imports.
+- [x] Preprocessed seed artifact downloaded and MD5 verified.
+- [x] Controlled first load attempt executed; failure identified as missing legacy top-level import.
+- [ ] Make legacy package namespace importable via environment-only `PYTHONPATH`.
+- [ ] Load serialized dataset and inspect split sizes / object types.
+- [ ] Extract the test split weights once and record shape, dtype, elapsed time and peak RSS.
+- [ ] Decide D1 dataset populations and epoch semantics against the original paper/journal protocol.
+- [ ] Build cache, run real-data OSL/FSL, and then full Exp 1.
