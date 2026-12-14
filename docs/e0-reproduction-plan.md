@@ -212,3 +212,15 @@ Next work:
 1. Inspect preprocessed hyperparameter files and verify their metadata against raw directories.
 2. Reconcile the current journal-era reproduction docs with the article's dataset section.
 3. Identify the exact expected stl10/dataset.pt construction and ordering before implementing orchestration only in the MLS repo.
+
+
+## D1 update — likely full population identified; two preprocessed artefacts still to audit
+
+The journal-era pinned REPRODUCING.md describes D1 as approximately 5,000 SCZ STL10 models. The pinned download_zoos.sh explicitly downloads all three small-STL10 sub-zoos (fixed hyperparameter, random hyperparameter, seed). The official ModelZoos/ModelZooDataset project documents exactly these three configurations and publishes separate preprocessed .pt files. The local raw inventory totals 6,120 distinct trial directories / 312,120 saved checkpoint snapshots.
+
+Working hypothesis: the journal-era D1 uses all three sub-zoos (about six thousand independent training trials), not only the 1,000-trial seed/uniform subset. The preprint's “about 50,000” figure is inconsistent and must be preserved as a version/unit discrepancy; the public journal page does not expose enough full-text D1 details to assert the exact count conclusively.
+
+Next:
+- Download the two remaining preprocessed STL10 files (fixed and random hyperparameter configurations), verify MD5, and inspect serialization header before loading.
+- Audit each artifact against the corresponding raw root, using memory mapping only if its torch serialization format supports it.
+- Then inspect how to construct the single stl10/dataset.pt expected by the pinned Model X-Ray compiler. Do not merge the three splits or build final weights.npy until ordering and partition semantics are understood.

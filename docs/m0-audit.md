@@ -368,3 +368,36 @@ The 2026 journal article is the primary target; the public arXiv v1 should be tr
 - [ ] Reproduce the original expected combined-dataset construction, if supported by the journal protocol or authors' code.
 - [ ] Only after population selection, materialize the full benign cache with an exact ordering/provenance manifest.
 - [ ] Run reduced and full original Exp 1 OSL/FSL and its required baselines.
+
+
+## 20. D1 population-source reconciliation — three sub-zoos are the working hypothesis (2026-12-14)
+
+A comparison of the pinned journal-era Model X-Ray reproduction materials and the upstream Model Zoo dataset documentation narrows the D1 ambiguity, but does not yet close it.
+
+Evidence from the pinned Model X-Ray rev branch at commit a880e332f556fc71faf8d3753931005d5d019339:
+- REPRODUCING.md describes D1 as the SCZ STL10 GHRP zoo with approximately 5,000 models.
+- scripts/data_creation/download_zoos.sh downloads all three STL10 small-CNN raw populations: stl_small_hyp_fix, stl_small_hyp_rand, and stl_small_seed.
+- scripts/data_creation/01_create_scz_stl10.py expects a single prepared dataset at $MODELXRAY_GHRP_DIR/stl10/dataset.pt and compiles train/test/val snapshots from that dataset.
+- The three raw populations in the user's local inventory contain 2,560 + 2,560 + 1,000 = 6,120 distinct trial directories.
+
+Evidence from the official ModelZoos/ModelZooDataset documentation:
+- The GHRP collection defines three training-configuration variants: Seed, Hyp-10-fix, and Hyp-10-rand.
+- The STL10 small-CNN preprocessed record provides one .pt dataset for each of those variants.
+- A model training trajectory has 51 stored states (initialization before training plus epochs 1–50); 51 checkpoints per trial must not be counted as 51 independent training runs.
+- The overall corpus-wide count of 50,360 unique models belongs to all 27 model zoos, not to the STL10 SCZ D1 sub-zoo.
+
+Comparison with the paper:
+- The public arXiv v1 (2024), Section IV-C.1, says SCZ has about 50,000 different models. Its unit/scope conflicts with the later journal-era REPRODUCING.md value of approximately 5,000 for D1.
+- The journal article is published in Journal of Information Security and Applications 101 (September 2026), article 104517, DOI 10.1016/j.jisa.2026.104517. The publisher page currently exposes its abstract/highlights but not the complete D1 methods section in the accessible text. Do not claim the exact final-journal trial count from the abstract alone.
+
+Working hypothesis for the next ingestion step:
+- D1 most likely comprises all three STL10 small-CNN sub-zoo configurations, i.e. 6,120 distinct trial directories and 312,120 epoch checkpoint snapshots before filtering.
+- This fits the 2026 reproduction guide's "approximately 5,000 models" and the fact the pinned downloader explicitly fetches all three sub-zoos.
+- This remains a working hypothesis, not a fully confirmed journal protocol. Keep each preprocessed artifact separate until all three have passed format, metadata and raw-path mapping checks. Do not concatenate or create a final cache yet.
+- The 2024 preprint's ≈50,000 count is likely a differing unit/scope (possibly states or a broader collection), but that explanation is not proven. Preserve it as an explicit version discrepancy.
+
+Next:
+1. Download the two outstanding preprocessed files dataset_stl_small_hyp_fix.pt (MD5 af9a4803bda3e88b2bec2bbfa1353240) and dataset_stl_small_hyp_rand.pt (MD5 c2bd869abc6a3276ba95d4ade44b5809) from Zenodo record 6634139.
+2. Check each checksum and file serialization format before attempting to load; the files are about 3.29 and 3.30 GiB and may have a higher peak memory requirement than the seed artifact.
+3. Extend or run the read-only trial-path audit for each corresponding raw directory.
+4. Only after all three pass, reconstruct and document how the original single stl10/dataset.pt is expected to be assembled, including ordering/splits; then produce a cache matching the pinned compiler.
