@@ -146,3 +146,11 @@ Next gate: inspect the preprocessed pickle one split at a time and invoke `__get
 The first `torch.load` attempt on the checksum-verified `dataset_stl_small_seed.pt` failed before extraction with `ModuleNotFoundError: No module named 'checkpoints_to_datasets'`. The serialized objects use the legacy top-level module name documented in Model Zoo's loader notebook; the vendored source is also installed under `ghrp.checkpoints_to_datasets`. This is an import-root issue, not evidence of archive corruption or memory exhaustion (max RSS 733,128 KiB; no swap; Python exited normally with status 1).
 
 Next: add `$HOME/upstream/ModelXRay-a880e33/external_code/ghrp/src/ghrp` to `PYTHONPATH`, test the top-level import without loading a pickle, then rerun the one-file / one-split extraction test. No upstream source modification.
+
+
+## D1 update — legacy pickle namespace check passed (2026-12-14 17:40 Europe/Rome)
+
+The user verified that both the pickle's legacy import name and the installed package name resolve:
+`checkpoints_to_datasets.dataset_base` and `ghrp.checkpoints_to_datasets.dataset_base`. Both point to the same vendored GHRP source file under the pinned external Model X-Ray checkout. The command used only an environment-level `PYTHONPATH` setting; neither upstream source nor the pickle was modified.
+
+This is an import-only PASS. The next step is to retry loading the checksum-verified `dataset_stl_small_seed.pt` with `weights_only=False` while that `PYTHONPATH` remains set. Inspect split objects and cardinalities before invoking `__get_weights__()` on the test split. Continue to treat this seed zoo as a compatibility probe, not the final D1 population, until the 2026 journal protocol and zoo selection are reconciled.
