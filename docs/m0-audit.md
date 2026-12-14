@@ -167,3 +167,41 @@ If this import-only check passes, retry the same one-file pickle inspection unde
 - [ ] Extract the test split weights once and record shape, dtype, elapsed time and peak RSS.
 - [ ] Decide D1 dataset populations and epoch semantics against the original paper/journal protocol.
 - [ ] Build cache, run real-data OSL/FSL, and then full Exp 1.
+
+
+## 15. Legacy GHRP pickle namespace import check passed (2026-12-14)
+
+The user synchronized project commit `4847f6c` and ran the legacy namespace check in the pinned CPU environment.
+
+Command-level environment:
+- `UPSTREAM_DIR=$HOME/upstream/ModelXRay-a880e33`
+- `GHRP_LEGACY_ROOT=$UPSTREAM_DIR/external_code/ghrp/src/ghrp`
+- `PYTHONPATH` prepended with `GHRP_LEGACY_ROOT`.
+
+Observed successful imports:
+- `checkpoints_to_datasets.dataset_base`
+- `ghrp.checkpoints_to_datasets.dataset_base`
+
+Both `__file__` values resolve to the same vendored source file:
+`$HOME/upstream/ModelXRay-a880e33/external_code/ghrp/src/ghrp/checkpoints_to_datasets/dataset_base.py`.
+
+The legacy class resolves as:
+`<class 'checkpoints_to_datasets.dataset_base.ModelDatasetBase'>`.
+
+This confirms the missing top-level import namespace can be resolved through an environment-only `PYTHONPATH` adjustment. No source code in the pinned Model X-Ray/GHRP checkout was changed.
+
+Important: the successful result is an import-only check. The user has **not yet rerun `torch.load`** after this fix. The preprocessed pickle has therefore not yet been successfully unpickled, its split cardinalities are unknown, and `__get_weights__()` has not been called.
+
+### Updated gate status
+
+- [x] CPU imports for TensorFlow, PyTorch, GHRP and Model X-Ray.
+- [x] Preprocessed seed artifact downloaded and MD5 verified.
+- [x] Legacy top-level GHRP namespace import check passed.
+- [ ] Retry `torch.load` with the legacy `PYTHONPATH` active.
+- [ ] Inspect serialized split classes, sizes, and checkpoint metadata.
+- [ ] Extract the test split weights once; record shape, dtype, elapsed time, and peak RSS.
+- [ ] Determine correct D1 population / epoch semantics against the original journal protocol.
+- [ ] Resolve the upstream download/compile layout mismatch in the MLS project only.
+- [ ] Build and validate the benign D1 `weights.npy` cache.
+- [ ] Run reduced real-data OSL/FSL check.
+- [ ] Run the full original Exp 1 protocol and compare against the journal artifact.
