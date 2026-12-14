@@ -5,3 +5,86 @@ The user installed the CPU environment successfully through TensorFlow 2.15.1 an
 A fix is committed after this audit: the environment setup script reuses a verified Python 3.11.9 venv and supplies a setuptools-scm pretend version for GHRP packaging metadata. The user's first TensorFlow/PyTorch import check and `uv pip check` passed. The upstream cached plotting scripts generated all five expected PNGs; this is a plot-only check, not an experiment. The upstream GF implementation ran on 10,000 synthetic float32 values and returned a 200×200 uint8 image; this is an implementation smoke test, not an experiment.
 
 No GHRP import, D1 download, D1 compilation, or OSL training has yet been reported as successful.
+
+
+## 12. D1 STL10 acquisition and dataset-format audit (2026-12-14)
+
+The following outputs were supplied by the user from the WSL CPU environment. They are recorded as user-executed checks; they were not run by the assistant.
+
+### Environment and preliminary checks
+
+- The isolated environment is active as `~/.venvs/modelxray-cpu`.
+- PyTorch successfully loaded all three `dataset.pt` files extracted from the raw D1 archives.
+- The explicit `import ghrp` verification from the setup guide has not yet been shown in the latest output and remains to be confirmed.
+- No D1 weight compilation, no real-data GF generation and no OSL training have been performed.
+
+### Raw D1 archives
+
+Location: `$HOME/data/modelxray/ghrp_zoos`; total extracted size reported as 20 GiB.
+
+SHA-256 supplied by the user:
+
+| Archive | SHA-256 |
+|---|---|
+| `stl_small_hyp_fix.zip` | `9acb66fb68e373e19940452097c719b1ec3aca8f3e1e5cbf51592aae891fd01b` |
+| `stl_small_hyp_rand.zip` | `5fd2dd0f245789b55a482811ea3b05b316a3fa354936cc2af28b2d188f392de4` |
+| `stl_small_seed.zip` | `2778bf7edaf7f21b5a2c0c993b9b429aed3ef9ecbf298915aa30cf3a22506939` |
+
+Extracted model-trial inventory:
+
+| Raw zoo directory | Model directories | `result.json` | Checkpoints |
+|---|---:|---:|---:|
+| `tune_zoo_stl_small_hyperparameter_10_fixed_seeds` | 2,560 | 2,560 | 130,560 |
+| `tune_zoo_stl_small_hyperparameter_10_random_seeds` | 2,560 | 2,560 | 130,560 |
+| `tune_zoo_stl_small_uniform` | 1,000 | 1,000 | 51,000 |
+| **Total** | **6,120** | **6,120** | **312,120** |
+
+Each trial directory has 51 checkpoint files. Do not equate 6,120 trial directories with 312,120 checkpoint states.
+
+The `dataset.pt` file found inside each *raw* extracted directory is an ordinary PyTorch `TensorDataset` of STL10 images and labels, not the preprocessed GHRP model-weight dataset expected by Model X-Ray. The inspected tensors have image shape `(N, 3, 28, 28)`; they do not expose `__get_weights__`. This is not evidence of corrupted archives.
+
+### Preprocessed GHRP artifact identified
+
+The Zenodo API request made to record ID `6634138` redirected to record **6634139**, titled “Model Zoo: A Dataset of Diverse Populations of Neural Network Models - STL10 - Preprocessed Datasets”.
+
+Small-model files in that record:
+
+| File | Size from Zenodo manifest | MD5 from Zenodo manifest |
+|---|---:|---|
+| `dataset_stl_small_seed.pt` | 1.45 GiB | `afd64c690e8888a10d31dfed4eadda78` |
+| `dataset_stl_small_hyp_fix.pt` | 3.29 GiB | `af9a4803bda3e88b2bec2bbfa1353240` |
+| `dataset_stl_small_hyp_rand.pt` | 3.30 GiB | `c2bd869abc6a3276ba95d4ade44b5809` |
+
+Large-CNN files in this record are out of scope for D1 and must not be downloaded at this stage.
+
+The Model Zoo project's `load_dataset.ipynb` documents that the preprocessed files contain `trainset`, `valset`, and `testset` objects whose `__get_weights__()` method returns model weights. These files are the next data-format verification target; none has been downloaded or loaded yet.
+
+### Upstream integration discrepancy — blocking D1 compile
+
+At pinned Model X-Ray commit `a880e332f556fc71faf8d3753931005d5d019339`:
+
+- `scripts/data_creation/download_zoos.sh` downloads and extracts the three raw small-STL10 zoos listed above.
+- `scripts/data_creation/01_create_scz_stl10.py` defaults to `--mz-name stl10`.
+- `model_xray.data.ghrp_zoos.compile_mz_weights()` expects a preprocessed `dataset.pt` at `$MODELXRAY_GHRP_DIR/<mz-name>/dataset.pt`, and calls `__get_weights__()` on its train/val/test sets.
+- The raw download layout does not provide that expected `stl10/dataset.pt`; the `dataset.pt` files in the raw folders are image datasets.
+
+Therefore the published download and compile entry points are not directly composable as written for this D1 layout. Do not run `01_create_scz_stl10.py`, invent a `stl10` symlink, rename raw files, or edit the external upstream checkout. Inspect the official preprocessed files first, then implement any required orchestration only inside this MLS project with a complete provenance record.
+
+### Dataset-count discrepancy
+
+The current pinned upstream `REPRODUCING.md` describes D1 as approximately 5,000 models; the current raw inventory contains 6,120 distinct trial directories. The 2024 preprint describes about 50,000 models. The raw uniform subset alone contains 51,000 checkpoint snapshots (1,000 trial directories × 51 checkpoints), so epoch/checkpoint snapshots may explain some of the difference, but this interpretation is not yet confirmed. Keep the 2024 preprint and 2026 artifact/journal protocol distinct; do not silently select one count or one zoo.
+
+### Current D1 state
+
+- [x] Three raw D1 archives downloaded and extracted.
+- [x] SHA-256 hashes recorded.
+- [x] Raw trial and checkpoint counts inspected.
+- [x] Raw embedded `dataset.pt` format identified as image/label `TensorDataset`.
+- [x] Correct Zenodo preprocessed record and the three small-STL10 files identified.
+- [ ] Verify GHRP import in the CPU environment.
+- [ ] Download and inspect one preprocessed small-STL10 file.
+- [ ] Establish which preprocessed zoo(s) and epoch/checkpoint units match the current journal artifact's D1 protocol.
+- [ ] Resolve the upstream path/aggregation discrepancy without modifying the upstream checkout.
+- [ ] Build and validate the benign D1 `weights.npy` cache.
+- [ ] Run reduced real-data OSL/FSL check.
+- [ ] Run full original Exp 1 protocol and compare with the current journal artifact.

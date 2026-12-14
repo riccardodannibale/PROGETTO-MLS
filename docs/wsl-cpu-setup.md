@@ -112,18 +112,51 @@ done
 
 Keep archives and extracted files outside Git. Record file sizes and SHA-256 hashes before compiling `weights.npy`.
 
-## Step 7 — compile D1
+## Step 7 — D1 preprocessed dataset validation (current gate)
 
-Only after all previous checks pass:
+**Do not run `01_create_scz_stl10.py` yet.** The current raw archives extract into three directories named `tune_zoo_stl_small_...`; their internal `dataset.pt` files are image/label `TensorDataset` objects, not objects exposing `__get_weights__()`. The pinned Model X-Ray compile script expects `$MODELXRAY_GHRP_DIR/stl10/dataset.pt`, which is not provided by the raw extraction layout.
+
+The official Model Zoo preprocessed STL10 record is Zenodo **6634139**. Start by downloading only the smallest small-zoo artifact (`dataset_stl_small_seed.pt`, 1.45 GiB) and check its published MD5:
 
 ```bash
-export MODELXRAY_GHRP_DIR="$HOME/data/modelxray/ghrp_zoos"
-cd "$HOME/upstream/ModelXRay-a880e33"
-source "$HOME/.venvs/modelxray-cpu/bin/activate"
-python scripts/data_creation/01_create_scz_stl10.py
+mkdir -p "$HOME/data/modelxray/preprocessed_stl10"
+cd "$HOME/data/modelxray/preprocessed_stl10"
+wget -c "https://zenodo.org/records/6634139/files/dataset_stl_small_seed.pt?download=1" \
+  -O dataset_stl_small_seed.pt
+echo "afd64c690e8888a10d31dfed4eadda78  dataset_stl_small_seed.pt" | md5sum -c -
 ```
 
-Expected: printed `(n_models, n_weights)` shape and float32 `weights.npy` under `$MODELXRAY_GHRP_DIR/stl10/`. Compare `n_models` with the upstream guide and preprint; do not assume approximate counts are identical across versions.
+Then load it one at a time in the CPU venv and inspect the object structure and split cardinalities before extracting weights:
+
+```bash
+source "$HOME/.venvs/modelxray-cpu/bin/activate"
+python - <<'PY'
+from pathlib import Path
+import gc
+import torch
+
+p = Path.home() / "data/modelxray/preprocessed_stl10/dataset_stl_small_seed.pt"
+ds = torch.load(p, map_location="cpu", weights_only=False)
+print("container:", type(ds).__name__)
+print("keys:", list(ds.keys()))
+for split in ("trainset", "valset", "testset"):
+    part = ds[split]
+    print(split, type(part).__name__, "len=", len(part),
+          "has __get_weights__=", hasattr(part, "__get_weights__"))
+    if hasattr(part, "__dict__"):
+        print("  attrs:", list(vars(part).keys()))
+    w = part.__get_weights__()
+    print("  weights:", tuple(w.shape), w.dtype)
+    del w
+    gc.collect()
+del ds
+gc.collect()
+PY
+```
+
+Record stdout and peak memory. This loads a 1.45 GiB pickle: use only the trusted Zenodo artifact, with `weights_only=False` required for its custom dataset classes. Do not load multiple preprocessed files together yet.
+
+The full D1 population choice remains to be checked against the pinned 2026 artifact: current raw inventory is 6,120 trial directories (2,560 fixed-hyperparameter seeds + 2,560 random-hyperparameter seeds + 1,000 uniform seeds), each with 51 checkpoints. The 2024 preprint's approximate 50,000 count and the current artifact's approximate 5,000 count are not yet reconciled. The current raw download script fetches all three zoos, but the compile entry point does not aggregate them and defaults to a non-existent `stl10` path. Any integration/aggregation adapter must live in this MLS repository; never patch the external upstream checkout for convenience.
 
 ## Step 8 — one reduced CPU FSL run
 
