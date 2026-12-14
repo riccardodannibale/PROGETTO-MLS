@@ -167,3 +167,19 @@ The 51 states per model across epochs 0–50 make the 51,000 count consistent wi
 This is a successful data-format/extraction smoke test only. It does not create the final D1 cache or train/evaluate a detector. Next inspect GHRP `paths`, `epochs`, `properties` and cross-epoch host grouping; then reconcile the exact D1 population and epoch semantics with the 2026 journal article. Keep the three STL10 populations separate until the protocol is established. Do not modify upstream code.
 
 The pinned upstream `compile_mz_weights()` concatenates the train, test and validation snapshots, while the Exp 1 runner samples individual rows from the resulting matrix. Reproduction should first preserve that upstream behaviour; any host-grouped or leakage-controlled alternative belongs in a clearly separated MLS analysis, not a silent reproduction change.
+
+
+## D1 update — serialized trial paths are disjoint, Exp 1 sampling is row-level (2026-12-14)
+
+The user's path/epoch audit of `dataset_stl_small_seed.pt` confirms:
+- trainset: 700 unique trial paths × 51 epochs = 35,700 rows;
+- validation: 150 unique trial paths × 51 epochs = 7,650 rows;
+- testset: 150 unique trial paths × 51 epochs = 7,650 rows;
+- all epoch IDs 0–50 are present in each split;
+- all three trial-path intersections are empty.
+
+This confirms the pickle's internal split is trial-disjoint. However, the pinned Model X-Ray compiler concatenates trainset, testset and valset snapshots, and Exp 1 then samples individual rows rather than trial groups. Thus distinct epoch snapshots from one trial can appear in the few-shot rows and evaluation rows. For 51,000 rows, 51 per trial and six selected train rows, the conditional combinatorial chance that 300 sampled evaluation rows include at least one of the six train trials is approximately 83.1% if those six selected rows are from distinct trials. This is a protocol characteristic/risk to report, not a justification to silently modify the original runner.
+
+Next: compare serialized path basenames with local raw archive trial directories; reconcile the exact D1 zoo selection and the 2026 journal protocol; then build the cache using the exact pinned upstream concatenation and row order. A trial-grouped evaluation can be added later as a separate MLS robustness experiment.
+
+No cache, attack or detector training has been produced yet.

@@ -1,0 +1,75 @@
+schema_version: 1
+manifest_id: d1-stl10-seed-preprocessed-001
+purpose: "Data-format and weight-extraction smoke test for the original Model X-Ray D1 pipeline; not the final D1 population declaration."
+source:
+  zenodo_record: "https://zenodo.org/records/6634139"
+  filename: dataset_stl_small_seed.pt
+  downloaded_path: "$HOME/data/modelxray/preprocessed_stl10/dataset_stl_small_seed.pt"
+  size_bytes: 1555241577
+  checksum:
+    algorithm: md5
+    value: afd64c690e8888a10d31dfed4eadda78
+  raw_companion_record: "https://zenodo.org/records/6631784"
+  raw_companion_archive: stl_small_seed.zip
+  raw_companion_sha256: 2778bf7edaf7f21b5a2c0c993b9b429aed3ef9ecbf298915aa30cf3a22506939
+upstream:
+  repository: "https://github.com/danigil/ModelXRay"
+  branch: rev
+  commit: a880e332f556fc71faf8d3753931005d5d019339
+  ghrp_legacy_pickle_module: checkpoints_to_datasets.dataset_base
+  extraction_method: "ModelDatasetBase.__get_weights__()"
+dataset:
+  name: stl_small_seed
+  architecture: STL10 small CNN
+  mode: checkpoint
+  epochs: [0, 50]
+  layers:
+    - [0, conv2d]
+    - [3, conv2d]
+    - [6, conv2d]
+    - [9, fc]
+    - [11, fc]
+  use_bias: true
+  total_distinct_trials: 1000
+  snapshots_per_trial: 51
+  total_checkpoint_snapshots: 51000
+  per_snapshot_vector:
+    dtype: float32
+    dimensions: 2864
+  splits:
+    train:
+      distinct_trials: 700
+      snapshots: 35700
+    validation:
+      distinct_trials: 150
+      snapshots: 7650
+    test:
+      distinct_trials: 150
+      snapshots: 7650
+  trial_path_overlap:
+    train_validation: 0
+    train_test: 0
+    validation_test: 0
+extraction_smoke_test:
+  split: testset
+  result_shape: [7650, 2864]
+  dtype: torch.float32
+  tensor_size_mib: 83.58
+  elapsed_wall_seconds: 39.79
+  peak_rss_kib: 3900664
+  swap_used_by_process: false
+  exit_status: 0
+  detector_training_performed: false
+  full_weights_cache_created: false
+interpretation:
+  status: "PASS as a deserialization and real-checkpoint extraction smoke test only"
+  limitations:
+    - "This seed zoo has not yet been established as the complete D1 population in the 2026 journal protocol."
+    - "The 51,000 rows are epoch snapshots from 1,000 trials, not 51,000 independent trials."
+    - "The pinned Exp 1 runner concatenates all three original GHRP partitions and samples individual snapshot rows; different epochs of a trial can therefore cross the few-shot/evaluation row split."
+    - "Preserve the pinned upstream sampling for the original-reproduction track; any trial-grouped control is a separate MLS robustness experiment."
+next_checks:
+  - "Compare the 1,000 serialized path basenames to the local raw archive directories."
+  - "Inspect the epoch-0 ggap sentinel semantics before using these properties."
+  - "Reconcile seed vs fixed/random hyperparameter zoo selection against the 2026 journal article."
+  - "Create the full benign weights.npy cache only after the D1 population is established."

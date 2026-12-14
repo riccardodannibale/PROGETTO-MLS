@@ -254,3 +254,67 @@ Interpretation and scope:
 - [ ] Only after the original baseline is evaluated, begin the separate permutation-only MLS experimental track.
 
 Source note: Schürholt et al., “Model Zoos: A Dataset of Diverse Populations of Neural Network Models,” NeurIPS 2022, defines a model separately from its per-epoch model states and details the STL small-CNN seed population. See the [paper](https://imatge.upc.edu/web/sites/default/files/pub/cSchurholt22a.pdf) and the [STL10 raw Zenodo record](https://zenodo.org/records/6631784).
+
+
+## 17. GHRP seed split provenance and epoch-group audit (2026-12-14)
+
+The user completed a path/epoch/properties audit of the successfully loaded `dataset_stl_small_seed.pt`. The output is user-supplied from WSL; these commands were not executed by the assistant.
+
+### Model/trial-level split structure
+
+| GHRP split | Checkpoint snapshots | Distinct trial paths | Snapshots per trial | Epochs |
+|---|---:|---:|---:|---|
+| trainset | 35,700 | 700 | 51 | 0–50 |
+| valset | 7,650 | 150 | 51 | 0–50 |
+| testset | 7,650 | 150 | 51 | 0–50 |
+| **Total** | **51,000** | **1,000** | **51** | **0–50** |
+
+For every split, the minimum and maximum number of snapshots per trial path is exactly 51. Every epoch from 0 to 50 is represented. Each epoch has 700 / 150 / 150 snapshots in the corresponding split.
+
+Set intersections of trial paths are all empty:
+- trainset ∩ valset = 0
+- trainset ∩ testset = 0
+- valset ∩ testset = 0
+
+Thus the preprocessed GHRP artifact itself has a clean trial-path partition: 700 train, 150 validation and 150 test trials. This is stronger evidence than merely inferring the split sizes from the tensor counts.
+
+The serialized paths retain the original absolute source root `/netscratch2/dtaskiran/zoos/STL-10/small/tune_zoo_stl_small_uniform`. This is expected provenance metadata from the original dataset builder; it is not a local filesystem dependency for reading the already preprocessed vectors. A local basename-to-directory mapping against the extracted raw archive is still a pending integrity cross-check.
+
+### Properties
+
+The split objects expose `test_acc`, `training_iteration` and `ggap`, each with one entry per checkpoint snapshot. The first displayed values included:
+- `training_iteration`: [0, 1]
+- `ggap`: approximately [-999.06825, -0.03553] for train, [-999.10825, -0.02549] for validation, and [-999.10088, -0.02900] for test.
+
+The initial `ggap` value near -999 appears to be a sentinel or an exceptional epoch-0 property; its exact origin has not yet been confirmed. It is not used by the current FSL data path. Do not treat it as a valid generalization gap without inspecting the property-generation code.
+
+### Important upstream row-sampling behaviour / host-overlap risk
+
+The pinned upstream source was inspected at commit `a880e332f556fc71faf8d3753931005d5d019339`:
+- `model_xray.data.ghrp_zoos.compile_mz_weights()` concatenates the GHRP trainset, testset and valset weight matrices into one array.
+- `scripts/experiments/run_exp1_scz_oml.py::run_fsl()` then samples six individual row indices for few-shot training and up to 300 other row indices for evaluation. It does not sample groups of trial paths.
+
+Consequently, although the original GHRP train/validation/test splits have disjoint trial paths, that separation is discarded when the three matrices are concatenated for Exp 1. Since every trial contributes 51 epoch snapshots, snapshots from the same underlying trial can be selected into both the few-shot train rows and the evaluation rows.
+
+For the 51,000-row seed pool, conditional on the six selected training rows belonging to six distinct trials, there are 300 other epoch snapshots belonging to those same six trials among the remaining 50,994 rows. Sampling 300 evaluation rows uniformly without replacement gives an approximate probability of 83.1% of including at least one of those six training trials. This is a combinatorial estimate based on the observed data shape and the pinned runner's sampling scheme; it is not an empirically measured experiment result. The estimate assumes six distinct trial identities.
+
+Reproduction rule:
+- Preserve this row-level sampling behaviour when reproducing the pinned original runner; do not silently patch upstream or alter the experiment under the same label.
+- Document the possibility of cross-epoch same-trial overlap when interpreting the reported score.
+- A host/trial-disjoint split is a separate robustness/MLS experiment and must use distinct experiment IDs, configuration, outputs and reporting.
+
+### Current D1 status
+
+The successful testset extraction remains a data-format smoke test only. No final combined D1 cache, attack payload, image representation, FSL model, detector metric or Exp 1 CSV has been created.
+
+- [x] Confirm 700/150/150 distinct trial paths and no overlap between the three serialized GHRP splits.
+- [x] Confirm exactly 51 checkpoint snapshots per trial over epochs 0–50.
+- [x] Record metadata properties and flag the epoch-0 `ggap` sentinel for interpretation.
+- [x] Audit original Exp 1 row-level sampling and quantify the potential same-trial cross-epoch overlap risk.
+- [ ] Match all 1,000 serialized path basenames to the locally extracted raw `stl_small_seed` trial directories.
+- [ ] Inspect/verify `ggap` property-generation semantics if this field is used in analysis.
+- [ ] Reconcile the paper's D1 population choice with the seed and two hyperparameter zoos and 2026 journal protocol.
+- [ ] Produce the exact original-order combined benign cache and a provenance manifest.
+- [ ] Run reduced OSL/FSL with the paper's intended attack payload and record all deviations.
+- [ ] Run full original Exp 1 and compare with the 2026 journal results.
+- [ ] Proceed to the remaining original Model X-Ray experiments, then the separate permutation-only MLS programme.
