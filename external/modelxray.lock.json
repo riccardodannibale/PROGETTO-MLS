@@ -1,0 +1,12 @@
+{
+  "name": "Model X-Ray",
+  "repository": "https://github.com/danigil/ModelXRay",
+  "remote": "https://github.com/danigil/ModelXRay.git",
+  "branch": "rev",
+  "commit": "a880e332f556fc71faf8d3753931005d5d019339",
+  "local_checkout_wsl": "$HOME/upstream/ModelXRay-a880e33",
+  "license_declared_upstream": "CC BY-NC-ND 4.0",
+  "vendored": false,
+  "modified": false,
+  "audit_date": "2026-12-14"
+}

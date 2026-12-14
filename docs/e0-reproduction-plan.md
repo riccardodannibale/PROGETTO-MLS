@@ -6,27 +6,37 @@ Stabilire una baseline verificabile prima di sviluppare le estensioni sulle perm
 
 Riferimento fissato: [danigil/ModelXRay](https://github.com/danigil/ModelXRay), branch `rev`, commit `a880e332f556fc71faf8d3753931005d5d019339`.
 
+## Stato WSL (2026-12-14)
+
+Diagnostica fornita dall'utente: Ubuntu 24.04.5, CPython 3.12.3 risolto dal venv non correlato `~/.venvs/volatility3`, CPU i7-12650H (16 logical CPUs), 7.6 GiB RAM, nessun `nvidia-smi`. Snapshot completo in `docs/wsl-environment-2026-12-14.md`.
+
+Conseguenze: environment separato CPython 3.11.9; TensorFlow CPU 2.15.1 e PyTorch CPU 2.4.0; iniziare da plot-only/GF e singolo run OSL ridotto; non pianificare SRNet 256×256 come primo tentativo. La scelta `tensorflow-cpu` al posto del pacchetto upstream `tensorflow` mantiene la versione TensorFlow ma costituisce una deviazione di packaging da annotare.
+
 ## Fasi
 
 ### E0-0 — Ambiente e provenienza
 
-1. Eseguire `scripts/diagnostics/wsl_environment.sh` nel repository MLS.
-2. Registrare distribuzione WSL, kernel, versione Python, CPU, RAM, spazio disco, driver GPU, VRAM e pacchetti già presenti.
-3. Decidere environment e strategia CUDA in base all'hardware.
-4. Clonare Model X-Ray in una directory separata e fare checkout del commit fissato.
-5. Salvare output di `git rev-parse HEAD`, `git status --short --branch`, `python --version` e `pip freeze` nel manifest dell'esecuzione.
+1. Verificare il checkout con `bash scripts/diagnostics/verify_modelxray_checkout.sh`.
+2. Seguire `docs/wsl-cpu-setup.md` per installare uv, CPython 3.11.9 e l'environment isolato in `~/.venvs/modelxray-cpu`.
+3. Non alterare `~/.venvs/volatility3` né il Python di sistema.
+4. Eseguire il plot-only e il GF synthetic smoke test.
+5. Acquisire solo D1 STL10 quando il software e la memoria hanno superato i controlli preliminari.
 
-Nessun file upstream deve essere copiato nel repository MLS.
-
-### E0-1 — Smoke plot-only (controllo preliminare, non replica)
+### E0-1 — Smoke plot-only e GF (controlli preliminari, non replica)
 
 Dal clone upstream:
 ```bash
-pip install -r requirements.txt
 python scripts/plots/plot_all.py
 ```
 
-Questo passaggio rigenera le figure dai CSV inclusi nel repository upstream. È utile per verificare installazione minima, lettura CSV e percorso di plotting; **non** dimostra la riproduzione degli esperimenti né va conteggiato come risultato sperimentale MLS.
+Poi, dal repository MLS:
+```bash
+python scripts/diagnostics/run_modelxray_gf_smoke.py \
+  --upstream-root "$HOME/upstream/ModelXRay-a880e33" \
+  --output reports/figures/gf_synthetic_smoke.png
+```
+
+Il primo comando rigenera figure dai CSV inclusi upstream. Il secondo esegue il codice GF pinned su pesi sintetici inerti. Nessuno dei due costituisce un risultato scientifico della replica.
 
 ### E0-2 — D1 / Exp 1 SCZ STL10
 
@@ -39,15 +49,19 @@ Protocollo del runner:
 - training few-shot di 6 file per ripetizione (3 benigni, 3 attaccati);
 - evaluation centroid e 1-NN;
 - default 30 ripetizioni;
-- test host estratti dal pool rimanente (il runner corrente usa fino a 300 modelli per ripetizione);
+- test host estratti dal pool rimanente (il runner corrente usa fino a 300 modelli per il test per ripetizione);
 - baseline B1/B3/B4–B7, se richieste.
 
-Sequenza suggerita:
-1. un controllo rapido con `--quick --methods fsl` per trovare errori di ambiente e shape;
-2. test completo FSL con 30 ripetizioni e X=1…23;
-3. ripetizione delle baseline B1/B3/B4–B7 con budget documentato, dopo aver validato FSL.
+Il download upstream `scripts/data_creation/download_zoos.sh` scarica sia D1 che D5. Per iniziare non usarlo: seguire i comandi mirati D1 in `docs/wsl-cpu-setup.md` e scaricare soltanto i tre archivi STL10.
 
-Il quick test è uno smoke test e non sostituisce la configurazione completa.
+Sequenza suggerita:
+1. compilare i pesi D1 con `01_create_scz_stl10.py`;
+2. fare un singolo run ridotto OSL, `--methods fsl --n-repeats 1 --x-range 1`, su CPU;
+3. misurare tempo e memoria e verificare il CSV;
+4. soltanto se sostenibile, fare 30 ripetizioni e X=1…23;
+5. ripetere le baseline con budget documentato, dopo aver validato FSL.
+
+Il run ridotto è uno smoke test e non sostituisce la configurazione completa.
 
 ### E0-3 — D2/D3 / Exp 2 Famous CNNs
 
@@ -67,7 +81,7 @@ Esperimenti da distinguere:
 - OML (training e test alla stessa severità X);
 - AL/cross-X per il Weighted Metric.
 
-Il codice corrente usa default 30 ripetizioni, mentre il preprint 2024 riporta 50. Prima di fissare il numero di ripetizioni per la replica journal, confrontare con la versione pubblicata. Per SRNet verificare prima la VRAM: la guida upstream indica circa 16 GB come requisito a 256×256.
+Il codice corrente usa default 30 ripetizioni, mentre il preprint 2024 riporta 50. Prima di fissare il numero di ripetizioni per la replica journal, confrontare con la versione pubblicata. Per SRNet verificare prima la VRAM: la guida upstream indica circa 16 GB GPU a 256×256.
 
 ### E0-4 — D4 / Exp 2.5 MaleficNet OOD
 
@@ -76,7 +90,7 @@ Entry point:
 
 Scopo: valutare detector addestrati con X-LSB su dati MaleficNet spread-spectrum non visti durante il training.
 
-La versione software corrente usa default 10 ripetizioni e ricrea l'addestramento X-LSB perché il pipeline pubblico non salva il checkpoint Keras di Exp 2. Il preprint 2024 riporta una selezione fra run con numerazione almeno fino a 48. Non sono configurazioni da trattare come equivalenti senza riscontro sulla versione journal.
+La versione software corrente usa default 10 ripetizioni e ricrea l'addestramento X-LSB perché il pipeline pubblico non salva il checkpoint Keras. Il preprint 2024 riporta una selezione fra run con numerazione almeno fino a 48. Non sono configurazioni da trattare come equivalenti senza riscontro sulla versione journal.
 
 Valutare risultati per architettura e payload, oltre all'aggregato: i conteggi benign/stego del dataset non sono bilanciati. Non usare soltanto accuracy aggregata per sostenere il trasferimento.
 
@@ -93,11 +107,11 @@ Registrare almeno:
 - wall time, peak RAM/VRAM se misurabile;
 - log integrale, comando, config, seed, manifest, commit.
 
-Le metriche ROC/AUROC, AUPRC, TPR@FPR 1% saranno parte dei detector e benchmark del progetto MLS; non vanno confuse con i risultati di accuracy/WM della replica originale.
+Le metriche ROC/AUROC, AUPRC, TPR@FPR 1% saranno parte dei detector e benchmark MLS; non vanno confuse con i risultati accuracy/WM della replica originale.
 
 ## Payload e sicurezza operativa
 
-Non archiviare payload potenzialmente malevoli nel repository. Per i primi controlli di funzionamento usare dati binari sintetici/inerti e dichiarare la deviazione dal payload originale. Un confronto strettamente identico al paper richiede la disponibilità verificabile del payload originale previsto dal protocollo e un ambiente di ricerca isolato approvato; non scaricare né eseguire campioni sconosciuti sulla normale installazione WSL.
+Non archiviare payload potenzialmente malevoli nel repository. Per i primi controlli di funzionamento usare dati binari sintetici/inerti e dichiarare la deviazione dal payload originale. Un confronto strettamente identico al paper richiede disponibilità verificabile del payload originale previsto dal protocollo e un ambiente di ricerca isolato approvato; non scaricare né eseguire campioni sconosciuti sulla normale installazione WSL.
 
 ## Criteri di accettazione E0
 
