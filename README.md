@@ -11,7 +11,7 @@ La direzione scientifica è subordinata a un requisito operativo: **prima si com
 ## Stato
 
 - **Milestone 0 — audit e ambiente:** documentazione, provenance tracking e ambiente CPU isolato preparati. Plot-only upstream e GF sintetico smoke test superati; non sono risultati scientifici.
-- **Milestone 1 — Model X-Ray originale:** in corso sulla validazione di D1 STL10. I tre archivi raw sono acquisiti e inventariati (6.120 trial directory, 312.120 checkpoint); è stato individuato il record Zenodo preprocessed, ma il cache dei pesi non è ancora compilato e nessun training su dati reali è stato eseguito.
+- **Milestone 1 — Model X-Ray originale:** in corso sulla replica D1 STL10. I tre archivi raw sono acquisiti e inventariati (6.120 trial directory, 312.120 checkpoint); il dataset preprocessed `seed` è stato caricato e il metodo GHRP originale ha estratto con successo un test tensor `(7650, 2864)` float32. È uno smoke test di estrazione, non un detector addestrato: la selezione della popolazione D1, la cache completa e il training restano da fare.
 - **Produzione sperimentale MLS:** non iniziata. Verrà dopo la replica della baseline, mantenendo distinti i risultati originali e le estensioni permutation-only.
 - I risultati dell'articolo, i CSV pre-calcolati upstream, gli smoke test e i risultati che produrremo noi devono restare chiaramente distinti. Il registro aggiornato e le discrepanze D1 sono in `docs/m0-audit.md` e `docs/e0-reproduction-plan.md`.
 
