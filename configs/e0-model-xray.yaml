@@ -1,0 +1,86 @@
+project:
+  name: neural-weight-steganalysis
+  milestone: M1
+  experiment_family: E0_model_xray_replication
+
+upstream:
+  repository: https://github.com/danigil/ModelXRay
+  branch: rev
+  commit: a880e332f556fc71faf8d3753931005d5d019339
+  license: CC-BY-NC-ND-4.0
+  checkout_policy: separate_local_clone
+  vendor_code: false
+
+common:
+  dtype: float32
+  x_range: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+  seed_cli: 0
+  note: "The CLI seed may not make TensorFlow/Python triplet sampling deterministic. Audit framework seeds."
+
+fsl:
+  distance: l2
+  optimizer: Adam
+  learning_rate: 0.00006
+  dropout: 0.5
+  mode: ub
+  max_epochs: 100
+  # The pinned repository wrapper currently configures this stopping interval.
+  # The 2024 arXiv preprint gives a different example; check the 2026 journal text.
+  repository_loss_stop_interval: [0.1, 0.4]
+  osl:
+    model_arch: osl_siamese_cnn
+    image_size: 100
+    batch_size: 16
+  srnet:
+    model_arch: srnet
+    image_size: 256
+    batch_size: 32
+    hardware_note: "Upstream SETUP.md estimates approximately 16 GB GPU memory at 256x256."
+
+datasets:
+  D1_SCZ_STL10:
+    source: GHRP_model_zoo
+    approximate_count_in_upstream_reproduction_guide: 5000
+    preprint_2024_reported_count: 50000
+    count_status: to_verify_locally
+  D2_famous_small:
+    train_architectures: [MobileNet, NASNetMobile, MobileNetV3Large]
+    test_architectures: [DenseNet121, EfficientNetV2B0, EfficientNetV2B1, MobileNetV2, MobileNetV3Small]
+  D3_famous_large:
+    split: out_of_distribution
+    source: Keras_ImageNet_pretrained
+    count_and_hashes: to_record
+  D4_maleficnet:
+    split: out_of_distribution
+    source: upstream_maleficnet_cache_or_regeneration
+    environment: separate_when_regenerating_attacks
+    class_balance_warning: true
+
+runs:
+  exp1:
+    script: scripts/experiments/run_exp1_scz_oml.py
+    repository_default_repeats: 30
+    arxiv_preprint_repeats: 30
+    quick_is_smoke_test_only: true
+  exp2:
+    script: scripts/experiments/run_exp2_famous_cnns.py
+    repository_default_repeats: 30
+    arxiv_preprint_repeats: 50
+    architectures: [osl_siamese_cnn, srnet]
+  exp2_5:
+    script: scripts/experiments/run_exp2_5_maleficnet_ood.py
+    repository_default_repeats: 10
+    preprint_reports_selected_runs_up_to: 48
+    repository_retrains_fsl_because_keras_checkpoint_not_persisted: true
+
+payload:
+  initial_validation: synthetic_inert_bytes
+  store_payload_in_git: false
+  exact_preprint_payload_replication: pending_approved_isolated_dataset_access
+
+outputs:
+  root: reports
+  figures: reports/figures
+  tables: reports/tables
+  screenshots: reports/screenshots
+  logs: reports/logs

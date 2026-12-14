@@ -1,0 +1,49 @@
+# Neural Weight Steganalysis — MLS
+
+Progetto di ricerca per l'esame *Machine Learning and Security*.
+
+## Domanda di ricerca
+
+> How detectable are permutation-coded payloads in pretrained neural network checkpoints when compared against host-matched, function-preserving benign permutations, and under which conditions can few-shot white-box detectors trained on value-changing embeddings generalize to this setting?
+
+La direzione scientifica è subordinata a un requisito operativo: **prima si comprende e si valida la baseline Model X-Ray (Milestone 1)**. Non si implementano ancora encoder permutation-only o nuovi detector.
+
+## Stato
+
+- **Milestone 0 — audit iniziale:** documentazione e tracking preparati; nessuna replica sperimentale è stata eseguita da questo repository.
+- **Milestone 1 — Model X-Ray:** prossimo obiettivo.
+- I risultati dell'articolo, i CSV pre-calcolati del repository upstream e i risultati che produrremo noi devono restare chiaramente distinti.
+
+## Fonti e codice upstream
+
+Il riferimento software è [danigil/ModelXRay](https://github.com/danigil/ModelXRay), branch `rev`, commit fissato in [docs/m0-audit.md](docs/m0-audit.md).
+
+Il codice upstream **non viene copiato né modificato** in questo repository. Deve essere clonato separatamente in WSL, mantenuto al commit documentato e usato secondo la licenza CC BY-NC-ND 4.0 e le altre condizioni applicabili.
+
+## Primo avvio in WSL
+
+Dopo aver aggiornato il clone locale di questo repository:
+
+```bash
+bash scripts/diagnostics/wsl_environment.sh
+```
+
+Inviare l'output diagnostico prima di scegliere la configurazione TensorFlow/PyTorch e decidere quali esperimenti siano sostenibili sull'hardware disponibile. Lo script non installa pacchetti e non modifica il sistema.
+
+La procedura E0, comprese le differenze da risolvere tra preprint, articolo e repository, è in [docs/e0-reproduction-plan.md](docs/e0-reproduction-plan.md).
+
+## Struttura
+
+- `docs/`: audit, protocollo di replica e regole di tracciamento.
+- `configs/`: configurazioni esplicite degli esperimenti.
+- `experiments/registry.csv`: registro delle esecuzioni.
+- `scripts/diagnostics/`: diagnostica locale WSL.
+- `reports/figures/`: figure scientifiche rigenerabili da dati e script.
+- `reports/tables/`: tabelle scientifiche rigenerabili.
+- `reports/screenshots/`: screenshot di evidenza delle esecuzioni reali.
+- `reports/logs/`: log delle esecuzioni.
+- `report/`: materiale della relazione finale.
+
+## Principi di riproducibilità
+
+Ogni esecuzione deve avere configurazione, seed, manifest dei dati, commit del codice, hardware, comando, log, output e note sulle deviazioni. Le varianti dello stesso checkpoint non devono finire in split diversi quando l'unità indipendente è il checkpoint host. Non si inseriscono risultati non misurati, screenshot simulati o metriche ricopiate come se fossero nostre.
