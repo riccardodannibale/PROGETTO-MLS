@@ -183,3 +183,20 @@ This confirms the pickle's internal split is trial-disjoint. However, the pinned
 Next: compare serialized path basenames with local raw archive trial directories; reconcile the exact D1 zoo selection and the 2026 journal protocol; then build the cache using the exact pinned upstream concatenation and row order. A trial-grouped evaluation can be added later as a separate MLS robustness experiment.
 
 No cache, attack or detector training has been produced yet.
+
+
+## Next D1 metadata check — local raw/preprocessed basename mapping
+
+Run the project-owned read-only metadata audit after enabling the legacy GHRP import namespace:
+
+```bash
+cd "$HOME/PROGETTO-MLS"
+git pull --ff-only origin main
+source "$HOME/.venvs/modelxray-cpu/bin/activate"
+export UPSTREAM_DIR="$HOME/upstream/ModelXRay-a880e33"
+export GHRP_LEGACY_ROOT="$UPSTREAM_DIR/external_code/ghrp/src/ghrp"
+export PYTHONPATH="$GHRP_LEGACY_ROOT${PYTHONPATH:+:$PYTHONPATH}"
+python scripts/diagnostics/audit_d1_trial_path_mapping.py
+```
+
+The script compares the 1,000 serialized path basenames with local raw `stl_small_seed` model directories, verifies one-to-one basename mapping, verifies 51 epoch IDs per trial, and rechecks trial-path disjointness. It does not vectorize weights, read raw checkpoint files, create `weights.npy`, or train a detector. A PASS is required before building the seed provenance manifest/cache.

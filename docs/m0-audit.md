@@ -318,3 +318,10 @@ The successful testset extraction remains a data-format smoke test only. No fina
 - [ ] Run reduced OSL/FSL with the paper's intended attack payload and record all deviations.
 - [ ] Run full original Exp 1 and compare with the 2026 journal results.
 - [ ] Proceed to the remaining original Model X-Ray experiments, then the separate permutation-only MLS programme.
+
+
+## 18. Reproducible local path-mapping check added (2026-12-14)
+
+Added `scripts/diagnostics/audit_d1_trial_path_mapping.py`. It loads only preprocessed pickle metadata, compares all serialized trial path basenames to the local extracted raw `stl_small_seed` directories, verifies each trial has the expected epoch sequence, checks split disjointness, and exits nonzero on any mismatch. It does not call `__get_weights__()`, read raw checkpoint payloads, create a cache, or train a model.
+
+The user's next action is to run the script with the legacy `PYTHONPATH` set. Its result has not yet been observed.
