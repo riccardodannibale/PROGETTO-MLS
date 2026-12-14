@@ -325,3 +325,46 @@ The successful testset extraction remains a data-format smoke test only. No fina
 Added `scripts/diagnostics/audit_d1_trial_path_mapping.py`. It loads only preprocessed pickle metadata, compares all serialized trial path basenames to the local extracted raw `stl_small_seed` directories, verifies each trial has the expected epoch sequence, checks split disjointness, and exits nonzero on any mismatch. It does not call `__get_weights__()`, read raw checkpoint payloads, create a cache, or train a model.
 
 The user's next action is to run the script with the legacy `PYTHONPATH` set. Its result has not yet been observed.
+
+
+## 19. Local raw/preprocessed seed path-mapping audit PASS (2026-12-14)
+
+The user ran scripts/diagnostics/audit_d1_trial_path_mapping.py from the MLS repository with the legacy GHRP import namespace configured. Result: PASS, exit status 0.
+
+Observed results:
+- Preprocessed seed pickle trial paths: 1,000 distinct full paths and 1,000 unique basenames.
+- Local raw tune_zoo_stl_small_uniform model directories: 1,000.
+- Basename collisions: 0.
+- Raw directories missing from preprocessed paths: 0.
+- Serialized paths missing from local raw directories: 0.
+- Every trial has exactly the expected epochs 0–50 (51 entries); 0 trials have missing, duplicated, or unexpected epochs.
+- Trial path overlap: train/validation 0, train/test 0, validation/test 0.
+- GHRP split sizes: 700 train trials, 150 validation trials, 150 test trials.
+- Metadata properties present in every split: ggap, test_acc, training_iteration.
+- Elapsed wall time: 38.64 s; maximum RSS 3,899,648 KiB (about 3.72 GiB); no process swaps; exit status 0.
+- No weights were extracted and no cache or training output was created by this audit.
+
+This establishes one-to-one dataset identity between the seed preprocessed artifact and its raw uniform sub-zoo. It does NOT establish that the seed/uniform sub-zoo alone is the complete D1 population.
+
+### D1 population decision: pending journal/reproduction reconciliation
+
+The sources currently contain different counts/units:
+- The arXiv v1 preprint (2024), Section IV-C.1, says SCZ has “about 50000 different models”.
+- The current pinned 2026 repository's REPRODUCING.md classifies D1 as the SCZ STL10 GHRP zoo with “≈5000 models”.
+- Raw D1 assets on Zenodo 6631784, as inventoried locally, contain 2,560 + 2,560 + 1,000 = 6,120 distinct trial directories across hyp_fix, hyp_rand, and uniform; each has 51 checkpoint files, total 312,120 checkpoint snapshots.
+- The preprocessed Zenodo 6634139 artefacts are separately published: dataset_stl_small_hyp_fix.pt, dataset_stl_small_hyp_rand.pt, and dataset_stl_small_seed.pt. The latter maps exactly to the 1,000-trial uniform sub-zoo.
+- The original Model Zoo paper describes 50,360 unique neural networks across 27 model zoos, and >3.8 million collected model states across the corpus. This is a separate corpus-wide count and must not be conflated with this STL10 D1 sub-zoo.
+
+The 2026 journal article is the primary target; the public arXiv v1 should be treated as a preprint snapshot, not presumed identical to the final article. The exact final-journal D1 population definition is still not established from the metadata available so far. Until verified, keep all three raw/preprocessed sub-zoos separate, do not concatenate them, and do not declare 1,000 or 6,120 trials as the definitive D1 population.
+
+### Updated D1 gate status
+
+- [x] Seed preprocessed pickle loads and original GHRP __get_weights__() works.
+- [x] All 1,000 seed/uniform serialized trial path basenames map one-to-one to local raw model directories.
+- [x] Every seed trial has 51 unique epoch entries, 0–50.
+- [x] GHRP train/validation/test partitions are disjoint by trial path.
+- [ ] Inspect and validate the two hyperparameter preprocessed artifacts against their raw archives.
+- [ ] Resolve the final journal D1 population definition and snapshot-vs-trial unit.
+- [ ] Reproduce the original expected combined-dataset construction, if supported by the journal protocol or authors' code.
+- [ ] Only after population selection, materialize the full benign cache with an exact ordering/provenance manifest.
+- [ ] Run reduced and full original Exp 1 OSL/FSL and its required baselines.

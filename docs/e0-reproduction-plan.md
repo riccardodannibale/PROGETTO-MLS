@@ -200,3 +200,15 @@ python scripts/diagnostics/audit_d1_trial_path_mapping.py
 ```
 
 The script compares the 1,000 serialized path basenames with local raw `stl_small_seed` model directories, verifies one-to-one basename mapping, verifies 51 epoch IDs per trial, and rechecks trial-path disjointness. It does not vectorize weights, read raw checkpoint files, create `weights.npy`, or train a detector. A PASS is required before building the seed provenance manifest/cache.
+
+
+## D1 update — seed sub-zoo path mapping passed; D1 population remains unresolved (2026-12-14)
+
+The new read-only audit script passed against local raw tune_zoo_stl_small_uniform: all 1,000 serialized preprocessed trial basenames match exactly 1,000 raw model directories; no collisions, no omissions, and all 51 epochs (0–50) are present once per trial. GHRP split trial paths are disjoint (700/150/150). Audit wall time was 38.64 s; peak RSS 3,899,648 KiB; no process swap.
+
+This validates the seed sub-zoo artifact and its raw counterpart. It does not settle the population to use for D1. The preprint (arXiv v1, 2024) says about 50,000 SCZ models; current journal-era REPRODUCING.md says D1 has approximately 5,000; local raw files contain 6,120 distinct trials across three sub-zoos (fixed hyperparameter, random hyperparameter, uniform), or 312,120 epoch checkpoints. The Model Zoo paper's 50,360 unique networks is a corpus-wide count across 27 zoos, not an STL10 D1 count. Therefore keep the three sub-zoos separate until the exact journal D1 selection/aggregation is verified. Do not start cache compilation or training yet.
+
+Next work:
+1. Inspect preprocessed hyperparameter files and verify their metadata against raw directories.
+2. Reconcile the current journal-era reproduction docs with the article's dataset section.
+3. Identify the exact expected stl10/dataset.pt construction and ordering before implementing orchestration only in the MLS repo.

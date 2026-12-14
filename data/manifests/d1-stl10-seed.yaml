@@ -73,3 +73,31 @@ next_checks:
   - "Inspect the epoch-0 ggap sentinel semantics before using these properties."
   - "Reconcile seed vs fixed/random hyperparameter zoo selection against the 2026 journal article."
   - "Create the full benign weights.npy cache only after the D1 population is established."
+raw_path_mapping_audit:
+  script: scripts/diagnostics/audit_d1_trial_path_mapping.py
+  status: PASS
+  raw_root: "$HOME/data/modelxray/ghrp_zoos/tune_zoo_stl_small_uniform"
+  serialized_distinct_trial_paths: 1000
+  raw_model_directories: 1000
+  basename_collisions: 0
+  raw_directories_missing_from_pickle: 0
+  pickle_paths_missing_from_raw: 0
+  trials_with_unexpected_epoch_sequence: 0
+  expected_epochs: [0, 50]
+  split_trial_path_overlap:
+    train_validation: 0
+    train_test: 0
+    validation_test: 0
+  elapsed_wall_seconds: 38.64
+  peak_rss_kib: 3899648
+  exit_status: 0
+  weights_extracted: false
+  cache_created: false
+  detector_training: false
+d1_population_reconciliation:
+  status: pending
+  sources:
+    - "arXiv v1 2024: approximately 50,000 SCZ models (unit ambiguous)"
+    - "2026 journal-era REPRODUCING.md: approximately 5,000 D1 models"
+    - "raw STL10 small sub-zoos: 6,120 distinct trials; 312,120 checkpoint snapshots"
+  rule: "Do not merge seed, fixed-hyperparameter and random-hyperparameter sub-zoos until journal D1 selection and exact dataset.pt construction are established."
