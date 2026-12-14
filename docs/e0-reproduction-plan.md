@@ -167,3 +167,16 @@ The 51 states per model across epochs 0–50 make the 51,000 count consistent wi
 This is a successful data-format/extraction smoke test only. It does not create the final D1 cache or train/evaluate a detector. Next inspect GHRP `paths`, `epochs`, `properties` and cross-epoch host grouping; then reconcile the exact D1 population and epoch semantics with the 2026 journal article. Keep the three STL10 populations separate until the protocol is established. Do not modify upstream code.
 
 The pinned upstream `compile_mz_weights()` concatenates the train, test and validation snapshots, while the Exp 1 runner samples individual rows from the resulting matrix. Reproduction should first preserve that upstream behaviour; any host-grouped or leakage-controlled alternative belongs in a clearly separated MLS analysis, not a silent reproduction change.
+
+
+## D1 update — first successful real-checkpoint weight extraction (2026-12-14 17:40+ Europe/Rome)
+
+The legacy GHRP import namespace fix was confirmed to work. The checksum-verified `dataset_stl_small_seed.pt` unpickled into three `ModelDatasetBase` objects. Each split uses `mode="checkpoint"`, epochs 0–50, layers `[(0,conv2d),(3,conv2d),(6,conv2d),(9,fc),(11,fc)]`, and `use_bias=True`.
+
+Observed sizes: train 35,700; validation 7,650; test 7,650; total 51,000 model-state snapshots. Calling the original testset `__get_weights__()` returned a CPU float32 tensor of shape `(7650, 2864)` (83.58 MiB). Total elapsed load + extraction was 39.79 s; peak RSS 3,900,664 KiB; no swap; exit status 0.
+
+The 51 states per model across epochs 0–50 make the 51,000 count consistent with 1,000 underlying STL10 seed trials, rather than 51,000 independent models. The raw `stl_small_seed` inventory also contains 1,000 trial directories with 51 checkpoint files apiece. Keep the distinction between trials/hosts and checkpoint snapshots explicit.
+
+This is a successful data-format/extraction smoke test only. It does not create the final D1 cache or train/evaluate a detector. Next inspect GHRP `paths`, `epochs`, `properties` and cross-epoch host grouping; then reconcile the exact D1 population and epoch semantics with the 2026 journal article. Keep the three STL10 populations separate until the protocol is established. Do not modify upstream code.
+
+The pinned upstream `compile_mz_weights()` concatenates the train, test and validation snapshots, while the Exp 1 runner samples individual rows from the resulting matrix. Reproduction should first preserve that upstream behaviour; any host-grouped or leakage-controlled alternative belongs in a clearly separated MLS analysis, not a silent reproduction change.
