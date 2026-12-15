@@ -690,3 +690,8 @@ The source audit now supports a more specific working candidate than the prior a
 - A project-owned read-only script now mirrors GHRP's root enumeration, seed-42 shuffle and split arithmetic and writes candidate split manifests from the local WSL directory order. It does not load checkpoints or weights.
 
 No raw roots have been merged, no dataset pickle or `weights.npy` created, and no training has run.
+
+
+### Code check for the read-only global-root diagnostic
+
+The new project-owned diagnostic passed Python syntax compilation and a synthetic smoke test with 20 temporary trial directories. It reproduced a 14/3/3 split and generated an auditable JSON manifest. This is only a code-level smoke test; the real WSL filesystem enumeration/split manifests have not yet been collected.

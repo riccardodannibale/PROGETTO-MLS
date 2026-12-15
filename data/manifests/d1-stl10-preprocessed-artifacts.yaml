@@ -136,3 +136,9 @@ reconciliation:
     - "Confirm epoch list / model-state selection used to build stl10/dataset.pt."
     - "Resolve exact raw directory enumeration and root order from the original build provenance."
     - "Build a project-owned dataset assembler only after the above are resolved."
+
+  global_split_diagnostic:
+    script: scripts/diagnostics/audit_d1_global_root_split.py
+    code_commit: e28f2894d47bc08e3980593a2823b828b42b4b6fc6233358a2984da76533d8e7
+    validation: "Python syntax compilation and synthetic 20-directory split smoke test passed; real raw paths not yet audited."
+    real_path_audit: pending

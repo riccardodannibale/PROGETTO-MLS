@@ -348,3 +348,6 @@ Next gates:
 3. Only then add a separate MLS-owned builder and verify its path/epoch list against the accepted manifest.
 
 Current conclusion: `hyp_fix + hyp_rand` is the leading D1 population candidate (5,120 trials), but the final dataset assembly is not yet authorized as exact. No D1 cache or detector training exists.
+
+
+The new global-root diagnostic has passed a syntax check and a synthetic smoke test over 20 temporary trial directories (70/15/15 produced 14/3/3). This validates the implementation mechanics only; it is not a result on the user's actual raw STL10 directories. The script is stdlib-only and does not touch checkpoint contents.
