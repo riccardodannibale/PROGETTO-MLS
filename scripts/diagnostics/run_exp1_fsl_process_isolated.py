@@ -89,6 +89,29 @@ def make_split_schedule(n_models: int, n_repeats: int, chunk_size: int, seed: in
     return chunks, split_hashes
 
 
+class SplitAuditGenerator:
+    """Proxy for the exact Generator used by run_fsl; audits its two choice calls per repeat."""
+
+    def __init__(self, generator, expected_hashes: list[str]):
+        self.generator = generator
+        self.expected_hashes = expected_hashes
+        self.pending_train = None
+        self.observed_hashes: list[str] = []
+
+    def choice(self, *args, **kwargs):
+        values = self.generator.choice(*args, **kwargs)
+        if self.pending_train is None:
+            self.pending_train = np.asarray(values, dtype="<i8")
+        else:
+            h = hashlib.sha256()
+            h.update(self.pending_train.tobytes())
+            h.update(b"\\0")
+            h.update(np.asarray(values, dtype="<i8").tobytes())
+            self.observed_hashes.append(h.hexdigest())
+            self.pending_train = None
+        return values
+
+
 def validate_csv(path: Path, *, expected_repeats: list[int], expected_x: int) -> list[dict[str, str]]:
     if not path.is_file():
         raise FileNotFoundError(f"CSV mancante: {path}")
@@ -131,6 +154,7 @@ def worker(config_path: Path) -> int:
     if spec is None or spec.loader is None:
         raise RuntimeError(f"Impossibile importare il runner upstream: {runner_path}")
     runner = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = runner
     spec.loader.exec_module(runner)
 
     weights_file = Path(os.environ["MODELXRAY_GHRP_DIR"]) / cfg["mz_name"] / "weights.npy"
@@ -144,14 +168,16 @@ def worker(config_path: Path) -> int:
     intercepted = False
     expected_seed = int(cfg["seed"])
     restored_state = cfg["rng_state"]
+    split_audit = None
 
     def restored_default_rng(seed=None):
-        nonlocal intercepted
+        nonlocal intercepted, split_audit
         if not intercepted and seed is not None and int(seed) == expected_seed:
             gen = real_default_rng()
             gen.bit_generator.state = restored_state
+            split_audit = SplitAuditGenerator(gen, cfg["split_sha256"])
             intercepted = True
-            return gen
+            return split_audit
         return real_default_rng(seed)
 
     np.random.default_rng = restored_default_rng
@@ -173,6 +199,11 @@ def worker(config_path: Path) -> int:
 
     if not intercepted:
         raise RuntimeError("Il Generatore NumPy di run_fsl non è stato intercettato")
+    if split_audit is None or split_audit.observed_hashes != cfg["split_sha256"]:
+        raise RuntimeError(
+            "Gli hash degli split train/test generati dal runner non coincidono con lo schedule: "
+            f"{None if split_audit is None else split_audit.observed_hashes}"
+        )
     count = int(cfg["repeat_count"])
     if len(result) != count:
         raise RuntimeError(
@@ -316,6 +347,7 @@ def parent(args) -> int:
                 "repeat_count": count,
                 "seed": args.seed,
                 "rng_state": chunk["rng_state"],
+                "split_sha256": chunk["split_sha256"],
                 "mode": args.mode,
                 "imsize": args.imsize,
                 "payload_filepath": payload,

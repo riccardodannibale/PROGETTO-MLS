@@ -29,7 +29,7 @@ Added `scripts/diagnostics/run_exp1_fsl_process_isolated.py`. It imports the pin
 
 The driver:
 - precomputes the exact PCG64 generator state at the start of each repeat chunk using the same `default_rng(seed)`, `choice(6)`, `setdiff1d`, and `choice(up to 300)` operations as upstream;
-- injects that state only for the seeded generator created by `run_fsl`; unseeded calls (including pseudo-payload generation) pass through unchanged;
+- injects that state only for the seeded generator created by `run_fsl`; a proxy audits the two train/test `choice` outputs for every repeat against precomputed SHA256 hashes; unseeded calls (including pseudo-payload generation) pass through unchanged;
 - runs one process per severity X and repeat chunk, sequentially (no concurrent TensorFlow workers);
 - validates every part CSV and the final repeat × X coverage, and records split hashes, part hashes, logs, and a manifest;
 - supports `--resume` after interrupted runs without overwriting validated parts.
