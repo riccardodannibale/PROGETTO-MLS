@@ -71,6 +71,6 @@ Il restante 84% non rappresenta solo rifiniture: la maggior parte degli esperime
 
 ## Prossimo gate operativo
 
-La copertura process-isolated a 30 repeat è PASS per X=1 e X=23. Continuare con X=2, 30 repeat, chunk 5; poi proseguire le severità mancanti, conservando e validando per ciascuna CSV e manifest. Una volta completata la matrice FSL, restano ancora le baseline originali, Exp2, Exp2.5 e la riconciliazione del protocollo journal. Non iniziare WP2–WP5 prima della chiusura WP1.
+La copertura process-isolated a 30 repeat è PASS per X=1 e X=23. Il run aggregato per X=2…22 è stato avviato dall'utente con nohup (PID 621720), chunk 5: 126 worker sequenziali pianificati. Dry-run PASS; al momento dell'aggiornamento il processo risulta vivo, ma non sono ancora stati verificati worker completati nel manifest. Report di avvio: `docs/exp1-fsl-x2-x22-30repeats-launch-2026-12-15.md`. Non attribuire copertura alle altre X fino alla validazione di manifest e CSV. Una volta completata la matrice FSL, restano ancora le baseline originali, Exp2, Exp2.5 e la riconciliazione del protocollo journal. Non iniziare WP2–WP5 prima della chiusura WP1.
 
 Aggiornare questo documento e `experiments/registry.csv` dopo ogni nuovo risultato fornito dall'utente.
