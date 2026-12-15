@@ -31,7 +31,7 @@ The driver:
 - precomputes the exact PCG64 generator state at the start of each repeat chunk using the same `default_rng(seed)`, `choice(6)`, `setdiff1d`, and `choice(up to 300)` operations as upstream;
 - injects that state only for the seeded generator created by `run_fsl`; a proxy audits the two train/test `choice` outputs for every repeat against precomputed SHA256 hashes; unseeded calls (including pseudo-payload generation) pass through unchanged;
 - runs one process per severity X and repeat chunk, sequentially (no concurrent TensorFlow workers);
-- validates every part CSV and the final repeat × X coverage, and records split hashes, part hashes, logs, and a manifest;
+- validates every part CSV and the final repeat × X coverage, and records split hashes, part hashes, worker wall time and peak RSS, logs, and a manifest;
 - supports `--resume` after interrupted runs without overwriting validated parts.
 
 This preserves the original NumPy train/test row selections for each repeat. Because TensorFlow initialization and the pseudo-payload RNG are unseeded in upstream, it cannot preserve the exact stochastic model/payload sequence of a single uninterrupted process. This difference is explicit in the manifest and must be reported.

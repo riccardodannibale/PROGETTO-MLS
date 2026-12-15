@@ -20,8 +20,10 @@ import importlib.util
 import json
 import math
 import os
+import resource
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -134,6 +136,7 @@ def validate_csv(path: Path, *, expected_repeats: list[int], expected_x: int) ->
 
 
 def worker(config_path: Path) -> int:
+    worker_started = time.monotonic()
     cfg = json.loads(config_path.read_text(encoding="utf-8"))
     upstream = Path(cfg["upstream_dir"]).resolve()
     if git_head(upstream) != UPSTREAM_COMMIT:
@@ -222,6 +225,8 @@ def worker(config_path: Path) -> int:
     print(f"WORKER PASS: X={cfg['x']} repeats={cfg['repeat_start']}..{cfg['repeat_start'] + count - 1}")
     print(f"CSV: {out}")
     print(f"CSV SHA256: {sha256_file(out)}")
+    print(f"WORKER_WALL_SECONDS={time.monotonic() - worker_started:.3f}")
+    print(f"WORKER_MAX_RSS_KIB={resource.getrusage(resource.RUSAGE_SELF).ru_maxrss}")
     return 0
 
 
@@ -364,14 +369,26 @@ def parent(args) -> int:
                 print(proc.stderr, file=sys.stderr)
                 raise RuntimeError(f"Worker fallito: {job_id}; vedere {log_path}")
             rows = validate_csv(csv_path, expected_repeats=expected_repeats, expected_x=x)
+            worker_wall = None
+            worker_rss = None
+            for line in proc.stdout.splitlines():
+                if line.startswith("WORKER_WALL_SECONDS="):
+                    worker_wall = float(line.split("=", 1)[1])
+                elif line.startswith("WORKER_MAX_RSS_KIB="):
+                    worker_rss = int(line.split("=", 1)[1])
             job_records[job_id] = {
                 "job_id": job_id, "status": "validated",
                 "rows": len(rows), "csv_sha256": sha256_file(csv_path),
+                "worker_wall_seconds": worker_wall,
+                "worker_max_rss_kib": worker_rss,
                 "csv_path": str(csv_path), "log_path": str(log_path),
             }
             manifest.update({"status": "in_progress", "jobs": list(job_records.values())})
             write_json(manifest_path, manifest)
-            print(f"PASS {job_id}: {len(rows)} righe; RSS isolato dal processo precedente")
+            print(
+                f"PASS {job_id}: {len(rows)} righe; "
+                f"worker peak RSS={worker_rss} KiB; wall={worker_wall} s"
+            )
 
     all_rows = []
     expected_pairs = {(r, x) for r in range(args.n_repeats) for x in args.x_range}
