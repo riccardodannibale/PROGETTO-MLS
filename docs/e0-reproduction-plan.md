@@ -583,3 +583,29 @@ The previous TensorFlow log records `ResourceExhaustedError` at X=23 in this con
 Source inspection of the pinned runner shows train/test indices are sampled once per repeat before iterating over X, from `np.random.default_rng(seed)`. Running each missing X in a fresh invocation with `--n-repeats 1 --seed 0 --x-range X` re-creates the same repeat-0 train/test index split; however, a fresh TensorFlow process may have a different random initialization stream than the original continuous process. This difference should be documented for the missing-X completion. One isolated X=23 run already completed in a fresh process in ~3:34 with ~2.15 GiB peak RSS, in contrast to the continuous sweep's late OOM, which is consistent with memory retention/allocator pressure across repeated Keras fits.
 
 Next: complete only the missing severities X=19…23 in separate fresh processes (one X per process), validate each one-row CSV, and keep each output separate. Do not rerun X=1…18 or claim full original Exp 1: this remains one repeat only, payload is unset (upstream pseudo-random default), D1 population is a best-supported reconstruction, and all other original experiments are pending. Avoid scaling to 30 repeats until the per-process memory and runtime strategy is validated.
+
+
+## Exp 1 FSL UB CPU — isolated completion for X=19…23 — 2026-12-15
+
+The user ran the missing values X=19,20,21,22 in four separate fresh Python processes, with `--n-repeats 1 --x-range X --mode ub --imsize 100 --seed 0`; each one-row CSV passed validation. The earlier isolated X=23 run was rechecked in the same terminal session and also passed a one-row/finite-value validation. Combined with the validated X=1…18 rows from the continuous run, there is now one recorded metric row for every X=1…23 at repeat 0.
+
+Additional isolated-run outputs:
+| X | Centroid accuracy | 1-NN accuracy | Process | Wall time | Peak RSS (KiB) |
+|---:|---:|---:|---|---:|---:|
+| 19 | 0.496667 | 0.495000 | separate process | 3:33.87 | 2,245,304 |
+| 20 | 0.498333 | 0.498333 | separate process | 3:28.38 | 2,248,600 |
+| 21 | 0.498333 | 0.481667 | separate process | 3:39.72 | 2,248,628 |
+| 22 | 0.485000 | 0.535000 | separate process | 3:41.55 | 2,182,792 |
+| 23 | 0.716667 | 0.580000 | earlier separate process | 3:34.70 | 2,249,208 |
+
+X=19…22 resource records: no swap, process exit 0. X=23 isolated run: no swap, exit 0. Output files are stored locally under `$HOME/data/modelxray/exp1_fsl_ub_cpu_missing_x19-22/X19` through `X22`, while X=23 is in `$HOME/data/modelxray/exp1_fsl_ub_cpu_x1-23_single_repeat/fsl_osl.csv`.
+
+### Reproducibility caveat for the assembled single-repeat curve
+
+This is **complete X coverage for one repeat assembled from separate runs**, not a single uninterrupted upstream run. The split-selection logic in pinned `run_exp1_scz_oml.py` uses `np.random.default_rng(seed)` locally; running each isolated X with seed 0 re-creates the same six train-row and held-out row indices. However, source inspection confirms the runner does not set TensorFlow's random seed (the `tf.random.set_seed` line in `model_xray/models/siamese.py` is commented out). Also, the random payload path is unseeded: `img_pp_xlsb_attack` creates an `EmbedPayloadConfig` without `embed_payload_rng_seed`, and `MalBytes.get_bytes` then uses `np.random.default_rng()` with no seed. Consequently, model initialization and random pseudo-payload realizations are not guaranteed identical across runs. In the original continuous X loop, each attack invocation also uses the random-payload default, so payload realizations vary across X there too; nevertheless, separate process restarts alter the TensorFlow random stream and the resulting curve is not bitwise reproducible against one uninterrupted run.
+
+Therefore classify the result as **one-repeat, all-X pilot coverage with per-X process restarts**, using the same NumPy-selected row split and protocol settings, but not as a full paper reproduction. The metrics are descriptive only; no multi-repeat estimate or confidence interval is available. The strikingly higher X=23 centroid (0.716667) should be preserved as observed, not selectively discarded; it is one stochastic single-repeat measurement and merits later remeasurement across repeats.
+
+The earlier uninterrupted sweep remains recorded as an OOM at X=23 after producing rows X=1…18; its exit 0 was misleading because the runner catches per-X exceptions. Isolated processes successfully completed the missing X values at peak RSS about 2.1 GiB each, indicating process restart avoids the cross-X TensorFlow memory accumulation observed in the long run. Do not launch the 30-repeat × 23-X protocol on the current machine without a controlled memory/runtime plan.
+
+Next: archive/aggregate all 23 CSV rows into one project-side pilot artifact with source paths/hashes where feasible, then plan the original 30-repeat replication and its resource budget. The D1 roots/epoch remain a best-supported reconstruction, and unset payload remains the pseudo-random default. Other original experiments remain pending; MLS permutation-only research remains deferred until the original track is completed.

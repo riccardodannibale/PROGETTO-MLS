@@ -897,3 +897,40 @@ At X=23 in the continuous process TensorFlow threw `ResourceExhaustedError` allo
 Pinned runner source samples the train/test indices once per repeat before its X loop using `np.random.default_rng(seed)`. A fresh invocation for each missing X with the same seed=0 recreates the same repeat-0 data split, though TensorFlow's model initialization/random stream will not necessarily be bit-identical to the former continuous process. A prior isolated X=23 UB process completed in ~3:34 with peak RSS ~2.15 GiB, suggesting separate fresh processes are a promising mitigation for cross-X allocator accumulation.
 
 Next: run only X=19…23 individually in separate processes/output subdirectories and validate one row per X. Do not rerun the 18 successful values or scale to 30 repeats before evaluating feasibility. Full Exp 1, remaining Model X-Ray experiments and MLS permutation-only experiments remain incomplete.
+
+
+## Exp 1 FSL UB CPU — all X=1…23 now have pilot rows — 2026-12-15
+
+The user completed isolated FSL UB runs for X=19…22 and validated each one-row CSV. The previously isolated X=23 run was revalidated. Combining these with the earlier validated CSV containing X=1…18 gives one valid row for every X=1…23, all repeat 0.
+
+| X | Centroid accuracy | 1-NN accuracy | Wall time | Peak RSS (KiB) |
+|---:|---:|---:|---:|---:|
+| 1 | 0.500000 | 0.501667 | continuous sweep | aggregate peak 7,322,904 |
+| 2 | 0.500000 | 0.496667 | continuous sweep | aggregate peak 7,322,904 |
+| 3 | 0.500000 | 0.498333 | continuous sweep | aggregate peak 7,322,904 |
+| 4 | 0.500000 | 0.496667 | continuous sweep | aggregate peak 7,322,904 |
+| 5 | 0.500000 | 0.495000 | continuous sweep | aggregate peak 7,322,904 |
+| 6 | 0.500000 | 0.498333 | continuous sweep | aggregate peak 7,322,904 |
+| 7 | 0.498333 | 0.495000 | continuous sweep | aggregate peak 7,322,904 |
+| 8 | 0.503333 | 0.505000 | continuous sweep | aggregate peak 7,322,904 |
+| 9 | 0.500000 | 0.518333 | continuous sweep | aggregate peak 7,322,904 |
+| 10 | 0.496667 | 0.501667 | continuous sweep | aggregate peak 7,322,904 |
+| 11 | 0.501667 | 0.486667 | continuous sweep | aggregate peak 7,322,904 |
+| 12 | 0.500000 | 0.501667 | continuous sweep | aggregate peak 7,322,904 |
+| 13 | 0.500000 | 0.503333 | continuous sweep | aggregate peak 7,322,904 |
+| 14 | 0.503333 | 0.486667 | continuous sweep | aggregate peak 7,322,904 |
+| 15 | 0.500000 | 0.488333 | continuous sweep | aggregate peak 7,322,904 |
+| 16 | 0.501667 | 0.491667 | continuous sweep | aggregate peak 7,322,904 |
+| 17 | 0.496667 | 0.488333 | continuous sweep | aggregate peak 7,322,904 |
+| 18 | 0.503333 | 0.511667 | continuous sweep | aggregate peak 7,322,904 |
+| 19 | 0.496667 | 0.495000 | 3:33.87 | 2,245,304 |
+| 20 | 0.498333 | 0.498333 | 3:28.38 | 2,248,600 |
+| 21 | 0.498333 | 0.481667 | 3:39.72 | 2,248,628 |
+| 22 | 0.485000 | 0.535000 | 3:41.55 | 2,182,792 |
+| 23 | 0.716667 | 0.580000 | 3:34.70 | 2,249,208 |
+
+For X=19…22 each isolated run exited 0, CSV validation passed, and no swap was used. X=23 was the earlier isolated one-X UB probe and passed schema/value validation. The continuous X=1…23 process separately OOMed at X=23; its partial CSV includes X=1…18. These records must remain distinct.
+
+Important stochastic/provenance caveat: pinned runner samples train/test indices with local `np.random.default_rng(seed)`, so separate invocations with seed 0 recreate the same row split. It does **not** set TensorFlow's RNG seed: `tf.random.set_seed(seed)` remains commented out in `model_xray/models/siamese.py`. The pseudo-random payload path is also unseeded because `EmbedPayloadConfig.embed_payload_rng_seed` defaults to an NA value and `MalBytes.get_bytes` uses `np.random.default_rng()`. Model initialization and payload byte realizations therefore differ stochastically between processes; process restarts do not constitute a bitwise-identical continuation of the uninterrupted sweep.
+
+Classify this as **repeat-0 all-X pilot coverage assembled from one continuous partial run plus isolated per-X restarts**, not the complete 30-repeat original experiment. Metrics cluster near chance except for the single X=23 observation (0.716667 centroid, 0.58 1-NN), which should be retained and later remeasured across repeats rather than over-interpreted. Original D1 provenance remains candidate reconstruction; payload is pseudo-random, not the paper's real payload. Full replication and other Model X-Ray experiments remain incomplete; MLS permutation-only work remains deferred.
