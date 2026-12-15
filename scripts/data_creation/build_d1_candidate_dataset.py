@@ -38,10 +38,13 @@ LAYER_LIST = [
     (9, "fc"),
     (11, "fc"),
 ]
+# Public GHRP ModelDatasetBase accepts "train", "val", and "test".
+# Keep "validation" as the descriptive project/manifest key, but translate
+# it to GHRP's exact selector "val" at the call boundary.
 SPLIT_MAP = {
-    "train": "trainset",
-    "validation": "valset",
-    "test": "testset",
+    "train": ("trainset", "train"),
+    "validation": ("valset", "val"),
+    "test": ("testset", "test"),
 }
 
 
@@ -157,7 +160,7 @@ def main() -> int:
     dataset: dict[str, Any] = {}
     split_summary: dict[str, Any] = {}
 
-    for split_name, object_key in SPLIT_MAP.items():
+    for split_name, (object_key, ghrp_split_name) in SPLIT_MAP.items():
         print(f"\n=== Building {split_name} ===", flush=True)
         try:
             obj = ModelDatasetBase(
@@ -167,7 +170,7 @@ def main() -> int:
                 mode="checkpoint",
                 task="reconstruction",
                 use_bias=True,
-                train_val_test=split_name,
+                train_val_test=ghrp_split_name,
                 ds_split=[0.7, 0.15, 0.15],
                 max_samples=None,
                 weight_threshold=5,
