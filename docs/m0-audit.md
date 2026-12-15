@@ -863,3 +863,37 @@ The output CSV is not yet inspected; no accuracy metrics are assigned to this X=
 The user ran the pinned Exp 1 FSL runner in UB mode with one repeat and default `X_RANGE=1…23` (no `--x-range`). The output directory is `$HOME/data/modelxray/exp1_fsl_ub_cpu_x1-23_single_repeat_correct`. At X=23 the runner printed `[exp1 FSL] FAILED repeat=0 x=23: ResourceExhaustedError()`; TensorFlow failed to allocate a CPU float tensor shape [6400,4096]. BFC allocator reported 7.59 GiB in use, pool limit 8,172,785,664 bytes, no available bytes and no largest free block. Peak RSS 7,322,904 KiB, no swap. Wall time 1:09:20, user CPU 8,011.07 s, process exit 0.
 
 The runner catches a per-X exception, prints FAILED, continues and can still print “All requested methods complete”/exit 0. Therefore this run is **not** a successful complete X=1…23 sweep. The supplied excerpt does not contain earlier progress lines or the CSV; earlier X successes and their metrics remain unverified. Next: inspect `fsl_osl.csv`, enumerate exactly which X values were recorded and identify omissions. Do not retry the same full sweep or scale to 30 repeats on the current CPU/RAM configuration. Do not silently change upstream architecture/batch settings. D1 is still a best-supported reconstruction, payload unset still means pseudo-random default, full original Exp 1 remains incomplete and MLS permutation-only experiments remain deferred.
+
+
+## Exp 1 FSL UB CPU partial sweep — exact CSV results and memory failure — 2026-12-15
+
+The user audited the continuous one-repeat UB run CSV. It contains exactly 18 rows, repeat 0 at X=1…18, no duplicate (repeat,X) keys, all numeric metrics finite. X=19…23 are absent. The validation script passed its partial-data checks and correctly reported `Sweep completo: False`.
+
+| X | Centroid accuracy | 1-NN accuracy |
+|---:|---:|---:|
+| 1 | 0.500000 | 0.501667 |
+| 2 | 0.500000 | 0.496667 |
+| 3 | 0.500000 | 0.498333 |
+| 4 | 0.500000 | 0.496667 |
+| 5 | 0.500000 | 0.495000 |
+| 6 | 0.500000 | 0.498333 |
+| 7 | 0.498333 | 0.495000 |
+| 8 | 0.503333 | 0.505000 |
+| 9 | 0.500000 | 0.518333 |
+| 10 | 0.496667 | 0.501667 |
+| 11 | 0.501667 | 0.486667 |
+| 12 | 0.500000 | 0.501667 |
+| 13 | 0.500000 | 0.503333 |
+| 14 | 0.503333 | 0.486667 |
+| 15 | 0.500000 | 0.488333 |
+| 16 | 0.501667 | 0.491667 |
+| 17 | 0.496667 | 0.488333 |
+| 18 | 0.503333 | 0.511667 |
+
+These are pilot metrics from one repeat, CPU, payload unset (uniform pseudo-random default), and a best-supported reconstructed D1 population; do not compare as if they were paper results or claim detector effectiveness from them. They cluster around 0.5.
+
+At X=23 in the continuous process TensorFlow threw `ResourceExhaustedError` allocating [6400,4096] float CPU tensor. Allocator used 7.59 GiB of its 8,172,785,664-byte pool and reported 0 available. Process peak RSS 7,322,904 KiB, no swap, wall 1:09:20. The upstream runner catches per-X errors, so exit status 0 and the “complete” footer are not sufficient evidence that all X values ran.
+
+Pinned runner source samples the train/test indices once per repeat before its X loop using `np.random.default_rng(seed)`. A fresh invocation for each missing X with the same seed=0 recreates the same repeat-0 data split, though TensorFlow's model initialization/random stream will not necessarily be bit-identical to the former continuous process. A prior isolated X=23 UB process completed in ~3:34 with peak RSS ~2.15 GiB, suggesting separate fresh processes are a promising mitigation for cross-X allocator accumulation.
+
+Next: run only X=19…23 individually in separate processes/output subdirectories and validate one row per X. Do not rerun the 18 successful values or scale to 30 repeats before evaluating feasibility. Full Exp 1, remaining Model X-Ray experiments and MLS permutation-only experiments remain incomplete.

@@ -550,3 +550,36 @@ The user ran the pinned upstream FSL/OSL Exp 1 runner in UB mode with one repeat
 Important: the exit status 0 and final “All requested methods complete” do **not** mean every X succeeded. The pinned runner's FSL loop catches exceptions per X, prints `FAILED`, continues, and writes the CSV from whatever rows did succeed. The provided terminal excerpt establishes a failure at X=23, but does not show which earlier X values succeeded or their metrics; inspect `fsl_osl.csv` before recording row-level outcomes. Do not mark the 1…23 sweep as completed.
 
 This is strong evidence that the full CPU sweep is at/over the machine's memory ceiling at X=23. Do not simply rerun the same 23-value sweep or scale to 30 repeats on this host. Next: read the generated CSV, compare its X list against 1…23, and record any missing X values. Then evaluate a controlled memory strategy or narrower reproducibility scope; do not alter model architecture/batch sizes or other upstream defaults silently. Dataset remains the best-supported D1 reconstruction, not author-confirmed provenance; payload unset invokes the uniform pseudo-random default. Full original Exp 1 and subsequent Model X-Ray experiments remain pending, and MLS permutation-only experiments remain deferred.
+
+
+## Exp 1 FSL UB CPU partial sweep — CSV audited — 2026-12-15
+
+The user validated the CSV produced by the one-repeat, default-X-range run in `$HOME/data/modelxray/exp1_fsl_ub_cpu_x1-23_single_repeat_correct/fsl_osl.csv`. The CSV contains exactly 18 rows, all for repeat 0 and X=1…18, with unique X values and finite centroid/1-NN values. Missing values are X=19…23. Validation passed for schema, finite metrics, duplicate keys and X subset; full sweep assertion is false.
+
+Observed pilot metrics (not paper-reproduction metrics):
+| X | Centroid accuracy | 1-NN accuracy |
+|---:|---:|---:|
+| 1 | 0.500000 | 0.501667 |
+| 2 | 0.500000 | 0.496667 |
+| 3 | 0.500000 | 0.498333 |
+| 4 | 0.500000 | 0.496667 |
+| 5 | 0.500000 | 0.495000 |
+| 6 | 0.500000 | 0.498333 |
+| 7 | 0.498333 | 0.495000 |
+| 8 | 0.503333 | 0.505000 |
+| 9 | 0.500000 | 0.518333 |
+| 10 | 0.496667 | 0.501667 |
+| 11 | 0.501667 | 0.486667 |
+| 12 | 0.500000 | 0.501667 |
+| 13 | 0.500000 | 0.503333 |
+| 14 | 0.503333 | 0.486667 |
+| 15 | 0.500000 | 0.488333 |
+| 16 | 0.501667 | 0.491667 |
+| 17 | 0.496667 | 0.488333 |
+| 18 | 0.503333 | 0.511667 |
+
+The previous TensorFlow log records `ResourceExhaustedError` at X=23 in this continuous process, allocating a CPU float tensor [6400,4096]; BFC pool was fully exhausted at 7.59 GiB used. Process peak RSS 7,322,904 KiB, no swap, wall 1:09:20, process exit 0 despite per-X failure handling. The CSV audit now establishes that X=1…18 did succeed and X=19…23 did not produce rows. These one-repeat, pseudo-random-payload results cluster around 0.5 and should be treated as technical pilot observations only, not detector performance conclusions.
+
+Source inspection of the pinned runner shows train/test indices are sampled once per repeat before iterating over X, from `np.random.default_rng(seed)`. Running each missing X in a fresh invocation with `--n-repeats 1 --seed 0 --x-range X` re-creates the same repeat-0 train/test index split; however, a fresh TensorFlow process may have a different random initialization stream than the original continuous process. This difference should be documented for the missing-X completion. One isolated X=23 run already completed in a fresh process in ~3:34 with ~2.15 GiB peak RSS, in contrast to the continuous sweep's late OOM, which is consistent with memory retention/allocator pressure across repeated Keras fits.
+
+Next: complete only the missing severities X=19…23 in separate fresh processes (one X per process), validate each one-row CSV, and keep each output separate. Do not rerun X=1…18 or claim full original Exp 1: this remains one repeat only, payload is unset (upstream pseudo-random default), D1 population is a best-supported reconstruction, and all other original experiments are pending. Avoid scaling to 30 repeats until the per-process memory and runtime strategy is validated.
