@@ -838,3 +838,12 @@ The user ran the pinned upstream Exp 1 runner in CPU mode with `--methods fsl --
 Observed result: process exit status 0; wall time 3:36.33; user CPU time 420.53 s; CPU utilization 195%; peak RSS 2,150,288 KiB; no swap. This is a successful one-repeat/X=1 upper-bound-mode CPU feasibility probe. It does not establish a full Exp 1 reproduction. The console excerpt alone does not establish the number of epochs actually executed, and the CSV has not yet been independently inspected; no accuracy metric is recorded here.
 
 The payload remains the upstream uniform pseudo-random default because no payload file was configured, so this is not a real-payload reproduction. The candidate D1 population remains a best-supported reconstruction, not author-confirmed exact provenance. Next: read and validate the probe's `fsl_osl.csv`, record only actual metrics, and determine the actual epoch count before planning the full grid. Original Exp 1, remaining Model X-Ray experiments and all MLS permutation-only experiments are still pending.
+
+
+## Exp 1 FSL upper-bound CPU probe — output validation — 2026-12-15
+
+The user validated the probe output `$HOME/data/modelxray/exp1_fsl_ub_cpu_probe/fsl_osl.csv`. It has exactly one row and the expected columns `repeat, X_hat, X, centroid, nn`; values: repeat 0, X_hat 1, X 1, centroid 0.500000, 1-NN 0.500000. Required-field, row-count, X and finite-value assertions all passed.
+
+Record these numbers only as technical pilot output (single repeat, X=1, CPU upper-bound mode, payload unset -> upstream uniform pseudo-random payload). They are not a full replication or evidence of useful detection performance. Combined probe resources: wall 3:36.33, peak RSS 2,150,288 KiB, no swap, process exit 0. Do not equate TensorFlow progress 19/19 with 100 epochs; actual epoch count has not been established.
+
+Next: perform a staged CPU cost/fidelity check before committing to the 30-repeat × 23-severity FSL grid; preserve the D1 candidate-provenance and payload deviations. Original full Exp 1, other Model X-Ray experiments, and MLS permutation experiments remain incomplete.

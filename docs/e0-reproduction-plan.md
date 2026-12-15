@@ -523,3 +523,12 @@ The command exited 0. Resource record: 3:36.33 wall time, 420.53 s user CPU, 195
 This is not the full Exp 1 grid, not a 30-repeat evaluation, and not a completed scientific reproduction. The unset payload setting activates the upstream uniform pseudo-random payload path; this remains a documented deviation from real-payload replication. The D1 roots/epoch are still a best-supported reconstruction rather than author-confirmed provenance.
 
 Next: inspect `fsl_osl.csv` in the UB probe output directory for its exact row count, fields and finite centroid/1-NN values; do not infer missing metrics from the progress log. Where possible, also determine the actual epoch count from the generated training artifacts/logs before scheduling the full 30-repeat, X=1…23 grid. Preserve CPU resource limits and continue to separate technical probes from the original protocol. Other original experiments and all MLS permutation-only experiments remain pending.
+
+
+## Exp 1 FSL upper-bound CPU probe — CSV validation — 2026-12-15
+
+The user independently inspected `$HOME/data/modelxray/exp1_fsl_ub_cpu_probe/fsl_osl.csv`. The CSV contains exactly one row with columns `repeat, X_hat, X, centroid, nn`: repeat 0, `X_hat=1`, `X=1`, centroid accuracy **0.500000**, and 1-NN accuracy **0.500000**. Assertions for required columns, one row, X=1 and finite centroid/1-NN values passed.
+
+These metrics belong only to the technical UB-mode feasibility probe (one repeat, one X, CPU, payload unset and therefore upstream uniform pseudo-random default). They are not paper-reproduction metrics and do not establish detector quality. Combined with the preceding runner log: exit 0, wall time 3:36.33, peak RSS 2,150,288 KiB, no swap. The console progress line 19/19 is a step counter; it does not independently establish the number of training epochs. Actual epoch count remains unverified.
+
+Next planning gate: estimate and measure CPU cost across additional X values/repeats before launching the full 30-repeat, X=1…23 FSL grid. Keep payload and D1 provenance deviations explicit. Full Exp 1, remaining Model X-Ray experiments and MLS permutation-only experiments remain pending.
