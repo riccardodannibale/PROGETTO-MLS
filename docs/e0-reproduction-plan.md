@@ -609,3 +609,23 @@ Therefore classify the result as **one-repeat, all-X pilot coverage with per-X p
 The earlier uninterrupted sweep remains recorded as an OOM at X=23 after producing rows X=1…18; its exit 0 was misleading because the runner catches per-X exceptions. Isolated processes successfully completed the missing X values at peak RSS about 2.1 GiB each, indicating process restart avoids the cross-X TensorFlow memory accumulation observed in the long run. Do not launch the 30-repeat × 23-X protocol on the current machine without a controlled memory/runtime plan.
 
 Next: archive/aggregate all 23 CSV rows into one project-side pilot artifact with source paths/hashes where feasible, then plan the original 30-repeat replication and its resource budget. The D1 roots/epoch remain a best-supported reconstruction, and unset payload remains the pseudo-random default. Other original experiments remain pending; MLS permutation-only research remains deferred until the original track is completed.
+
+
+## Exp 1 FSL UB CPU — three-repeat stress test at X=23 — 2026-12-15
+
+The user ran the pinned upstream FSL/OSL Exp 1 runner with `--methods fsl --n-repeats 3 --x-range 23 --mode ub --imsize 100 --seed 0`, forcing CPU and leaving the payload unset. All three repeats completed, the runner wrote `$HOME/data/modelxray/exp1_fsl_ub_cpu_x23_3repeats/fsl_osl.csv`, and the user's independent CSV assertions passed (exactly three rows, repeat IDs 0/1/2, X=23 for every row, finite centroid and 1-NN metrics).
+
+Observed metrics:
+| Repeat | X | Centroid accuracy | 1-NN accuracy |
+|---:|---:|---:|---:|
+| 0 | 23 | 0.668333 | 0.711667 |
+| 1 | 23 | 0.508333 | 0.613333 |
+| 2 | 23 | 0.490000 | 0.538333 |
+
+Resources: wall time 11:08.87; user CPU 1,310.15 s; system CPU 9.21 s; CPU utilization 197%; peak RSS 3,135,060 KiB; no swap; process exit 0. The mode UB is configured for up to 100 epochs with a threshold callback, but this log does not report the actual epoch count, so do not claim that every repeat ran all 100 epochs.
+
+This confirms that **three consecutive repeats for a single severity X=23 complete in one fresh process without OOM** on the current CPU host. It does not show that the full 30-repeat × 23-severity grid will complete in one process or be feasible within the same resource envelope. Keep per-X process isolation as a candidate execution strategy. The previous all-X one-repeat process exhausted TensorFlow's CPU allocator late in the X loop, while one-X isolated runs and this three-repeat X=23 process succeed, consistent with cross-X allocator accumulation.
+
+The results vary across repeats and should remain descriptive. The earlier isolated one-repeat X=23 result was centroid 0.716667 / 1-NN 0.580000; the repeat-0 result in this 3-repeat process is 0.668333 / 0.711667. The pinned source does not fix TensorFlow RNG (the tf.random.set_seed line is commented out), and the pseudo-random payload RNG is unseeded; these runs are not bitwise deterministic. Payload remains the upstream uniform pseudo-random default, not a real payload. D1 remains a best-supported reconstruction, not author-confirmed exact provenance.
+
+Next: validate/aggregate the 23 one-repeat CSV files into one local pilot artifact (the previous consolidation command has not yet been evidenced as run), then plan a controlled, per-X 30-repeat strategy. Before running 30 repeats, perform a longer per-X memory stability check (e.g. 5 repeats at a high X) and record actual epoch counts if accessible. Do not start the full 30×23 workload blindly. Full original Exp 1, E0-B MaleficNet, baselines and Exp 2/2.5 remain pending; MLS permutation-only experiments remain deferred until WP1 is completed.

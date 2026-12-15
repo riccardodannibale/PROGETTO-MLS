@@ -934,3 +934,22 @@ For X=19…22 each isolated run exited 0, CSV validation passed, and no swap was
 Important stochastic/provenance caveat: pinned runner samples train/test indices with local `np.random.default_rng(seed)`, so separate invocations with seed 0 recreate the same row split. It does **not** set TensorFlow's RNG seed: `tf.random.set_seed(seed)` remains commented out in `model_xray/models/siamese.py`. The pseudo-random payload path is also unseeded because `EmbedPayloadConfig.embed_payload_rng_seed` defaults to an NA value and `MalBytes.get_bytes` uses `np.random.default_rng()`. Model initialization and payload byte realizations therefore differ stochastically between processes; process restarts do not constitute a bitwise-identical continuation of the uninterrupted sweep.
 
 Classify this as **repeat-0 all-X pilot coverage assembled from one continuous partial run plus isolated per-X restarts**, not the complete 30-repeat original experiment. Metrics cluster near chance except for the single X=23 observation (0.716667 centroid, 0.58 1-NN), which should be retained and later remeasured across repeats rather than over-interpreted. Original D1 provenance remains candidate reconstruction; payload is pseudo-random, not the paper's real payload. Full replication and other Model X-Ray experiments remain incomplete; MLS permutation-only work remains deferred.
+
+
+## Exp 1 FSL UB CPU — X=23 three-repeat stress test passed — 2026-12-15
+
+The user executed three consecutive repeats for X=23 in one fresh CPU process. All three progress blocks completed and the generated `fsl_osl.csv` passed independent assertions for row count 3, repeat IDs [0,1,2], X=23 and finite metric values.
+
+| Repeat | Centroid accuracy | 1-NN accuracy |
+|---:|---:|---:|
+| 0 | 0.668333 | 0.711667 |
+| 1 | 0.508333 | 0.613333 |
+| 2 | 0.490000 | 0.538333 |
+
+Runtime was 11:08.87 wall; user CPU 1,310.15 s; CPU utilization 197%; peak RSS 3,135,060 KiB; no swap; exit 0. The runner's UB configuration permits up to 100 epochs, but no exact epoch count was logged, so actual epochs are unverified.
+
+This demonstrates feasibility of 3 repeats at one severity in a fresh process, not the full 30×23 grid. Earlier continuous X=1…23 one-repeat execution OOMed at X=23 after X=1…18; one-X separate processes and this 3-repeat X=23 process succeeded. This suggests, but does not yet prove across 30 repeats, that restarting between severity values limits TF allocator accumulation.
+
+Stochastic caveats: metrics vary by repeat, TF RNG is not seeded in the pinned code, and random payload generation uses an unseeded NumPy generator. An earlier isolated X=23 single run produced centroid 0.716667 / 1-NN 0.580000, while repeat 0 here is 0.668333 / 0.711667. Do not conflate these or present a deterministic curve. Payload unset -> uniform pseudo-random default; D1 -> best-supported reconstruction. No real-payload paper replication yet.
+
+Next: run the pending local consolidation/validation of the all-X one-repeat results, then a longer high-X per-process memory stability test before launching a 30-repeat per-X schedule. Other original Model X-Ray experiments and WP2-WP6 remain pending.
