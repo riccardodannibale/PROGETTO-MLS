@@ -48,6 +48,14 @@ def sha256_lines(values: list[str]) -> str:
     return hashlib.sha256("\n".join(values).encode("utf-8")).hexdigest()
 
 
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def read_split_manifest(
     manifest_path: Path,
     hyp_fix_root: Path,
@@ -58,16 +66,25 @@ def read_split_manifest(
         raise ValueError(
             f"Expected candidate {EXPECTED_CANDIDATE!r}, got {doc.get('candidate')!r}"
         )
+    protocol = doc.get("source_protocol", {})
+    if protocol.get("root_order") != ["hyp_fix", "hyp_rand"]:
+        raise ValueError("Split manifest root order is not [hyp_fix, hyp_rand].")
+    if protocol.get("split") != [0.7, 0.15, 0.15]:
+        raise ValueError("Split manifest does not declare the 70/15/15 split.")
     root_rows = {row["label"]: Path(row["root"]).resolve() for row in doc["roots"]}
     if root_rows.get("hyp_fix") != hyp_fix_root.resolve():
         raise ValueError("hyp_fix root does not match the recorded split manifest.")
     if root_rows.get("hyp_rand") != hyp_rand_root.resolve():
         raise ValueError("hyp_rand root does not match the recorded split manifest.")
 
-    return {
+    result = {
         split: [str(Path(p).resolve()) for p in doc["splits"][split]["paths"]]
         for split in SPLIT_MAP
     }
+    all_paths = [path for paths in result.values() for path in paths]
+    if len(all_paths) != len(set(all_paths)):
+        raise ValueError("Split manifest contains duplicate paths or cross-split overlap.")
+    return result
 
 
 def ensure_ordered_subsequence(got: list[str], expected: list[str], split: str) -> None:
@@ -125,7 +142,6 @@ def main() -> int:
     torch.set_num_threads(args.num_threads)
     dataset: dict[str, Any] = {}
     split_summary: dict[str, Any] = {}
-    errors: list[str] = []
 
     for split_name, object_key in SPLIT_MAP.items():
         print(f"\n=== Building {split_name} ===", flush=True)
@@ -197,7 +213,7 @@ def main() -> int:
     torch.save(dataset, temporary)
     os.replace(temporary, output)
 
-    file_hash = hashlib.sha256(output.read_bytes()).hexdigest()
+    file_hash = sha256_file(output)
     result_manifest = {
         "schema_version": 1,
         "artifact_type": "journal_era_d1_candidate_ghrp_dataset",
