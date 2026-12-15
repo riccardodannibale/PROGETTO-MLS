@@ -180,7 +180,7 @@ reconciliation:
     data_entrypoints_first_commit: ef5543976ea762ca32102d823bffe5e4718b5eb9
     dataset_pt_builder_in_public_pinned_repository: false
     epoch_selection_for_d1: unresolved
-    preprint_2024_about_50000_models: "numeric match to 1000*51 seed snapshots is only a hypothesis about counting unit"
+    preprint_2024_about_50000_models: "Section IV-C1 explicitly reports about 50,000 SCZ models; no source evidence identifies this count with the seed artifact or its 1,000x51 possible snapshots. Keep it as a separate preprint-version count."
 
   epoch_50_candidate_counts:
     hyp_fix:
