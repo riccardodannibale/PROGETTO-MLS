@@ -50,3 +50,16 @@ Dopo circa 11m45s dall'avvio, il controllo dell'utente ha rilevato:
 - manifest `in_progress`, 0/126 job registrati, 0/630 righe validate.
 
 Questo è coerente con il comportamento del driver: il manifest viene aggiornato soltanto dopo la conclusione e validazione del worker. A questo checkpoint non c'è ancora alcun worker completato. Il log vuoto può dipendere dal buffering dello stdout rediretto. Non interrompere o rilanciare il run sulla sola base del manifest ancora a zero.
+
+
+## Secondo checkpoint: worker X=2 attivo
+
+Al tempo elapsed 14:49 il controllo dell'utente mostra:
+- PID worker 621723 ancora vivo, stato `Sl`;
+- CPU media `196%` dall'avvio, compatibile con circa due core equivalenti di utilizzo medio e indicazione forte che il processo ha svolto calcolo;
+- RSS 3,389,080 KiB (circa 3.23 GiB);
+- WCHAN `futex_wait_queue` per il thread riportato in quella istantanea;
+- nessun processo figlio di 621723, comportamento normale per il worker Python/TensorFlow;
+- nessuna riga di manifest completata al checkpoint precedente (0/126).
+
+Interpretazione: worker ancora in esecuzione e ha consumato CPU in modo sostanziale. Il singolo WCHAN non è prova di hang; il manifest rimane la prova di completamento. Nessun worker è dichiarato PASS finché il processo non termina e il driver non valida CSV e split.
