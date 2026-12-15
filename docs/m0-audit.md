@@ -663,3 +663,30 @@ Source files inspected:
 - Official ModelZooDataset `README.md`, `code/load_dataset.ipynb`, and `code/checkpoints_to_datasets/dataset_base.py`, repository commit `efccaf3fc2e15dc55788f132d2341861be13312e`.
 
 No data were merged, no weights vectorized, no cache created, and no detector training performed.
+
+
+## 27. Source audit — D1 population candidate narrowed; epoch selection still open (2026-12-15)
+
+The source audit now supports a more specific working candidate than the prior all-three hypothesis, while preserving the unresolved details.
+
+**Population evidence**
+- Pinned journal-era `REPRODUCING.md`: D1 is approximately 5,000 SCZ STL10 small-CNN models.
+- Local raw inventory: `hyp_fix` 2,560 trial directories; `hyp_rand` 2,560; `seed/uniform` 1,000.
+- `hyp_fix + hyp_rand` therefore gives 5,120 trials and is the strongest count match. All three give 6,120; seed alone gives 1,000.
+- Pinned `download_zoos.sh` downloads all three, but its download loop does not establish which roots populate the final `stl10/dataset.pt`.
+- The 2024 preprint's approximately 50,000 SCZ "models" is a different version/unit statement from the current pinned guide's approximately 5,000 and is not silently reconciled.
+
+**Construction evidence**
+- Pinned `scripts/data_creation/01_create_scz_stl10.py` expects an existing `stl10/dataset.pt`; it does not create it.
+- Pinned `model_xray.data.ghrp_zoos.compile_mz_weights` concatenates trainset, testset and valset weights in that order.
+- Official GHRP `load_dataset_from_path` handles one root per invocation. The underlying `ModelDatasetBase` can accept a list of roots and performs one global `random.seed(42)` / `random.shuffle` over the enumerated trial directories before 70/15/remainder splitting.
+- The three Zenodo preprocessed artifacts were generated/audited as separate per-zoo datasets. Their split objects must not be treated as a joint global split without reproducing the path-selection protocol.
+- The retained preprocessed objects request epochs 0–50. The Model X-Ray compilation code consumes all rows presented by the saved object, but the pinned repository does not disclose the construction/epoch arguments for `stl10/dataset.pt`.
+
+**Decision status**
+- Leading candidate: `hyp_fix + hyp_rand` (5,120 underlying trials).
+- Not final: exact inclusion of `seed`, requested epoch(s), and the precise order used to build the missing `dataset.pt` remain unconfirmed.
+- The prior "all three are likely D1" wording is superseded by this better-supported but still provisional two-population candidate.
+- A project-owned read-only script now mirrors GHRP's root enumeration, seed-42 shuffle and split arithmetic and writes candidate split manifests from the local WSL directory order. It does not load checkpoints or weights.
+
+No raw roots have been merged, no dataset pickle or `weights.npy` created, and no training has run.

@@ -103,20 +103,33 @@ artifacts:
     forensic_wall_seconds: not_reported
     raw_path_reconciliation: passed_with_one_expected_GHRP_filter_exclusion
     note: "The strict raw-directory path audit exited 1 because it expects every raw directory to appear in serialized paths. A targeted raw-level check confirms all 51 checkpoints of the sole absent trial load but exceed the exact stored threshold 5; no checkpoint survives. This is an expected whole-trial exclusion by the original GHRP filter, not an unexplained path mismatch."
-
 reconciliation:
   candidate_trial_counts:
     hyp_fix_plus_hyp_rand: 5120
     hyp_fix_plus_hyp_rand_plus_seed: 6120
     seed_only: 1000
+  leading_population_candidate: "hyp_fix + hyp_rand"
+  leading_population_candidate_status: "provisional_not_author_authorized"
+  leading_population_candidate_basis: "Pinned journal-era REPRODUCING.md describes D1 as approximately 5,000 models; the two hyperparameter-varying roots contain 5,120 trials."
   evidence:
     reproducing_guide_d1_approx_models: 5000
-    downloader_extracts_all_three_under_d1_comment: true
+    raw_trial_counts: {hyp_fix: 2560, hyp_rand: 2560, seed: 1000}
+    downloader_extracts_all_three: true
+    downloader_is_not_population_proof: true
     ghrp_official_helper_invokes_one_root_at_a_time: true
     ghrp_modeldatasetbase_supports_multiple_roots_and_global_shuffle: true
     pinned_modelxray_compile_expects_prebuilt_dataset_pt: true
-  status: "unresolved root population and global split/ordering semantics; do not merge yet"
-  split_semantics: "one global shuffle(seed=42) over selected raw trial directories, then 70/15/15 by trial, if joint-root protocol is intended"
-  no_concatenation_of_per_zoo_splits: true
-  no_merge_before_source_reconciliation: true
+    pinned_modelxray_dataset_builder_found: false
+    preprocessed_epoch_request: [0, 50]
+    epoch_selection_for_missing_dataset_pt: unresolved
+    2024_preprint_approx_sc z_models: "about 50,000; version/unit scope differs from journal-era guide"
+  split_semantics: "For a joint-root build: append child directories in supplied root order using Path.iterdir() without sorting; apply one Python random.seed(42)/random.shuffle; split trials 70/15/remainder before checkpoint filtering."
+  preprocessed_files_are_per_root: true
+  do_not_concatenate_per_root_split_objects_as_global_split: true
   no_final_weights_cache_yet: true
+  final_population_status: "not_finalized"
+  outstanding:
+    - "Confirm final journal D1 root selection, including whether seed/uniform is excluded."
+    - "Confirm epoch list / model-state selection used to build stl10/dataset.pt."
+    - "Resolve exact raw directory enumeration and root order from the original build provenance."
+    - "Build a project-owned dataset assembler only after the above are resolved."

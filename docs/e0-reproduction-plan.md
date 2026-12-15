@@ -322,3 +322,29 @@ The exact D1 roots are still not proven:
 This is an unresolved source discrepancy, not a basis for a guess. The pinned compile script expects an already-created `stl10/dataset.pt` and only concatenates its train/test/validation weights; it does not construct the file or tell us how the roots are combined. Also, GHRP obtains child directories using `Path.iterdir()` without sorting before applying `random.shuffle`, so reproducing exact split membership requires documenting the initial enumeration order as well.
 
 Next: resolve the intended D1 root set and path order from the final journal protocol / author provenance. Only then add a project-owned, auditable builder. No cache or training until this gate passes.
+
+
+## D1 update — journal-era source audit narrows the population candidate (2026-12-15)
+
+The pinned Model X-Ray `REPRODUCING.md` labels D1 as the SCZ STL10 small-CNN zoo with approximately 5,000 models. The verified raw inventory contains 2,560 fixed-hyperparameter trials, 2,560 random-hyperparameter trials and 1,000 uniform/seed trials:
+- hyp_fix + hyp_rand = 5,120 trial directories;
+- hyp_fix + hyp_rand + seed = 6,120 trial directories;
+- seed alone = 1,000 trial directories.
+
+This makes `hyp_fix + hyp_rand` the strongest current candidate for the journal-era D1 population. It is a reasoned working selection, not yet a definitive author-confirmed fact: the pinned downloader downloads all three archives, but downloading an archive does not prove that its models enter the single compiled D1 pool. The older 2024 preprint describes approximately 50,000 SCZ "models", while the pinned 2026 reproduction guide says approximately 5,000; those version/unit descriptions must remain separate.
+
+The assembly gap is now explicit:
+- The pinned `01_create_scz_stl10.py` only invokes `compile_mz_weights("stl10")`; it expects an existing `stl10/dataset.pt`.
+- `compile_mz_weights` concatenates the GHRP trainset, testset and valset weights in that order. It does not create or populate `dataset.pt`.
+- The official GHRP notebook helper `load_dataset_from_path` constructs one population root per call. The lower-level `ModelDatasetBase` can accept multiple roots; if used jointly, it concatenates each root's directory entries, calls `random.seed(42)` and `random.shuffle` once, then applies 70/15/remainder splits to trial directories before checkpoint/epoch filtering.
+- The published preprocessed pickle files were audited separately, each against one raw root. Their per-zoo train/validation/test membership is not the same protocol as a single joint multi-root split and must not be blindly concatenated as if it were.
+- The existing preprocessed objects request epochs 0–50. The pinned Model X-Ray compiler consumes every retained row in those objects. The pinned data-creation entry point does not state the intended epoch selection for the missing `dataset.pt`; therefore the trial-vs-snapshot count and the correct checkpoint epoch selection remain open.
+
+A project-owned, read-only diagnostic `scripts/diagnostics/audit_d1_global_root_split.py` has been added. It mirrors the pinned GHRP root enumeration, shuffle seed and split arithmetic for three candidate root sets and writes the actual local enumeration order and split path lists. It reads directory names only: no checkpoints, tensor storage, weight vectorization, cache, attacks or training.
+
+Next gates:
+1. Run the new root-order diagnostic on WSL to capture the real `Path.iterdir()` order and candidate split manifests.
+2. Resolve epoch selection and the exact population from the final journal-era D1 provenance before building the single dataset object.
+3. Only then add a separate MLS-owned builder and verify its path/epoch list against the accepted manifest.
+
+Current conclusion: `hyp_fix + hyp_rand` is the leading D1 population candidate (5,120 trials), but the final dataset assembly is not yet authorized as exact. No D1 cache or detector training exists.
