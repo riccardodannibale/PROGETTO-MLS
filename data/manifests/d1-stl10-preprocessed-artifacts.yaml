@@ -37,15 +37,29 @@ artifacts:
     raw_directory: "$HOME/data/modelxray/ghrp_zoos/tune_zoo_stl_small_hyperparameter_10_fixed_seeds"
     raw_archive_sha256: 9acb66fb68e373e19940452097c719b1ec3aca8f3e1e5cbf51592aae891fd01b
     expected_raw_trial_directories: 2560
-    pickle_load: loaded_via_mmap
-    path_mapping_audit: pass_for_paths_and_disjoint_splits
-    retained_snapshots: 118874
+    pickle_load: passed_via_mmap
+    path_mapping_audit: passed
+    raw_mapping: {serialized_trials: 2560, raw_trials: 2560, collisions: 0, raw_missing: 0, pickle_missing: 0}
     split_snapshots: {train: 82655, validation: 18390, test: 17829}
-    distinct_trial_paths: {train: 1791, validation: 384, test: 385}
-    partial_epoch_trials: {train: 182, validation: 26, test: 38}
-    strict_epoch_policy_status: failed_expected_full_epoch_assumption
-    subset_epoch_policy_status: pending
-    note: "The GHRP preprocessor filters checkpoints individually; subset epoch trajectories are expected when checkpoints fail NaN/weight-threshold validation. Verify serialized weight_threshold and epoch_lst in the subset-policy rerun."
+    split_distinct_trials: {train: 1791, validation: 384, test: 385}
+    retained_snapshots: 118874
+    theoretical_snapshot_slots: 130560
+    retained_fraction: 0.9105
+    full_51_epoch_trials: 2314
+    partial_epoch_trials: {train: 182, validation: 26, test: 38, total: 246}
+    omitted_snapshot_slots: 11686
+    stored_weight_threshold: 5
+    requested_epochs: [0, 50]
+    duplicate_epoch_ids: 0
+    out_of_range_epoch_ids: 0
+    split_trial_path_overlap: {train_validation: 0, train_test: 0, validation_test: 0}
+    epoch_policy: subset
+    audit_wall_seconds: 72.08
+    audit_peak_rss_kib: 4707760
+    audit_exit_status: 0
+    strict_epoch_policy_status: failed_because_full_trajectory_assumption
+    subset_epoch_policy_status: passed
+    note: "Checkpoint-level NaN/threshold filters are documented; GHRP also skips load exceptions. Missing-epoch reasons have not been attributed individually."
   hyp_rand:
     filename: dataset_stl_small_hyp_rand.pt
     local_path: "$HOME/data/modelxray/preprocessed_stl10/dataset_stl_small_hyp_rand.pt"

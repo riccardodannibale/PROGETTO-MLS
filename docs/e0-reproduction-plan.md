@@ -257,3 +257,14 @@ The hyp_fix artifact maps all 2,560 trial paths to the 2,560 raw directories wit
 The official ModelZooDataset loader notebook specifies weight_threshold=5. The GHRP loader tests each checkpoint independently and drops a checkpoint if selected parameters contain NaN or exceed the absolute threshold; other checkpoints for the same trial remain. Therefore missing epochs are consistent with intentional preprocessing filters, not necessarily missing/corrupt raw files. The audit script is being updated to distinguish exact trajectories from valid retained subsets. Re-run hyp_fix with --epoch-policy subset and check the serialized weight_threshold / epoch_lst values before treating it as PASS.
 
 Do not pad missing epochs or infer their vectors. The preprocessed artifact is authoritative for the original filter policy.
+
+
+## D1 update — hyp_fix subset audit passed (2026-12-15)
+
+The hyp_fix artifact passes its metadata/path audit with \`--mmap --epoch-policy subset\`. All 2,560 raw trial directories map one-to-one to serialized paths, the GHRP split path sets are disjoint, all retained epoch IDs are unique and within 0–50, and the serialized threshold is 5.
+
+Retained snapshots: train 82,655; val 18,390; test 17,829; total 118,874. There are 2,314 complete 51-epoch trajectories and 246 partial trajectories (182/26/38 by split); 11,686 of the theoretical 130,560 snapshot slots are absent. Time 72.08 s, peak RSS 4,707,760 KiB, no swap, exit 0.
+
+GHRP source indicates checkpoints can be rejected for NaN/threshold conditions and load exceptions are also skipped. We have not individually checked each omitted raw checkpoint, so record the exclusion mechanism as consistent with preprocessing, not proven for every missing epoch. Preserve the actual preprocessed rows; do not pad/interpolate.
+
+Next: perform the same mmap subset audit on hyp_rand. No weights/cache/training yet.

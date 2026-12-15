@@ -451,3 +451,58 @@ The audit script is being updated with \`--epoch-policy exact|subset\`:
 - The script will print \`weight_threshold\`, requested \`epoch_lst\`, retained snapshots by epoch, full/partial trial counts and omitted snapshot count.
 
 Do not “repair” missing checkpoints, pad or interpolate epochs, or relabel incomplete trials as full trajectories. Preserve the preprocessed GHRP artefact exactly.
+
+
+## 23. hyp_fix subset-policy audit PASS (2026-12-15)
+
+The user reran the metadata audit on the fixed-hyperparameter preprocessed artifact with \`--mmap --epoch-policy subset\`. Result: PASS, exit status 0.
+
+Artifact:
+- File: \`dataset_stl_small_hyp_fix.pt\`
+- MD5: \`af9a4803bda3e88b2bec2bbfa1353240\` (previously verified).
+- Raw root: \`tune_zoo_stl_small_hyperparameter_10_fixed_seeds\`.
+- Serialized \`weight_threshold=5\`.
+- Requested \`epoch_lst=[0,1,...,50]\`.
+
+Retained data:
+| Split | Distinct trial paths | Retained snapshots | Full 51-epoch trials | Partial-epoch trials | Snapshot omissions vs full grid |
+|---|---:|---:|---:|---:|---:|
+| Train | 1,791 | 82,655 | 1,609 | 182 | 8,686 |
+| Validation | 384 | 18,390 | 358 | 26 | 1,194 |
+| Test | 385 | 17,829 | 347 | 38 | 1,806 |
+| **Total** | **2,560** | **118,874** | **2,314** | **246** | **11,686** |
+
+All 2,560 raw trial directories map one-to-one to serialized path basenames:
+- basename collisions: 0;
+- raw directories missing from pickle: 0;
+- pickle paths missing from raw root: 0;
+- train/validation, train/test, validation/test trial-path intersections: all 0.
+- duplicate epoch IDs per trial: 0;
+- out-of-range epoch IDs: 0;
+- every retained epoch belongs to requested range 0–50.
+
+The previous strict policy exited 1 because it required all 51 epochs for every trial. This assumption was invalid for the hyperparameter preprocessed artifact. The subset policy now passes and preserves the actual GHRP-retained epochs. There are 2,314 complete trajectories and 246 partial trajectories. Total retained snapshots are 118,874 of the theoretical 130,560 (91.05% retained); 11,686 are absent from the preprocessed artifact.
+
+Interpretation caveat:
+- The official ModelZooDataset notebook configures \`weight_threshold=5\`; the GHRP loader checks each checkpoint and discards it when the selected layers contain NaNs or absolute values above that threshold.
+- The same GHRP loader also catches checkpoint-loading exceptions and returns no sample. The current metadata audit has not inspected each omitted raw checkpoint, so it cannot attribute every omission uniquely to threshold/NaN filtering versus a raw checkpoint load error. The observed partial-trajectory pattern is consistent with the checkpoint-wise preprocessing logic, but the per-epoch exclusion reasons are not yet proven.
+- Do not fill, interpolate or synthesize missing epochs; preserve the preprocessed artifact's actual retained rows.
+
+Execution:
+- wall time: 72.08 s;
+- peak RSS: 4,707,760 KiB (about 4.49 GiB);
+- no process swap;
+- exit status: 0;
+- no weights extracted, no cache created, no detector training.
+
+### Updated hyp_fix gate
+
+- [x] MD5 and PyTorch ZIP format verified.
+- [x] Metadata pickle loaded with mmap.
+- [x] All 2,560 raw trial paths map one-to-one.
+- [x] GHRP train/validation/test trial partitions are disjoint.
+- [x] Stored threshold 5 and epoch request 0–50 verified.
+- [x] Subset policy passes: unique, in-range retained epochs.
+- [x] Retained/full/partial snapshot counts recorded.
+- [ ] Determine raw-level reason for omitted checkpoint epochs if required for a deeper integrity claim.
+- [ ] Run the same audit on hyp_rand.
