@@ -140,8 +140,10 @@ reconciliation:
   global_split_diagnostic:
     script: scripts/diagnostics/audit_d1_global_root_split.py
     code_commit: e28f2894d47bc08e3980593a2823b828b42b4b6fc6233358a2984da76533d8e7
-    validation: "Python syntax compilation and synthetic 20-directory split smoke test passed; real raw paths not yet audited."
-    real_path_audit: pending
+    validation: "Python syntax compilation and synthetic 20-directory split smoke test passed; user-run WSL audit produced all three candidate root manifests."
+    real_path_audit: passed_for_candidate_split_generation
+    population_decision: unresolved
+    epoch_selection: unresolved
 
   root_order_diagnostic:
     script: scripts/diagnostics/audit_d1_global_root_split.py
