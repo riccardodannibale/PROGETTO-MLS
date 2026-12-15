@@ -636,3 +636,27 @@ Next: validate/aggregate the 23 one-repeat CSV files into one local pilot artifa
 Added `scripts/diagnostics/consolidate_exp1_fsl_pilot.py`. The utility reads the known local source CSVs for X=1…18, isolated X=19…22, and isolated X=23; validates repeat=0, X_hat=X, finite centroid/1-NN metrics, exact expected X coverage and uniqueness; then writes a consolidated CSV and JSON manifest containing source file SHA256 hashes, paths, protocol metadata, upstream commit and stochastic/provenance caveats. Default output is `$HOME/data/modelxray/exp1_fsl_ub_repeat0_allx/`. Existing outputs are protected unless `--force` is supplied. The utility has been committed but has not yet been run by the user; no consolidated output hash is claimed.
 
 Next: pull the commit, run `python -m py_compile scripts/diagnostics/consolidate_exp1_fsl_pilot.py`, execute the utility and share its PASS lines/output hashes. Then proceed to a 5-repeat X=23 memory-stability test in a fresh process. Do not start the full 30×23 workload yet.
+
+
+## Exp 1 FSL UB X=23 — five-repeat memory-stability test — 2026-12-15
+
+The user ran five consecutive repeats at X=23 in UB mode on CPU (one fresh process), pinned upstream commit `a880e332f556fc71faf8d3753931005d5d019339`, seed 0, image size 100, payload unset. All five repeat progress blocks completed and the CSV passed validation for exactly five rows, repeat IDs 0–4, X=23 and finite centroid/1-NN metrics.
+
+Observed CSV:
+| Repeat | Centroid accuracy | 1-NN accuracy |
+|---:|---:|---:|
+| 0 | 0.670000 | 0.748333 |
+| 1 | 0.501667 | 0.678333 |
+| 2 | 0.511667 | 0.681667 |
+| 3 | 0.511667 | 0.621667 |
+| 4 | 0.566667 | 0.735000 |
+
+Resources: wall time 18:52.65; user CPU 2,220.08 s; system CPU 14.99 s; CPU utilization 197%; peak RSS 3,802,184 KiB (~3.63 GiB); no swap; exit 0. TensorFlow emitted a retracing warning during repeat 3/4; it was non-fatal and all repeats produced valid rows. The UB callback allows up to 100 epochs and stops on a loss threshold, but this log does not reveal the actual epochs per repeat. Do not equate the 19/19 line with the number of epochs.
+
+This supports feasibility of 5 repeats at a single severity X=23 within current CPU memory. It does not validate the full 30-repeat × 23-severity workload, nor prove the same memory envelope for other X. Metrics remain stochastic single-X pilot observations; TensorFlow initialization and random pseudo-payload RNG are unseeded in pinned code. Payload is not a real payload, and D1 is a best-supported reconstruction rather than author-confirmed provenance.
+
+### Consolidation command status
+
+The user's attempt to run `consolidate_exp1_fsl_pilot.py` stopped with `Output già esistente` for the default output path. The helper correctly refuses to overwrite an existing CSV/manifest without `--force`. This response does not show whether the existing files are valid or were fully generated; therefore no consolidated CSV SHA256 is yet claimed. Next, rerun the helper to a new, unused output directory (e.g. `$HOME/data/modelxray/exp1_fsl_ub_repeat0_allx_verified`) and verify the resulting manifest/CSV.
+
+Next execution gate: use a 10-repeat X=23 run only if the user agrees to the added CPU time; otherwise the 5-repeat stress test is enough to justify planning a per-X 30-repeat schedule with process isolation. Before launching the full grid, estimate total wall time using observed per-repeat performance and preserve exact original hyperparameters. Full Exp 1 and E0-B/C/Exp2/2.5 remain pending; MLS permutation-only experiments remain deferred.

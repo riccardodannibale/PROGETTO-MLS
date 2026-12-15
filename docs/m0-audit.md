@@ -958,3 +958,24 @@ Next: run the pending local consolidation/validation of the all-X one-repeat res
 ## Repeat-0 Exp 1 pilot consolidation utility added — 2026-12-15
 
 Added project-owned diagnostic `scripts/diagnostics/consolidate_exp1_fsl_pilot.py` to validate and consolidate the six source CSVs for X=1…23. It checks exact source coverage (X1–18 from the continuous partial CSV, X19–22 from isolated folders, X23 from the earlier isolated run), repeat=0, X_hat=X, finite metrics and duplicate-free coverage. It emits `fsl_osl.csv` plus `manifest.json` with SHA256 hashes, output provenance and caveats, by default under `$HOME/data/modelxray/exp1_fsl_ub_repeat0_allx`. It refuses to overwrite unless `--force` is given. Code committed; not yet executed, so no aggregated artifact is claimed.
+
+
+## Exp 1 FSL UB X=23 — five-repeat CPU stress test passed — 2026-12-15
+
+The user ran five consecutive repeat IDs 0–4 for X=23 in a single fresh CPU process. All five rows passed independent CSV validation.
+
+| Repeat | Centroid accuracy | 1-NN accuracy |
+|---:|---:|---:|
+| 0 | 0.670000 | 0.748333 |
+| 1 | 0.501667 | 0.678333 |
+| 2 | 0.511667 | 0.681667 |
+| 3 | 0.511667 | 0.621667 |
+| 4 | 0.566667 | 0.735000 |
+
+Runtime 18:52.65 wall; user CPU 2,220.08 s; CPU 197%; peak RSS 3,802,184 KiB (~3.63 GiB); no swap; exit 0. TF retracing warning was non-fatal. Actual UB epochs per repeat are not known from the displayed 19/19 progress line; callback config is up to 100 epochs with threshold stop.
+
+This makes five-repeat single-severity X=23 technically feasible on this host. It does not establish feasibility of the complete 30×23 workload. The repeat metrics have dispersion and should not be over-interpreted; model RNG and pseudo-payload RNG are unseeded. Dataset/payload caveats remain.
+
+The same terminal session's first command to run the pilot consolidator stopped because the default output CSV/manifest already existed. The script protected existing files as intended; the user has not shown the prior files' contents or hashes. No newly created/verified consolidated artifact can yet be claimed. Run the helper into a fresh output directory to avoid overwrite.
+
+Next: verify a fresh consolidation artifact and plan the per-X 30-repeat workload with estimated CPU wall time and isolation. No WP2/WP3 work until original WP1 gates are closed.
