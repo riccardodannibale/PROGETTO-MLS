@@ -31,3 +31,7 @@ weights/
 *.log
 tmp/
 temp/
+
+
+# Local dataset audit manifests may contain absolute filesystem paths
+reports/raw/

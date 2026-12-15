@@ -736,3 +736,12 @@ This is strong supporting evidence for the working journal-era candidate `hyp_fi
 The epoch-50 counts were read from metadata in the per-root preprocessed files, not from a combined global-split dataset. Do not combine their separate train/validation/test splits as the global split. The project candidate global path split remains 3,584/768/768 trial directories for hyp_fix+hyp_rand; the final retained checkpoint counts per those global partitions still need to be established by the joint-root GHRP builder.
 
 No vectors, final cache, attacks or training have been produced.
+
+
+## 30. Candidate D1 builder prepared; no dataset assembled yet (2026-12-15)
+
+Added `scripts/data_creation/build_d1_candidate_dataset.py`, which invokes the pinned GHRP `ModelDatasetBase` on `[hyp_fix, hyp_rand]` at epoch 50, with the original five-layer selection, bias enabled, threshold 5, one seed-42 global split and 70/15/remainder trial partitions. It checks retained path order against the user-run root-split JSON and verifies the expected total of 4,693 retained epoch-50 checkpoint samples before saving.
+
+The script defaults to two Ray/CPU threads, refuses to overwrite an existing output without `--force`, and writes a local SHA256 provenance manifest. It does not extract weight vectors or create the final `weights.npy`.
+
+The script has been statically reviewed but has not yet been executed against real checkpoints. The selected roots and epoch remain a clearly labeled best-supported journal-era reconstruction, not author-confirmed exact provenance.

@@ -204,3 +204,20 @@ reconciliation:
     all_three:
       retained_epoch_50_checkpoints: 5693
     note: "Counts are from separate per-root preprocessed metadata. Combined global 70/15/15 survivor counts must be recomputed by the joint-root GHRP builder; do not concatenate per-root split memberships."
+
+  candidate_builder:
+    script: scripts/data_creation/build_d1_candidate_dataset.py
+    status: prepared_not_run
+    candidate_roots: [hyp_fix, hyp_rand]
+    epoch_lst: [50]
+    layer_lst: [[0, conv2d], [3, conv2d], [6, conv2d], [9, fc], [11, fc]]
+    use_bias: true
+    weight_threshold: 5
+    global_shuffle_seed: 42
+    split: [0.7, 0.15, 0.15]
+    default_num_threads: 2
+    expected_retained_total: 4693
+    output_artifact: "$HOME/data/modelxray/ghrp_zoos/stl10/dataset.pt"
+    provenance_status: "best_supported_journal_era_reconstruction_not_author_confirmed_exact"
+    no_weights_vectorization_yet: true
+    no_weights_npy_yet: true
