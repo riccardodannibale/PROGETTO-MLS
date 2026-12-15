@@ -953,3 +953,8 @@ This demonstrates feasibility of 3 repeats at one severity in a fresh process, n
 Stochastic caveats: metrics vary by repeat, TF RNG is not seeded in the pinned code, and random payload generation uses an unseeded NumPy generator. An earlier isolated X=23 single run produced centroid 0.716667 / 1-NN 0.580000, while repeat 0 here is 0.668333 / 0.711667. Do not conflate these or present a deterministic curve. Payload unset -> uniform pseudo-random default; D1 -> best-supported reconstruction. No real-payload paper replication yet.
 
 Next: run the pending local consolidation/validation of the all-X one-repeat results, then a longer high-X per-process memory stability test before launching a 30-repeat per-X schedule. Other original Model X-Ray experiments and WP2-WP6 remain pending.
+
+
+## Repeat-0 Exp 1 pilot consolidation utility added — 2026-12-15
+
+Added project-owned diagnostic `scripts/diagnostics/consolidate_exp1_fsl_pilot.py` to validate and consolidate the six source CSVs for X=1…23. It checks exact source coverage (X1–18 from the continuous partial CSV, X19–22 from isolated folders, X23 from the earlier isolated run), repeat=0, X_hat=X, finite metrics and duplicate-free coverage. It emits `fsl_osl.csv` plus `manifest.json` with SHA256 hashes, output provenance and caveats, by default under `$HOME/data/modelxray/exp1_fsl_ub_repeat0_allx`. It refuses to overwrite unless `--force` is given. Code committed; not yet executed, so no aggregated artifact is claimed.
