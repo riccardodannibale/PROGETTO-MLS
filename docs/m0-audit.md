@@ -614,3 +614,52 @@ Execution scope: the forensic check opened only the 51 checkpoint files of the o
 - [ ] Run real-data Model X-Ray Exp 1 only after the preceding gates.
 
 No vector extraction, cache, attack generation or detector training has been performed.
+
+
+## 26. Source audit — D1 population and multi-root split semantics remain unresolved (2026-12-15)
+
+A source-level comparison was performed before attempting to assemble `$MODELXRAY_GHRP_DIR/stl10/dataset.pt`.
+
+### What the pinned Model X-Ray code actually does
+
+- `scripts/data_creation/download_zoos.sh` loops over and extracts all three raw small-STL10 archives in this exact order: `stl_small_hyp_fix`, `stl_small_hyp_rand`, `stl_small_seed`. The script comment labels the collection as the D1 SCZ STL10 small-CNN zoo.
+- `REPRODUCING.md` describes D1 as approximately 5,000 models.
+- `scripts/data_creation/01_create_scz_stl10.py` does not build a `ModelDatasetBase` dataset. It calls `compile_mz_weights("stl10")`, which expects a pre-existing `$MODELXRAY_GHRP_DIR/stl10/dataset.pt`.
+- `compile_mz_weights` simply concatenates `trainset`, `testset`, and `valset` weight matrices in that order. It does not define how the input `dataset.pt` is created.
+- No dataset assembly implementation or instructions were found in the pinned reproduction entry point.
+
+### Official GHRP construction semantics
+
+The official ModelZooDataset `code/load_dataset.ipynb` helper creates each preprocessed dataset from one supplied `path` at a time (`path_zoo_root=[path.absolute()]`), and instantiates train, validation and test objects with `ds_split=[0.7,0.15,0.15]`, `weight_threshold=5`, and `shuffle_path=True`.
+
+The underlying `ModelDatasetBase` accepts either one root or a list of roots. It concatenates the directory entries from all roots into one `path_list`, applies one `random.seed(42); random.shuffle(path_list)`, then partitions the shuffled **trial directories** by 70% / 15% / remainder. Only after selecting the split does it iterate the requested epochs and apply checkpoint-level filters.
+
+Consequences:
+- A faithful joint dataset from multiple sub-zoos must first select the intended raw roots, then apply one global trial-level shuffle/split across those roots, if that is the protocol intended by the reproduction.
+- The three published preprocessed .pt files have been verified separately against their corresponding raw roots. Their saved train/validation/test path memberships were produced per sub-zoo and must not be blindly concatenated under the assumption that they equal a single global multi-root 70/15/15 split.
+- Rebuilding a combined pickle from raw checkpoints would reproduce the global split semantics, but exact membership/order also depends on the raw directory enumeration order supplied to `ModelDatasetBase`; its source does not sort the result of `Path.iterdir()`. This ordering detail must be resolved or explicitly documented before calling the result an exact reconstruction.
+
+### Candidate population counts — do not choose yet
+
+| Candidate raw roots | Raw trial directories | Relation to current upstream description |
+|---|---:|---|
+| hyp_fix + hyp_rand | 5,120 | Closely matches “approximately 5,000” in `REPRODUCING.md` |
+| hyp_fix + hyp_rand + seed | 6,120 | Matches the fact that `download_zoos.sh` downloads all three under its D1 section |
+| seed only | 1,000 | The separate uniform/seed population; does not match the approximate 5,000 count |
+
+The 5,120 count is a useful clue, not proof that the uniform/seed zoo is excluded. Conversely, downloading all three archives is not proof that all three are included in the final single `stl10/dataset.pt`, because the pinned compile script never assembles that file. Keep both pieces of source evidence in view.
+
+The older 2024 ResearchGate-hosted preprint text says the SCZ zoo contains approximately 50,000 “different models”, whereas the 2026 journal-era reproduction guide says approximately 5,000. The units/scope and version difference are unresolved; do not convert either number into a definitive list of raw roots.
+
+### Gate decision
+
+- Do not concatenate the three serialized split objects as though their splits were a global split.
+- Do not move or symlink one sub-zoo into a synthetic `stl10` root and do not run the upstream cache compiler yet.
+- Do not rebuild a multi-root preprocessed file until the intended root set and ordering semantics are evidenced.
+- The next source-reconciliation task is to verify the D1 population with the authors' final journal protocol / original SCZ data provenance, then design a project-owned builder that records raw root order, enumerated trial order, global shuffle seed, split path lists, checkpoint filtering, and output hashes.
+
+Source files inspected:
+- Pinned Model X-Ray `download_zoos.sh`, `REPRODUCING.md`, `scripts/data_creation/01_create_scz_stl10.py`, and `model_xray/data/ghrp_zoos.py`.
+- Official ModelZooDataset `README.md`, `code/load_dataset.ipynb`, and `code/checkpoints_to_datasets/dataset_base.py`, repository commit `efccaf3fc2e15dc55788f132d2341861be13312e`.
+
+No data were merged, no weights vectorized, no cache created, and no detector training performed.

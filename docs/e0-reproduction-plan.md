@@ -306,3 +306,19 @@ Arithmetic correction to the first hyp_rand audit summary:
 Hyp_rand now has an explained provenance path: 2,559 represented raw trials pass path resolution, plus one raw trial excluded in full by the original threshold rule. Epoch/split checks remain valid. No vector extraction/cache/training has occurred.
 
 Next remains unchanged: reconcile the journal D1 zoo population and original combined-dataset construction, then build the cache and reproduce original Model X-Ray Exp 1. Do not begin the separate permutation-only MLS track before the original baseline.
+
+
+## D1 update — do not concatenate per-zoo pickle splits into a presumed global dataset (2026-12-15)
+
+The official GHRP helper notebook creates a preprocessed file from one zoo root at a time. In contrast, the underlying GHRP `ModelDatasetBase` accepts a list of raw roots, concatenates their trial directories, shuffles the combined list once with Python seed 42, and splits that global trial list 70/15/15 before expanding trials into epoch checkpoints.
+
+Therefore, if Model X-Ray's D1 is a joint multi-root population, its correct semantics are a single global split over the selected raw roots. Concatenating the already-separated train/validation/test objects from the three individual GHRP preprocessed files would retain each zoo's independently created split memberships, not recreate one global split.
+
+The exact D1 roots are still not proven:
+- hyp_fix + hyp_rand = 5,120 raw trials, closely matching the pinned `REPRODUCING.md` description of D1 as approximately 5,000 models;
+- all three roots = 6,120 trials, matching the three archives downloaded by the pinned `download_zoos.sh` D1 loop;
+- seed alone = 1,000 trials.
+
+This is an unresolved source discrepancy, not a basis for a guess. The pinned compile script expects an already-created `stl10/dataset.pt` and only concatenates its train/test/validation weights; it does not construct the file or tell us how the roots are combined. Also, GHRP obtains child directories using `Path.iterdir()` without sorting before applying `random.shuffle`, so reproducing exact split membership requires documenting the initial enumeration order as well.
+
+Next: resolve the intended D1 root set and path order from the final journal protocol / author provenance. Only then add a project-owned, auditable builder. No cache or training until this gate passes.
