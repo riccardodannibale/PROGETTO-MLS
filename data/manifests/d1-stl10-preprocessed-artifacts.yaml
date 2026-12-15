@@ -37,8 +37,15 @@ artifacts:
     raw_directory: "$HOME/data/modelxray/ghrp_zoos/tune_zoo_stl_small_hyperparameter_10_fixed_seeds"
     raw_archive_sha256: 9acb66fb68e373e19940452097c719b1ec3aca8f3e1e5cbf51592aae891fd01b
     expected_raw_trial_directories: 2560
-    pickle_load: pending
-    path_mapping_audit: pending
+    pickle_load: loaded_via_mmap
+    path_mapping_audit: pass_for_paths_and_disjoint_splits
+    retained_snapshots: 118874
+    split_snapshots: {train: 82655, validation: 18390, test: 17829}
+    distinct_trial_paths: {train: 1791, validation: 384, test: 385}
+    partial_epoch_trials: {train: 182, validation: 26, test: 38}
+    strict_epoch_policy_status: failed_expected_full_epoch_assumption
+    subset_epoch_policy_status: pending
+    note: "The GHRP preprocessor filters checkpoints individually; subset epoch trajectories are expected when checkpoints fail NaN/weight-threshold validation. Verify serialized weight_threshold and epoch_lst in the subset-policy rerun."
   hyp_rand:
     filename: dataset_stl_small_hyp_rand.pt
     local_path: "$HOME/data/modelxray/preprocessed_stl10/dataset_stl_small_hyp_rand.pt"

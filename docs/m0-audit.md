@@ -419,3 +419,35 @@ Because the headers confirm ZIP serialization, use the project's metadata-only p
 - random: $HOME/data/modelxray/ghrp_zoos/tune_zoo_stl_small_hyperparameter_10_random_seeds
 
 Expected trial-directory counts from the raw inventory are 2,560 each, but the path-audit result is pending.
+
+
+## 22. Fixed-hyperparameter preprocessed dataset audit — path map passes, full-epoch assumption rejected (2026-12-15)
+
+The user's first audit of \`dataset_stl_small_hyp_fix.pt\` used the default strict epoch policy and exited 1. This is not a raw/preprocessed path mismatch and not evidence of file corruption.
+
+Observed:
+- MD5 and PyTorch ZIP header had already passed.
+- Raw trial directories: 2,560.
+- Preprocessed distinct full paths and unique basenames: 2,560.
+- Basename collisions: 0.
+- Raw directories absent from pickle: 0.
+- Pickle paths absent from raw root: 0.
+- GHRP split trial paths disjoint: train/validation 0, train/test 0, validation/test 0.
+- Retained snapshots: train 82,655; validation 18,390; test 17,829; total 118,874.
+- Distinct paths per split: 1,791 / 384 / 385; all 2,560 raw trials appear in exactly one split.
+- Exactly 51 snapshots were retained for 1,609 train, 358 validation, and 347 test trials. The other 246 trials retain a subset of epochs.
+- Strict epoch equality flagged 182 train + 26 validation + 38 test trials (246 total).
+- Peak RSS 4,760,588 KiB (about 4.54 GiB); elapsed 86.02 s; no swap; exit status 1.
+
+Source investigation:
+- The official ModelZoos/ModelZooDataset notebook \`code/load_dataset.ipynb\` uses \`ModelDatasetBase(..., weight_threshold=5, epoch_lst=...)\` when building preprocessed datasets.
+- Its \`dataset_base.py\` processes each requested checkpoint separately. \`load_checkpoints_remote\` discards a checkpoint if selected layer weights/biases contain NaN or if any selected value exceeds the configured absolute weight threshold; valid checkpoints from the same trial remain in \`data_in/paths/epochs\`.
+- Thus a trial can legitimately appear with an incomplete retained epoch sequence. The audit's previous assumption that every trial must retain all 51 snapshots was too strict for hyperparameter zoos. This explanation is source-supported; the next rerun will print the serialized \`weight_threshold\` and \`epoch_lst\` to verify them in this exact file.
+- The raw/preprocessed mapping and split disjointness are still valid. The current failed status is specifically the strict full-epoch check.
+
+The audit script is being updated with \`--epoch-policy exact|subset\`:
+- \`exact\` remains the default and is suitable for the seed dataset, which retained all 51 epochs per trial.
+- \`subset\` accepts missing checkpoints only when each retained epoch is unique and belongs to the requested 0–50 range. It still fails on duplicate epochs, unexpected IDs, path mismatch, basename collisions, or split path overlap.
+- The script will print \`weight_threshold\`, requested \`epoch_lst\`, retained snapshots by epoch, full/partial trial counts and omitted snapshot count.
+
+Do not “repair” missing checkpoints, pad or interpolate epochs, or relabel incomplete trials as full trajectories. Preserve the preprocessed GHRP artefact exactly.

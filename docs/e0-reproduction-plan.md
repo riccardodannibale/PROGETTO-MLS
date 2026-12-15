@@ -248,3 +248,12 @@ The user confirms both additional artifacts passed MD5 and have PyTorch ZIP-form
 - random: 3,548,233,321 bytes; MD5 c2bd869abc6a3276ba95d4ade44b5809.
 
 Next, run the metadata/path audit separately for each file using --mmap, matching each preprocessed file to its exact raw zoo directory. This is safe for ZIP-format tensor storage metadata; do not run the two audits in parallel. No successful unpickle/path audit is established yet, and no vectors, combined cache or detector training have been produced.
+
+
+## D1 update — hyp_fix strict epoch audit explained by GHRP filtering (2026-12-15)
+
+The hyp_fix artifact maps all 2,560 trial paths to the 2,560 raw directories with no collisions/missing paths and has disjoint GHRP train/validation/test trial partitions. It retains 118,874 snapshots: 82,655 train, 18,390 validation, 17,829 test. Of 2,560 trials, 2,314 retain all 51 requested snapshots and 246 retain only a subset (182 train, 26 val, 38 test). The strict all-epochs audit exited 1 only because 246 trajectories are incomplete in the preprocessed data.
+
+The official ModelZooDataset loader notebook specifies weight_threshold=5. The GHRP loader tests each checkpoint independently and drops a checkpoint if selected parameters contain NaN or exceed the absolute threshold; other checkpoints for the same trial remain. Therefore missing epochs are consistent with intentional preprocessing filters, not necessarily missing/corrupt raw files. The audit script is being updated to distinguish exact trajectories from valid retained subsets. Re-run hyp_fix with --epoch-policy subset and check the serialized weight_threshold / epoch_lst values before treating it as PASS.
+
+Do not pad missing epochs or infer their vectors. The preprocessed artifact is authoritative for the original filter policy.
