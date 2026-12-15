@@ -695,3 +695,31 @@ No raw roots have been merged, no dataset pickle or `weights.npy` created, and n
 ### Code check for the read-only global-root diagnostic
 
 The new project-owned diagnostic passed Python syntax compilation and a synthetic smoke test with 20 temporary trial directories. It reproduced a 14/3/3 split and generated an auditable JSON manifest. This is only a code-level smoke test; the real WSL filesystem enumeration/split manifests have not yet been collected.
+
+
+## 28. WSL root-order diagnostic results and revised interpretation (2026-12-15)
+
+The read-only candidate split diagnostic ran successfully on the user's actual WSL directories. It reported:
+
+| Root candidate | Total trial directories | Train | Validation | Test |
+|---|---:|---:|---:|---:|
+| hyp_fix + hyp_rand | 5,120 | 3,584 | 768 | 768 |
+| hyp_fix + hyp_rand + seed | 6,120 | 4,284 | 918 | 918 |
+| seed only | 1,000 | 700 | 150 | 150 |
+
+For hyp_fix+hyp_rand the per-split source counts are train 1,782/1,802; validation 378/390; test 400/368 (hyp_fix/hyp_rand). For all three they are train 1,784/1,797/703; validation 376/397/145; test 400/366/152 (hyp_fix/hyp_rand/seed). Seed alone yields the known 700/150/150 split.
+
+The local WSL directory-order and shuffled-order SHA256 values are stored in the experiment registry and artifact manifest. The detailed JSON manifests exist locally in `reports/raw/d1_global_root_split_audit/`; they are not yet checked into Git because their absolute path strings should be reviewed/sanitized before public version control.
+
+**What this resolves:** local path enumeration and GHRP seed-42 global split arithmetic are now measured for every candidate root set.
+
+**What this does not resolve:** which candidate root set and which epoch list were used by the final journal pipeline. Split counts are not snapshot counts.
+
+### Public-code-history limitation
+
+The pinned Model X-Ray public repository history shows the end-to-end reproduction guide was rewritten in May 2026 (commit `f6738a3`), and the data-creation entry points/download script were added in May 2026 (commit `ef55439`). The published D1 script only expects an existing `stl10/dataset.pt`; it contains no builder for that file. Therefore neither the pinned compile code nor its public downloader proves the original root aggregation or selected epochs.
+
+The earlier 2024 preprint states about 50,000 SCZ models. The separate seed artifact has 1,000 raw trials × 51 possible epochs = 51,000 state snapshots. This is a useful version/unit-count clue only; the journal-era guide says about 5,000 and the preprint and journal counts must not be silently conflated. The final journal publisher page exposes the abstract in indexed public text but not the D1 construction details needed to settle this point.
+
+No checkpoint was opened by the split diagnostic. No raw roots were merged, no dataset pickle or `weights.npy` created, and no detector training has run.
+

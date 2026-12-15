@@ -142,3 +142,40 @@ reconciliation:
     code_commit: e28f2894d47bc08e3980593a2823b828b42b4b6fc6233358a2984da76533d8e7
     validation: "Python syntax compilation and synthetic 20-directory split smoke test passed; real raw paths not yet audited."
     real_path_audit: pending
+
+  root_order_diagnostic:
+    script: scripts/diagnostics/audit_d1_global_root_split.py
+    run_status: passed_on_user_wsl
+    execution_type: directory_names_only_no_checkpoints_no_tensors
+    candidates:
+      hyp_fix_plus_hyp_rand:
+        trial_directories: 5120
+        split_trials: {train: 3584, validation: 768, test: 768}
+        split_by_root:
+          train: {hyp_fix: 1782, hyp_rand: 1802}
+          validation: {hyp_fix: 378, hyp_rand: 390}
+          test: {hyp_fix: 400, hyp_rand: 368}
+        enumeration_sha256: aca26b6a6443d004adf5bd4d61b1c24b3a04ddf40b052c36443445bd0e92a8c5
+        shuffled_sha256: 847238b91116d633eadbcc66dff74bb4ee251fb15719a6adbe3416ef9634c5af
+      all_three:
+        trial_directories: 6120
+        split_trials: {train: 4284, validation: 918, test: 918}
+        split_by_root:
+          train: {hyp_fix: 1784, hyp_rand: 1797, seed: 703}
+          validation: {hyp_fix: 376, hyp_rand: 397, seed: 145}
+          test: {hyp_fix: 400, hyp_rand: 366, seed: 152}
+        enumeration_sha256: 647c530dd5e8719168fd1bf57ceb6a341c882880390a291c889cd3322859b4db
+        shuffled_sha256: 328056a6567c19fa52eca63340ce61744803df38b3a11be0922ad4494fd08727
+      seed_only:
+        trial_directories: 1000
+        split_trials: {train: 700, validation: 150, test: 150}
+        enumeration_sha256: 65b4a6af9a2c52a0339798df22c45774f6d327772e5bee99a4ee7d1185aa4489
+        shuffled_sha256: 2e0fda1e549ebe979bdab84730d3d25e6c8ec06d41b220bda8cbe3aa90efb159
+    manifest_review_status: "local_json_generated_not_yet_committed"
+    limitation: "Root-set and epoch selection remain unconfirmed; hashes represent current WSL Path.iterdir order."
+  source_history:
+    reproducing_doc_rewrite_commit: f6738a3c112d87db954ec5c2d0c9831d4c9422fd
+    data_entrypoints_first_commit: ef5543976ea762ca32102d823bffe5e4718b5eb9
+    dataset_pt_builder_in_public_pinned_repository: false
+    epoch_selection_for_d1: unresolved
+    preprint_2024_about_50000_models: "numeric match to 1000*51 seed snapshots is only a hypothesis about counting unit"

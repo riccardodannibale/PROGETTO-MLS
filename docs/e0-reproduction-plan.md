@@ -351,3 +351,43 @@ Current conclusion: `hyp_fix + hyp_rand` is the leading D1 population candidate 
 
 
 The new global-root diagnostic has passed a syntax check and a synthetic smoke test over 20 temporary trial directories (70/15/15 produced 14/3/3). This validates the implementation mechanics only; it is not a result on the user's actual raw STL10 directories. The script is stdlib-only and does not touch checkpoint contents.
+
+
+## D1 update — candidate root-order/split audit run on WSL (2026-12-15)
+
+The user ran `scripts/diagnostics/audit_d1_global_root_split.py` against all three locally extracted raw STL10 roots. The script enumerates child trial directories with unsorted `Path.iterdir()`, appends roots in the supplied order, applies the GHRP seed-42 shuffle and calculates trial-level 70/15/remainder splits. No checkpoint files or tensors were opened.
+
+Observed candidate results:
+
+| Candidate roots | Trial directories | Train | Validation | Test |
+|---|---:|---:|---:|---:|
+| hyp_fix + hyp_rand | 5,120 | 3,584 | 768 | 768 |
+| hyp_fix + hyp_rand + seed | 6,120 | 4,284 | 918 | 918 |
+| seed only | 1,000 | 700 | 150 | 150 |
+
+For the leading `hyp_fix + hyp_rand` candidate, split composition is:
+- Train: hyp_fix 1,782; hyp_rand 1,802.
+- Validation: hyp_fix 378; hyp_rand 390.
+- Test: hyp_fix 400; hyp_rand 368.
+
+For all three roots:
+- Train: hyp_fix 1,784; hyp_rand 1,797; seed 703.
+- Validation: hyp_fix 376; hyp_rand 397; seed 145.
+- Test: hyp_fix 400; hyp_rand 366; seed 152.
+
+The seed-only candidate reproduces the already audited 700/150/150 path split.
+
+Path-order hashes from the user's WSL filesystem:
+- hyp_fix + hyp_rand: enumeration `aca26b6a6443d004adf5bd4d61b1c24b3a04ddf40b052c36443445bd0e92a8c5`; shuffled `847238b91116d633eadbcc66dff74bb4ee251fb15719a6adbe3416ef9634c5af`.
+- all three: enumeration `647c530dd5e8719168fd1bf57ceb6a341c882880390a291c889cd3322859b4db`; shuffled `328056a6567c19fa52eca63340ce61744803df38b3a11be0922ad4494fd08727`.
+- seed only: enumeration `65b4a6af9a2c52a0339798df22c45774f6d327772e5bee99a4ee7d1185aa4489`; shuffled `2e0fda1e549ebe979bdab84730d3d25e6c8ec06d41b220bda8cbe3aa90efb159`.
+
+These are candidate global split manifests derived from the current local filesystem enumeration. They demonstrate that the GHRP split mechanics can be reproduced and show the result for each root set; they do not decide which root set the original paper used or which epochs it selected. The JSON files are present locally under `reports/raw/d1_global_root_split_audit/`; they have not yet been committed to Git because their manifest contents have not been independently reviewed for absolute local path strings.
+
+### Additional source provenance clarification
+
+The pinned public Model X-Ray GitHub history shows that the public `REPRODUCING.md` rewrite was introduced in May 2026 (commit `f6738a3`), while the public data-creation entry points and `download_zoos.sh` were added in May 2026 (commit `ef55439`). The D1 entry point compiles an already-existing `stl10/dataset.pt`; it does not contain the code that creates that dataset object. Thus the public reproduction repository is not, by itself, provenance for the original D1 assembly or epoch selection.
+
+The 2024 preprint states approximately 50,000 SCZ models. The verified seed/uniform artifact has exactly 1,000 trial directories with 51 requested snapshots each (51,000 possible state snapshots before filtering). This numerical correspondence may reflect a different population or counting unit in the earlier version, but it does not prove that the journal-era D1 uses seed. The 2026 journal article landing page is open access but its publicly indexed page exposes only the abstract, not enough dataset-construction detail to settle this.
+
+Next gate: determine the journal-era D1 snapshot/epoch selection and root population from an authoritative final-version method or author-supplied provenance. Do not equate 5,120 trial directories with 5,120 model-state snapshots unless the selected epoch list is confirmed.
