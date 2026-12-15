@@ -39,3 +39,14 @@ Un controllo `ps` eseguito dall'utente ha mostrato PID 621720 in stato `Sl`, ela
 ## Monitoraggio
 
 Il driver aggiorna `manifest.json` dopo ogni worker completato. Il log può restare temporaneamente vuoto per buffering. Per misurare lo stato reale, leggere il numero di record `jobs` nel manifest e verificare `status`, CSV e hash; non usare il solo PID o il solo log come misura di avanzamento.
+
+
+## Checkpoint di monitoraggio
+
+Dopo circa 11m45s dall'avvio, il controllo dell'utente ha rilevato:
+- parent PID 621720 ancora attivo (`STAT Sl`);
+- un worker figlio PID 621723 attivo con configurazione `jobs/x02_r000_004/worker_config.json`;
+- il primo worker è quindi X=2, repeat 0–4;
+- manifest `in_progress`, 0/126 job registrati, 0/630 righe validate.
+
+Questo è coerente con il comportamento del driver: il manifest viene aggiornato soltanto dopo la conclusione e validazione del worker. A questo checkpoint non c'è ancora alcun worker completato. Il log vuoto può dipendere dal buffering dello stdout rediretto. Non interrompere o rilanciare il run sulla sola base del manifest ancora a zero.
