@@ -723,3 +723,16 @@ The earlier 2024 preprint states about 50,000 SCZ models. The separate seed arti
 
 No checkpoint was opened by the split diagnostic. No raw roots were merged, no dataset pickle or `weights.npy` created, and no detector training has run.
 
+
+
+## 29. Epoch-50 count supports a 4,693-model D1 reconstruction candidate (2026-12-15)
+
+The hyp_fix epoch-50 metadata count is train 1,625 + validation 362 + test 353 = **2,340** retained final checkpoints. The earlier hyp_rand epoch-50 metadata count is 1,635 + 355 + 363 = **2,353**. Combined, the two hyperparameter-varying STL10 roots provide **4,693 epoch-50 checkpoint snapshots** from 5,120 raw trials (91.66% retained at the final epoch). There are 427 raw trial directories without an epoch-50 entry.
+
+The seed/uniform artifact contains 1,000 complete 0–50 trajectories, i.e. 1,000 epoch-50 checkpoints. If included, all three roots would contribute 5,693 final-epoch checkpoints.
+
+This is strong supporting evidence for the working journal-era candidate `hyp_fix + hyp_rand` with `epoch_lst=[50]`: the retained final-state count 4,693 is near the pinned reproduction guide's "approximately 5,000 models". It does not prove that the authors used exactly these roots or epoch 50. The 2024 arXiv preprint's Section IV-C1 says SCZ has about 50,000 different models and discusses a 3 benign + 3 malicious training sample split with remaining models for test. This is a separate publication version and must not be silently substituted for the journal-era guide. The current public journal landing-page/indexed text does not disclose enough D1 construction details to resolve the root/epoch question.
+
+The epoch-50 counts were read from metadata in the per-root preprocessed files, not from a combined global-split dataset. Do not combine their separate train/validation/test splits as the global split. The project candidate global path split remains 3,584/768/768 trial directories for hyp_fix+hyp_rand; the final retained checkpoint counts per those global partitions still need to be established by the joint-root GHRP builder.
+
+No vectors, final cache, attacks or training have been produced.

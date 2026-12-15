@@ -181,3 +181,26 @@ reconciliation:
     dataset_pt_builder_in_public_pinned_repository: false
     epoch_selection_for_d1: unresolved
     preprint_2024_about_50000_models: "numeric match to 1000*51 seed snapshots is only a hypothesis about counting unit"
+
+  epoch_50_candidate_counts:
+    hyp_fix:
+      train: 1625
+      validation: 362
+      test: 353
+      total_retained_epoch_50: 2340
+    hyp_rand:
+      train: 1635
+      validation: 355
+      test: 363
+      total_retained_epoch_50: 2353
+    hyp_fix_plus_hyp_rand:
+      raw_trial_directories: 5120
+      retained_epoch_50_checkpoints: 4693
+      raw_trials_without_retained_epoch_50: 427
+      retained_fraction_of_raw_trials: 0.9166
+      candidate_status: "best_supported_journal_era_reconstruction_not_author_confirmed"
+    seed:
+      retained_epoch_50_checkpoints: 1000
+    all_three:
+      retained_epoch_50_checkpoints: 5693
+    note: "Counts are from separate per-root preprocessed metadata. Combined global 70/15/15 survivor counts must be recomputed by the joint-root GHRP builder; do not concatenate per-root split memberships."

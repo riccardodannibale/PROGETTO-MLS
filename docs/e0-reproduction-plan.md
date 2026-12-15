@@ -391,3 +391,24 @@ The pinned public Model X-Ray GitHub history shows that the public `REPRODUCING.
 The 2024 preprint states approximately 50,000 SCZ models. The verified seed/uniform artifact has exactly 1,000 trial directories with 51 requested snapshots each (51,000 possible state snapshots before filtering). This numerical correspondence may reflect a different population or counting unit in the earlier version, but it does not prove that the journal-era D1 uses seed. The 2026 journal article landing page is open access but its publicly indexed page exposes only the abstract, not enough dataset-construction detail to settle this.
 
 Next gate: determine the journal-era D1 snapshot/epoch selection and root population from an authoritative final-version method or author-supplied provenance. Do not equate 5,120 trial directories with 5,120 model-state snapshots unless the selected epoch list is confirmed.
+
+
+## D1 update — epoch-50 checkpoint counts measured for hyp_fix (2026-12-15)
+
+The user inspected the fixed-hyperparameter preprocessed artifact using `torch.load(..., mmap=True)` and counted retained paths per epoch without vectorizing weights.
+
+Observed `hyp_fix` epoch-50 rows:
+- train: 1,625;
+- validation: 362;
+- test: 353;
+- total: **2,340 distinct trial paths with a retained epoch-50 checkpoint**.
+
+The earlier `hyp_rand` metadata audit recorded epoch-50 rows train 1,635, validation 355, test 363, total **2,353**. Therefore the two hyperparameter-varying roots together have 4,693 retained epoch-50 checkpoints from 5,120 raw trial directories. This is 91.66% of the raw trial count; 427 trials do not have a retained epoch-50 row. The separately audited seed/uniform artifact has 1,000 complete 51-epoch trajectories, hence 1,000 epoch-50 rows; including it would raise the combined epoch-50 candidate to 5,693.
+
+This strengthens the working candidate `hyp_fix + hyp_rand`, epoch 50 only: 4,693 final-state checkpoints is close to the pinned journal-era reproduction guide's approximate 5,000 D1 models. It is still a reconstruction hypothesis, not a proven statement from the final journal methods. The published 2024 preprint says SCZ has about 50,000 different models and describes a 3-benign/3-malicious train set with the rest used for testing; that older count must not be conflated with the journal-era guide or assumed to identify the epoch/root selection. The publicly accessible journal landing-page text exposes abstract/metadata, not the D1 dataset-construction details.
+
+Important: the 2,340 and 2,353 totals come from the separate per-root preprocessed files. They establish the aggregate number of retained epoch-50 checkpoints but do not determine their counts under the candidate global 70/15/15 split. The global split manifest remains the source for path membership, and a raw joint-root builder must reapply the exact GHRP split then checkpoint filtering.
+
+No weight vectors, `weights.npy`, attacks or detector training were produced by this metadata count.
+
+Next: implement a project-owned builder that calls the pinned GHRP `ModelDatasetBase` with roots `[hyp_fix, hyp_rand]`, `epoch_lst=[50]`, small-CNN layer list, bias enabled, threshold 5, seed-42 joint path shuffle and 70/15/15 trial split. Label this output as the best-supported journal-era reconstruction (not author-confirmed exact) unless additional authoritative paper provenance is obtained.
