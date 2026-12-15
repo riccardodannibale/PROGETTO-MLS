@@ -8,12 +8,12 @@ Upstream fissato: `danigil/ModelXRay`, commit `a880e332f556fc71faf8d3753931005d5
 
 **Stima di lavoro completato: circa 16%. Stima di lavoro rimanente: circa 84%.**
 
-È una stima gestionale ponderata per work package, non una metrica sperimentale. Pesi assegnati: WP0 10%, WP1 25%, WP2 15%, WP3 10%, WP4 15%, WP5 20%, WP6 5%. WP0 è completato; WP1 è stimato al 22% del proprio carico (contributo ponderato 5,5 punti); WP2–WP6 non sono iniziati. Il calcolo è 10% + (25% × 22%) = 15,5%, arrotondato a circa 16%.
+È una stima gestionale ponderata per work package, non una metrica sperimentale. Pesi assegnati: WP0 10%, WP1 25%, WP2 15%, WP3 10%, WP4 15%, WP5 20%, WP6 5%. WP0 è completato; WP1 è stimato al 24% del proprio carico (contributo ponderato 6 punti); WP2–WP6 non sono iniziati. Il calcolo è 10% + (25% × 24%) = 16%.
 
 | Work package | Peso progetto | Stato | Completamento stimato del WP |
 |---|---:|---|---:|
 | WP0 — setup, provenienza e audit | 10% | COMPLETATO | 100% |
-| WP1 — replica originale Model X-Ray | 25% | IN CORSO | 22% |
+| WP1 — replica originale Model X-Ray | 25% | IN CORSO | 24% |
 | WP2 — validazione permutation function-preserving | 15% | DA INIZIARE | 0% |
 | WP3 — audit degli ordinamenti nativi | 10% | DA INIZIARE | 0% |
 | WP4 — dataset benign-vs-stego appaiato | 15% | DA INIZIARE | 0% |
@@ -36,19 +36,17 @@ Il restante 84% non rappresenta solo rifiniture: la maggior parte degli esperime
 - Sweep UB monoprocesso X=1…23 tentato; OOM, con CSV parziale X=1…18. X=19…23 sono poi stati eseguiti isolatamente e consolidati in un pilot repeat-0.
 - Pilot X=23 in singolo processo da 3, 5 e 10 repeat completati; il run da 10 ha raggiunto circa 5,68 GiB RSS.
 - Driver project-side di process isolation aggiunto: conserva e verifica gli split NumPy del runner originale per repeat/chunk, registra peak RSS, tempi, CSV e manifest.
-- Pilot process-isolated X=23 completati:
-  - 2 repeat, chunk 1: PASS; due worker; peak RSS circa 2,08–2,15 GiB.
-  - 6 repeat, chunk 3: PASS; due worker; peak RSS circa 2,97–2,99 GiB.
-  - 5 repeat, chunk 5: PASS; un worker; peak RSS circa 3,52 GiB.
-  - **30 repeat, chunk 5: PASS; sei worker sequenziali, copertura repeat 0–29; peak RSS massimo 3.952.464 KiB (circa 3,77 GiB); CSV 30 righe, SHA256 `178862d03caecd76e0649b615eaa74d9ab1f63b790ce1b44cbf9839f55cd845d`.**
-- Quest'ultimo risultato chiude la prova di fattibilità process-isolated per 30 repeat a X=23, ma non le altre 22 severità né l'intero protocollo Exp1.
-- Le metriche centroid/1-NN non sono riportate se non verificate nei CSV effettivi.
+- Run process-isolated FSL UB a 30 repeat, chunk 5, completate per:
+  - **X=1:** sei worker sequenziali, repeat 0–29, 30 righe; peak RSS massimo 3.994.620 KiB (circa 3,81 GiB); CSV SHA256 `366627aef85acf0de8b46b216f83510fc35db23eed2a89418f8b4e05008ed0d6`.
+  - **X=23:** sei worker sequenziali, repeat 0–29, 30 righe; peak RSS massimo 3.952.464 KiB (circa 3,77 GiB); CSV SHA256 `178862d03caecd76e0649b615eaa74d9ab1f63b790ce1b44cbf9839f55cd845d`.
+- Quindi, per la sola griglia FSL UB, risultano completate **2 severità su 23** (X=1 e X=23); restano X=2…22.
+- Il driver valida gli hash degli indici train/test e le righe CSV. Le metriche centroid/1-NN non sono riportate se non verificate nei CSV effettivi.
 
 ## Cosa manca
 
 ### WP1 — chiusura replica originale
 1. Risolvere o dichiarare formalmente la provenienza definitiva D1: root esatte, politica epoch, popolazione e corrispondenza alla versione journal.
-2. Completare Exp1 FSL per tutte le severità X=1…23 con 30 repeat e log/metriche verificati; finora la run da 30 repeat è limitata a X=23.
+2. Completare Exp1 FSL per tutte le severità X=1…23 con 30 repeat e log/metriche verificati; finora le run da 30 repeat sono limitate a X=1 e X=23.
 3. Eseguire e validare le baseline originali B1/B3/B4–B7 richieste dal protocollo, dopo audit dei requisiti di campionamento.
 4. Eseguire Exp2 FamousCNN ID/OOD (OSL; SRNet se sostenibile; OML e AL secondo protocollo).
 5. Eseguire Exp2.5 MaleficNet OOD.
@@ -73,6 +71,6 @@ Il restante 84% non rappresenta solo rifiniture: la maggior parte degli esperime
 
 ## Prossimo gate operativo
 
-La schedule da 30 repeat a X=23 con sei chunk sequenziali da cinque è PASS. Prima di dichiarare Exp1 completa, conservare/verificare CSV e manifest e pianificare la copertura 30 repeat × X=1…23, quindi completare le baseline, Exp2, Exp2.5 e la riconciliazione del protocollo journal. Non iniziare WP2–WP5 prima della chiusura WP1.
+La copertura process-isolated a 30 repeat è PASS per X=1 e X=23. Continuare con X=2, 30 repeat, chunk 5; poi proseguire le severità mancanti, conservando e validando per ciascuna CSV e manifest. Una volta completata la matrice FSL, restano ancora le baseline originali, Exp2, Exp2.5 e la riconciliazione del protocollo journal. Non iniziare WP2–WP5 prima della chiusura WP1.
 
 Aggiornare questo documento e `experiments/registry.csv` dopo ogni nuovo risultato fornito dall'utente.
