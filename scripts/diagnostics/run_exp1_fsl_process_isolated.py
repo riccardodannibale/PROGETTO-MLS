@@ -105,7 +105,7 @@ class SplitAuditGenerator:
         else:
             h = hashlib.sha256()
             h.update(self.pending_train.tobytes())
-            h.update(b"\\0")
+            h.update(b"\0")
             h.update(np.asarray(values, dtype="<i8").tobytes())
             self.observed_hashes.append(h.hexdigest())
             self.pending_train = None
