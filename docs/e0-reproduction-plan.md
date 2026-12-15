@@ -268,3 +268,24 @@ Retained snapshots: train 82,655; val 18,390; test 17,829; total 118,874. There 
 GHRP source indicates checkpoints can be rejected for NaN/threshold conditions and load exceptions are also skipped. We have not individually checked each omitted raw checkpoint, so record the exclusion mechanism as consistent with preprocessing, not proven for every missing epoch. Preserve the actual preprocessed rows; do not pad/interpolate.
 
 Next: perform the same mmap subset audit on hyp_rand. No weights/cache/training yet.
+
+
+## D1 update — hyp_rand metadata audit found one unrepresented raw trial (2026-12-15)
+
+The user-run `--mmap --epoch-policy subset` audit of the random-hyperparameter preprocessed file verified threshold 5, requested epochs 0–50, unique/in-range retained epoch IDs, and disjoint train/validation/test path sets. It did **not** pass overall: 2,559 serialized paths correspond to 2,559 raw directories, while the raw root contains 2,560 directories. One raw-only directory is:
+
+`NN_tune_trainable_86a58_00426_426_model::dropout=0,model::init_type=normal,model::nlin=relu,optim::lr=0.0001,optim::optimizer=adam_2021-09-20_12-43-47`.
+
+Retained metadata:
+- Train: 1,790 trial paths, 82,879 snapshots, 1,608 complete and 182 partial trajectories; 8,411 missing epoch slots within retained paths.
+- Validation: 384 paths, 18,035 snapshots, 351 complete and 33 partial trajectories; 1,549 missing slots.
+- Test: 385 paths, 18,390 snapshots, 358 complete and 27 partial trajectories; 1,245 missing slots.
+- Total: 2,559 represented trial paths, 129,304 retained snapshots, 2,317 complete and 242 partial trajectories. Duplicate and out-of-range epoch IDs are both zero. Split path intersections are all zero.
+- Raw mapping: 2,559 serialized basenames vs 2,560 raw directories; no collisions, no serialized path missing from raw, one raw directory missing from the pickle.
+- Elapsed 64.46 s; peak RSS 4,773,272 KiB; no swap; exit 1.
+
+The pinned GHRP source shows that samples are dropped checkpoint-by-checkpoint on load exceptions, NaNs or selected weights/biases above the configured threshold; paths are filtered to those with retained samples. Thus a trial absent in its entirety may have had all requested checkpoints rejected, but this is not yet demonstrated for the named directory.
+
+Next action: run a targeted read-only forensic check of the named raw trial using the exact `layer_lst`, `use_bias`, `weight_threshold` and requested epoch list stored in `dataset_stl_small_hyp_rand.pt`. Classify every checkpoint as load error / NaN / threshold / retained. Do not edit the pickle, reconstruct a missing path, lower filters, build the D1 cache, or start training before this is resolved.
+
+The one-character `<` before `cd` in the user's pasted shell command caused only the `cd` line to fail; subsequent commands ran from the already-correct working directory and the audit executed. No weight vectorization, cache, attacks or training occurred.

@@ -72,10 +72,34 @@ artifacts:
     raw_directory: "$HOME/data/modelxray/ghrp_zoos/tune_zoo_stl_small_hyperparameter_10_random_seeds"
     raw_archive_sha256: 5fd2dd0f245789b55a482811ea3b05b316a3fa354936cc2af28b2d188f392de4
     expected_raw_trial_directories: 2560
-    pickle_load: pending
-    path_mapping_audit: pending
+    pickle_load: passed_via_mmap
+    path_mapping_audit: failed_one_raw_trial_absent
+    raw_mapping: {serialized_trials: 2559, raw_trials: 2560, collisions: 0, raw_missing: 1, pickle_missing: 0}
+    split_snapshots: {train: 82879, validation: 18035, test: 18390}
+    split_distinct_trials: {train: 1790, validation: 384, test: 385}
+    retained_snapshots: 129304
+    theoretical_snapshot_slots: 130560
+    retained_fraction: 0.9904
+    full_51_epoch_trials: 2317
+    partial_epoch_trials: {train: 182, validation: 33, test: 27, total: 242}
+    omitted_snapshot_slots_within_retained_trials: 11205
+    missing_raw_trials: 1
+    missing_raw_trial_example: "NN_tune_trainable_86a58_00426_426_model::dropout=0,model::init_type=normal,model::nlin=relu,optim::lr=0.0001,optim::optimizer=adam_2021-09-20_12-43-47"
+    stored_weight_threshold: 5
+    requested_epochs: [0, 50]
+    duplicate_epoch_ids: 0
+    out_of_range_epoch_ids: 0
+    split_trial_path_overlap: {train_validation: 0, train_test: 0, validation_test: 0}
+    epoch_policy: subset
+    audit_wall_seconds: 64.46
+    audit_peak_rss_kib: 4773272
+    audit_exit_status: 1
+    subset_epoch_checks: passed
+    raw_path_coverage: failed_one_raw_trial_absent
+    note: "Pinned GHRP source drops failed-to-load, NaN-containing and over-threshold checkpoints independently; a trial with no retained checkpoint is omitted from serialized paths. The cause for this specific raw-only trial remains unverified."
+
 reconciliation:
   working_hypothesis: "The journal-era D1 may use all three small-STL10 GHRP configurations."
-  status: "pending final journal protocol verification and per-file metadata/path audit"
+  status: "pending final journal protocol verification; hyp_fix passes, hyp_rand has one raw-only trial under investigation"
   no_merge_before_all_audits: true
   no_final_weights_cache_yet: true

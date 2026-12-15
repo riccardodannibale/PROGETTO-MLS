@@ -506,3 +506,53 @@ Execution:
 - [x] Retained/full/partial snapshot counts recorded.
 - [ ] Determine raw-level reason for omitted checkpoint epochs if required for a deeper integrity claim.
 - [ ] Run the same audit on hyp_rand.
+
+
+## 24. Random-hyperparameter preprocessed dataset audit — one raw trial absent (2026-12-15)
+
+The user ran the metadata-only audit on `dataset_stl_small_hyp_rand.pt` with `--mmap --epoch-policy subset`. The subset epoch checks and GHRP split-disjointness checks passed, but the overall audit correctly exited 1 because one raw trial directory is not represented in the serialized paths.
+
+Artifact and execution:
+- Preprocessed file: `dataset_stl_small_hyp_rand.pt`; previously verified MD5 `c2bd869abc6a3276ba95d4ade44b5809` and PyTorch ZIP header `504b030400000808`.
+- Raw root: `tune_zoo_stl_small_hyperparameter_10_random_seeds`.
+- Stored `weight_threshold=5`; requested epochs are 0–50.
+- Wall time 64.46 s; peak RSS 4,773,272 KiB (about 4.55 GiB); no swap; exit status 1.
+- The command line began with an accidental `<cd`, so that `cd` invocation failed. The remaining commands nevertheless ran from the already-correct project directory (the subsequent `git pull` and script path succeeded).
+
+Retained GHRP metadata:
+| Split | Distinct trial paths | Snapshots retained | Full 51-epoch trials | Partial trials | Omitted slots within retained paths |
+|---|---:|---:|---:|---:|---:|
+| Train | 1,790 | 82,879 | 1,608 | 182 | 8,411 |
+| Validation | 384 | 18,035 | 351 | 33 | 1,549 |
+| Test | 385 | 18,390 | 358 | 27 | 1,245 |
+| **Total** | **2,559** | **129,304** | **2,317** | **242** | **11,205** |
+
+Metadata checks:
+- Duplicate epoch IDs within a trial: 0.
+- Retained epoch IDs outside 0–50: 0.
+- GHRP trial-path intersections: train/validation 0, train/test 0, validation/test 0.
+- Serialized distinct full paths: 2,559; unique basenames: 2,559.
+- Raw trial directories: 2,560; basename collisions: 0.
+- Raw directories absent from pickle: 1.
+- Pickle paths absent from raw root: 0.
+
+The sole raw-only trial is:
+`NN_tune_trainable_86a58_00426_426_model::dropout=0,model::init_type=normal,model::nlin=relu,optim::lr=0.0001,optim::optimizer=adam_2021-09-20_12-43-47`.
+
+Source-level interpretation:
+- In the pinned GHRP `ModelDatasetBase`, each path is processed independently for every requested epoch. The checkpoint loader returns no sample when loading fails, selected tensors contain NaN, or any selected weight/bias exceeds the absolute threshold.
+- After processing, the constructor removes `None` entries from data, paths and epochs. Therefore a trial for which no checkpoint is retained disappears entirely from the serialized path list.
+- This is consistent with the one missing raw trial, but the audit output does not establish which of its 51 checkpoints failed, nor prove that all were rejected by these conditions. A raw-level, single-trial forensic check is required before classifying the omission as expected filtering.
+
+Do not fabricate a path row, insert empty weights, lower the threshold, or edit the upstream pickle. Do not mark the hyp_rand path audit PASS yet.
+
+### Next diagnostic gate
+
+Inspect only the missing raw trial's 51 checkpoint files with the same `layer_lst`, `use_bias`, `weight_threshold` and epoch list stored in the preprocessed pickle. Report each epoch as load error, NaN rejection, threshold rejection or retained. This is read-only and must not call `__get_weights__()`, create a cache, or train a detector.
+
+Current result classification:
+- Subset epoch validity: PASS.
+- GHRP split path disjointness: PASS.
+- Raw-to-serialized path coverage: FAIL (one raw trial absent).
+- Overall hyp_rand provenance audit: **FAIL / INVESTIGATION REQUIRED**.
+- No vector extraction, `weights.npy` cache, attack generation or detector training was performed.
