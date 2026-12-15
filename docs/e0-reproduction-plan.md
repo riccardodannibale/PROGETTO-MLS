@@ -464,3 +464,21 @@ This is a successful assembly of the best-supported journal-era D1 candidate usi
 The user-provided terminal excerpt is truncated in the `/usr/bin/time -v` section; wall time, peak RSS and swap status for this successful run are therefore not recorded here. The log explicitly states that no weight vectors, `weights.npy`, attacks or detector training were produced.
 
 Next gate: independently verify the saved pickle and sidecar hash, object keys/classes, split lengths, path uniqueness/disjointness and epoch IDs. Only after that verification proceed to the pinned Model X-Ray weight compiler and audit the generated matrix's shape, dtype, order and hash. Original Exp 1 training remains pending; all MLS permutation-only experiments remain deferred until the original reproduction track is completed.
+
+
+## D1 candidate pickle independently validated — 2026-12-15
+
+The user ran an independent read-only validation against the saved candidate `dataset.pt` and sidecar manifest. Result: **PASS**, exit status 0.
+
+Checks evidenced by the terminal output:
+- dataset SHA256 equals `3f0905ad6f9bb7348bea2abe9a09fcae324e0976f99006c5ef9c8b5256f9c0b5`;
+- `trainset`, `valset`, `testset` contain 3,286 / 704 / 703 retained samples respectively;
+- all retained path lists have matching cardinality and no duplicates;
+- all epoch IDs are exactly `[50]`;
+- trial paths are disjoint across the three splits;
+- sidecar manifest total is 4,693;
+- no `weights_in` vector cache was present before compilation.
+
+The validation completed in 3.56 s, peak RSS 528,452 KiB, no swap, exit 0. No dataset modifications, weight vectorization, `weights.npy`, attacks or detector training occurred.
+
+The candidate pickle is now independently validated. Next: use the **pinned original** `scripts/data_creation/01_create_scz_stl10.py` with `MODELXRAY_GHRP_DIR=$HOME/data/modelxray/ghrp_zoos`. The pinned `compile_mz_weights` concatenates rows in the exact order `trainset`, `testset`, then `valset`; preserve this upstream behavior. Audit `weights.npy` for expected shape (candidate estimate: 4693 × 2864), float32 dtype, finite values, file hash, and no row/order modifications before starting Exp 1. This shape remains to be confirmed by actual cache creation. Original Exp 1 training and all MLS perturbation experiments remain pending.
