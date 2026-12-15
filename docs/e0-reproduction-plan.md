@@ -447,3 +447,20 @@ The first runtime retry confirmed that the process-local PyTorch compatibility s
 The run then stopped before saving any artifact. The builder had passed the project label `"validation"` directly as GHRP's `train_val_test` argument. In the pinned `ModelDatasetBase`, the recognized three-way selectors are exactly `"train"`, `"val"`, and `"test"`; an unrecognized value does not select the validation slice and leaves the full path list intact. The log's 5,120/5,120 validation progress and subsequent manifest mismatch are consistent with this source-level behavior.
 
 The MLS builder now maps project key `validation` to GHRP selector `val`, while retaining `valset` as the serialized object key. No upstream files were modified. The next retry must verify that validation loads only its 768 manifest trial paths, then test loads its 768, and that all three filtered partitions satisfy the path-order checks and the aggregate epoch-50 count check. No `dataset.pt`, `weights.npy`, attacks, or detector-training results were produced by the failed run.
+
+
+## D1 candidate dataset assembled successfully — 2026-12-15
+
+The user reran the builder after the GHRP selector correction. All three global path splits matched the manifest and completed checkpoint filtering:
+- train: 3,286 retained epoch-50 checkpoints from 3,584 trial directories;
+- validation: 704 from 768;
+- test: 703 from 768;
+- total: **4,693** retained epoch-50 checkpoints, matching the pre-established per-root metadata total.
+
+The builder saved `$HOME/data/modelxray/ghrp_zoos/stl10/dataset.pt` and its sidecar `dataset.manifest.json`. Dataset SHA256 reported by the builder: `3f0905ad6f9bb7348bea2abe9a09fcae324e0976f99006c5ef9c8b5256f9c0b5`.
+
+This is a successful assembly of the best-supported journal-era D1 candidate using the pinned GHRP loader. It is not proof that the original authors used these exact roots/epoch because the public source still lacks the original `stl10/dataset.pt` builder and definitive dataset-construction statement.
+
+The user-provided terminal excerpt is truncated in the `/usr/bin/time -v` section; wall time, peak RSS and swap status for this successful run are therefore not recorded here. The log explicitly states that no weight vectors, `weights.npy`, attacks or detector training were produced.
+
+Next gate: independently verify the saved pickle and sidecar hash, object keys/classes, split lengths, path uniqueness/disjointness and epoch IDs. Only after that verification proceed to the pinned Model X-Ray weight compiler and audit the generated matrix's shape, dtype, order and hash. Original Exp 1 training remains pending; all MLS permutation-only experiments remain deferred until the original reproduction track is completed.
