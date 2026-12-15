@@ -482,3 +482,22 @@ Checks evidenced by the terminal output:
 The validation completed in 3.56 s, peak RSS 528,452 KiB, no swap, exit 0. No dataset modifications, weight vectorization, `weights.npy`, attacks or detector training occurred.
 
 The candidate pickle is now independently validated. Next: use the **pinned original** `scripts/data_creation/01_create_scz_stl10.py` with `MODELXRAY_GHRP_DIR=$HOME/data/modelxray/ghrp_zoos`. The pinned `compile_mz_weights` concatenates rows in the exact order `trainset`, `testset`, then `valset`; preserve this upstream behavior. Audit `weights.npy` for expected shape (candidate estimate: 4693 × 2864), float32 dtype, finite values, file hash, and no row/order modifications before starting Exp 1. This shape remains to be confirmed by actual cache creation. Original Exp 1 training and all MLS perturbation experiments remain pending.
+
+
+## Original D1 weight cache compiled and validated — 2026-12-15
+
+The user ran the pinned upstream command `scripts/data_creation/01_create_scz_stl10.py` against the independently validated candidate `stl10/dataset.pt`. The original compiler completed with exit status 0 and wrote `$HOME/data/modelxray/ghrp_zoos/stl10/weights.npy`.
+
+Compiler output: shape **(4693, 2864)**, dtype **float32**. This confirms the expected number of rows and vector dimension. The pinned `compile_mz_weights` order is trainset, testset, valset; preserve this exact original ordering.
+
+An independent read-only cache validation passed:
+- shape `(4693, 2864)`;
+- dtype `float32`;
+- all values finite;
+- SHA256 `21f2291bc0a97ff3d2b398984581850effce96d203303d96289217a0be44d43b`.
+
+Compilation resource record: 6.74 s wall time, peak RSS 692,540 KiB, no swap, exit 0. No detector training was run.
+
+This closes D1 candidate assembly, pickle verification and original weight-vector cache generation. The D1 population remains a best-supported reconstruction rather than author-confirmed exact provenance.
+
+Next: perform a narrowly scoped OSL/FSL pipeline smoke test on CPU with `--methods fsl --n-repeats 1 --x-range 1`. For a minimal operational check use `--mode es` (one training epoch); this is explicitly a smoke test, **not** the paper's upper-bound default (`--mode ub`, up to 100 epochs). The upstream runner uses at most 300 evaluation models and six few-shot training rows per repeat. If no payload file is supplied/configured, the attack path defaults to the random pseudo-payload setting; record that as a payload deviation from a real-payload replication. Do not run B1/B3/threshold baselines in this CPU smoke. After successful pipeline validation, decide CPU feasibility for the original UB protocol; only then scale to the planned Exp 1 run. MLS permutation experiments remain deferred until original reproduction is completed.
