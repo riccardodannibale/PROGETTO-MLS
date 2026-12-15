@@ -745,3 +745,13 @@ Added `scripts/data_creation/build_d1_candidate_dataset.py`, which invokes the p
 The script defaults to two Ray/CPU threads, refuses to overwrite an existing output without `--force`, and writes a local SHA256 provenance manifest. It does not extract weight vectors or create the final `weights.npy`.
 
 The script has been statically reviewed but has not yet been executed against real checkpoints. The selected roots and epoch remain a clearly labeled best-supported journal-era reconstruction, not author-confirmed exact provenance.
+
+
+## 31. Builder first-run failure: legacy PyTorch namespace (2026-12-15)
+
+The user attempted the candidate D1 builder after syntax compilation. It exited on the first train split before reading checkpoints:
+`AttributeError: module 'torch' has no attribute '_six'` in the pinned GHRP `dataset_base.py` at its legacy `torch._six.string_classes` type check. The observed process duration was 2.26 s and peak RSS 245,000 KiB; no swap, no outputs and no checkpoint reads are evidenced.
+
+The candidate builder has been patched with a process-local compatibility shim defining `torch._six.string_classes=(str,)` only when PyTorch does not expose `torch._six`. This preserves the Python 3 string-type check for the `pathlib.Path` roots supplied by our builder, avoids changing the pinned upstream checkout and keeps PyTorch 2.4.0+cpu unchanged.
+
+This is an engineering compatibility adaptation, not a methodological change to the GHRP filter/split/epoch behavior. The builder still has not run successfully; no D1 dataset pickle or `weights.npy` exists yet.

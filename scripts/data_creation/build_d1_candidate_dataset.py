@@ -25,6 +25,7 @@ import json
 import os
 import platform
 import sys
+import types
 from pathlib import Path
 from typing import Any
 
@@ -138,6 +139,19 @@ def main() -> int:
             "Cannot import the legacy GHRP pickle namespace. Activate the "
             "modelxray-cpu environment and set GHRP_LEGACY_ROOT on PYTHONPATH."
         ) from exc
+
+    # Compatibility bridge for legacy GHRP source: the pinned code checks
+    # torch._six.string_classes, removed from modern PyTorch releases.
+    # GHRP receives pathlib.Path roots here; on this Python 3 environment the
+    # legacy string class tuple is simply (str,). This patch is process-local
+    # and does not modify the pinned upstream checkout.
+    if not hasattr(torch, "_six"):
+        torch._six = types.SimpleNamespace(string_classes=(str,))
+        print(
+            "[compat] Added process-local torch._six.string_classes=(str,) "
+            "for the legacy GHRP loader.",
+            flush=True,
+        )
 
     torch.set_num_threads(args.num_threads)
     dataset: dict[str, Any] = {}
