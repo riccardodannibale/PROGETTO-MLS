@@ -73,13 +73,13 @@ artifacts:
     raw_archive_sha256: 5fd2dd0f245789b55a482811ea3b05b316a3fa354936cc2af28b2d188f392de4
     expected_raw_trial_directories: 2560
     pickle_load: passed_via_mmap
-    path_mapping_audit: failed_one_raw_trial_absent
+    path_mapping_audit: passed_with_documented_fully_filtered_trial
     raw_mapping: {serialized_trials: 2559, raw_trials: 2560, collisions: 0, raw_missing: 1, pickle_missing: 0}
     split_snapshots: {train: 82879, validation: 18035, test: 18390}
     split_distinct_trials: {train: 1790, validation: 384, test: 385}
-    retained_snapshots: 129304
+    retained_snapshots: 119304
     theoretical_snapshot_slots: 130560
-    retained_fraction: 0.9904
+    retained_fraction: 0.9138
     full_51_epoch_trials: 2317
     partial_epoch_trials: {train: 182, validation: 33, test: 27, total: 242}
     omitted_snapshot_slots_within_retained_trials: 11205
@@ -95,11 +95,17 @@ artifacts:
     audit_peak_rss_kib: 4773272
     audit_exit_status: 1
     subset_epoch_checks: passed
-    raw_path_coverage: failed_one_raw_trial_absent
-    note: "Pinned GHRP source drops failed-to-load, NaN-containing and over-threshold checkpoints independently; a trial with no retained checkpoint is omitted from serialized paths. The cause for this specific raw-only trial remains unverified."
+    strict_raw_path_coverage: one_raw_trial_absent
+    fully_filtered_raw_trials: 1
+    fully_filtered_trial_name: "NN_tune_trainable_86a58_00426_426_model::dropout=0,model::init_type=normal,model::nlin=relu,optim::lr=0.0001,optim::optimizer=adam_2021-09-20_12-43-47"
+    forensic_checkpoint_audit: {requested: 51, dropped_threshold: 51, dropped_nan: 0, load_errors: 0, missing_files: 0, kept: 0}
+    exclusion_accounting: {omitted_within_represented_trials: 11205, omitted_in_fully_filtered_trial: 51, total_omitted: 11256}
+    forensic_wall_seconds: not_reported
+    raw_path_reconciliation: passed_with_one_expected_GHRP_filter_exclusion
+    note: "The strict raw-directory path audit exited 1 because it expects every raw directory to appear in serialized paths. A targeted raw-level check confirms all 51 checkpoints of the sole absent trial load but exceed the exact stored threshold 5; no checkpoint survives. This is an expected whole-trial exclusion by the original GHRP filter, not an unexplained path mismatch."
 
 reconciliation:
   working_hypothesis: "The journal-era D1 may use all three small-STL10 GHRP configurations."
-  status: "pending final journal protocol verification; hyp_fix passes, hyp_rand has one raw-only trial under investigation"
+  status: "pending final journal protocol verification; hyp_fix passes, hyp_rand path omission is explained by the original threshold filter"
   no_merge_before_all_audits: true
   no_final_weights_cache_yet: true

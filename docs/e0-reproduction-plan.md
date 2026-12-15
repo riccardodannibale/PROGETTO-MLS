@@ -280,7 +280,7 @@ Retained metadata:
 - Train: 1,790 trial paths, 82,879 snapshots, 1,608 complete and 182 partial trajectories; 8,411 missing epoch slots within retained paths.
 - Validation: 384 paths, 18,035 snapshots, 351 complete and 33 partial trajectories; 1,549 missing slots.
 - Test: 385 paths, 18,390 snapshots, 358 complete and 27 partial trajectories; 1,245 missing slots.
-- Total: 2,559 represented trial paths, 129,304 retained snapshots, 2,317 complete and 242 partial trajectories. Duplicate and out-of-range epoch IDs are both zero. Split path intersections are all zero.
+- Total: 2,559 represented trial paths, 119,304 retained snapshots, 2,317 complete and 242 partial trajectories. Duplicate and out-of-range epoch IDs are both zero. Split path intersections are all zero.
 - Raw mapping: 2,559 serialized basenames vs 2,560 raw directories; no collisions, no serialized path missing from raw, one raw directory missing from the pickle.
 - Elapsed 64.46 s; peak RSS 4,773,272 KiB; no swap; exit 1.
 
@@ -289,3 +289,20 @@ The pinned GHRP source shows that samples are dropped checkpoint-by-checkpoint o
 Next action: run a targeted read-only forensic check of the named raw trial using the exact `layer_lst`, `use_bias`, `weight_threshold` and requested epoch list stored in `dataset_stl_small_hyp_rand.pt`. Classify every checkpoint as load error / NaN / threshold / retained. Do not edit the pickle, reconstruct a missing path, lower filters, build the D1 cache, or start training before this is resolved.
 
 The one-character `<` before `cd` in the user's pasted shell command caused only the `cd` line to fail; subsequent commands ran from the already-correct working directory and the audit executed. No weight vectorization, cache, attacks or training occurred.
+
+
+## D1 update — hyp_rand whole-trial omission confirmed as expected threshold filtering (2026-12-15)
+
+A targeted check against the sole raw-only random-hyperparameter trial loaded the exact layer list, bias setting, threshold and epoch range from the preprocessed artifact. The directory exists and all 51 checkpoint files exist and load. All 51 are rejected by the original GHRP threshold check (`weight_threshold=5`); zero are rejected for NaN, zero produce load errors, zero are missing and zero are retained.
+
+Thus the single raw directory omitted from the serialized `paths` is an expected whole-trial exclusion under the same upstream preprocessing policy. The generic mapping script's exit 1 is still accurately recorded: it requires every raw directory to be represented literally and has no rule for trials whose entire trajectory is filtered. After the forensic verification, the semantic raw/preprocessed reconciliation is PASS with one explicitly documented filter exclusion. Do not edit the pickle or lower the threshold to force inclusion.
+
+Arithmetic correction to the first hyp_rand audit summary:
+- train 82,879 + validation 18,035 + test 18,390 = **119,304** retained snapshots (not 129,304; the earlier total was an arithmetic transcription error).
+- 2,559 represented trials × 51 = 130,509 possible slots; 11,205 slots are absent within those represented trials.
+- The fully filtered raw trial contributes another 51 omitted slots.
+- 2,560 × 51 = 130,560 possible raw checkpoint slots; 119,304 retained, 11,256 omitted, 91.38% retained.
+
+Hyp_rand now has an explained provenance path: 2,559 represented raw trials pass path resolution, plus one raw trial excluded in full by the original threshold rule. Epoch/split checks remain valid. No vector extraction/cache/training has occurred.
+
+Next remains unchanged: reconcile the journal D1 zoo population and original combined-dataset construction, then build the cache and reproduce original Model X-Ray Exp 1. Do not begin the separate permutation-only MLS track before the original baseline.

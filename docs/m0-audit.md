@@ -525,7 +525,7 @@ Retained GHRP metadata:
 | Train | 1,790 | 82,879 | 1,608 | 182 | 8,411 |
 | Validation | 384 | 18,035 | 351 | 33 | 1,549 |
 | Test | 385 | 18,390 | 358 | 27 | 1,245 |
-| **Total** | **2,559** | **129,304** | **2,317** | **242** | **11,205** |
+| **Total** | **2,559** | **119,304** | **2,317** | **242** | **11,205** |
 
 Metadata checks:
 - Duplicate epoch IDs within a trial: 0.
@@ -556,3 +556,61 @@ Current result classification:
 - Raw-to-serialized path coverage: FAIL (one raw trial absent).
 - Overall hyp_rand provenance audit: **FAIL / INVESTIGATION REQUIRED**.
 - No vector extraction, `weights.npy` cache, attack generation or detector training was performed.
+
+
+## 25. hyp_rand omitted-trial forensic check — all 51 checkpoints exceed the original threshold (2026-12-15)
+
+The user ran a targeted, read-only inspection of the sole raw-only trial reported in §24, using the exact metadata loaded from `dataset_stl_small_hyp_rand.pt`:
+- `layer_lst=[(0,"conv2d"),(3,"conv2d"),(6,"conv2d"),(9,"fc"),(11,"fc")]`;
+- `use_bias=True`;
+- `weight_threshold=5.0`;
+- requested epochs 0–50.
+
+The raw trial directory exists. All 51 expected checkpoint files exist and load successfully. For every checkpoint, the original GHRP checks classify it as `DROP_THRESHOLD`.
+
+| Forensic classification | Count |
+|---|---:|
+| Dropped for absolute selected weight/bias exceeding 5 | 51 |
+| Dropped for NaN | 0 |
+| Load errors | 0 |
+| Missing checkpoint files | 0 |
+| Kept | 0 |
+| **Total requested** | **51** |
+
+This establishes why the raw trial is absent from the preprocessed pickle: none of its 51 checkpoint states passes the original GHRP filter. The behavior matches `ModelDatasetBase`, which removes failed/filtered samples and then retains only paths associated with surviving samples. The original preprocessed artifact is therefore consistent with the raw files and its stored filter configuration.
+
+Important distinction:
+- The generic path-mapping script still exits 1 because it enforces literal 1:1 coverage of every raw directory by a serialized path. It does not currently have an exception mechanism for a raw trial whose complete epoch trajectory was rejected by the upstream filter.
+- The raw-level forensic check resolves that one discrepancy. The provenance reconciliation is **PASS with one documented, expected whole-trial exclusion**; do not describe the original strict script exit code as zero.
+
+### Corrected hyp_rand snapshot arithmetic
+
+The three split snapshot counts sum to **119,304**, not 129,304. The latter was an arithmetic transcription error in the first §24 summary and has been corrected in the manifest and registry.
+
+- Represented trial paths: 2,559 × 51 = 130,509 possible slots.
+- Snapshots retained: 119,304.
+- Missing slots within represented trials: 11,205.
+- One entirely filtered raw trial: 51 additional checkpoint slots.
+- Total expected grid: 2,560 × 51 = 130,560.
+- Total omitted snapshots: 11,205 + 51 = 11,256.
+- Retained fraction of the full raw grid: 119,304 / 130,560 = 91.38%.
+
+The 242 partial trajectories among represented paths remain genuine checkpoint-wise omissions. The additional 51 belong to the single trial fully removed by the threshold filter. No missing checkpoint was reconstructed, and no data was altered.
+
+Execution scope: the forensic check opened only the 51 checkpoint files of the one raw trial and ran the upstream NaN/threshold validation helpers. It did not call `__get_weights__()`, create a cache, generate attacks, or train a detector.
+
+### Updated hyp_rand status
+
+- [x] Preprocessed MD5 and ZIP format verified.
+- [x] Pickle metadata loaded using mmap.
+- [x] All serialized paths resolve to raw directories.
+- [x] All 2,559 represented trial paths are unique; no basename collisions.
+- [x] GHRP train/validation/test path partitions are disjoint.
+- [x] Retained epochs are unique and within 0–50.
+- [x] Sole raw-only trial checked at raw checkpoint level: 51/51 exceed the stored threshold.
+- [x] Raw/preprocessed discrepancy explained as an expected original GHRP filter exclusion.
+- [ ] Reconcile the exact journal-era D1 population and the construction/order of the combined `stl10/dataset.pt`.
+- [ ] Build the final benign weights cache only after population/aggregation semantics are resolved.
+- [ ] Run real-data Model X-Ray Exp 1 only after the preceding gates.
+
+No vector extraction, cache, attack generation or detector training has been performed.
