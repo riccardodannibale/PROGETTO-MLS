@@ -755,3 +755,12 @@ The user attempted the candidate D1 builder after syntax compilation. It exited 
 The candidate builder has been patched with a process-local compatibility shim defining `torch._six.string_classes=(str,)` only when PyTorch does not expose `torch._six`. This preserves the Python 3 string-type check for the `pathlib.Path` roots supplied by our builder, avoids changing the pinned upstream checkout and keeps PyTorch 2.4.0+cpu unchanged.
 
 This is an engineering compatibility adaptation, not a methodological change to the GHRP filter/split/epoch behavior. The builder still has not run successfully; no D1 dataset pickle or `weights.npy` exists yet.
+
+
+## D1 candidate builder update — GHRP validation selector correction (2026-12-15)
+
+The first runtime retry confirmed that the process-local PyTorch compatibility shim works: the pinned GHRP loader entered the train split and loaded checkpoints with two Ray workers. The train partition reported 3,286 retained epoch-50 checkpoints from 3,584 trial paths. The process peaked at 1,109,076 KiB RSS and used no swap.
+
+The run then stopped before saving any artifact. The builder had passed the project label `"validation"` directly as GHRP's `train_val_test` argument. In the pinned `ModelDatasetBase`, the recognized three-way selectors are exactly `"train"`, `"val"`, and `"test"`; an unrecognized value does not select the validation slice and leaves the full path list intact. The log's 5,120/5,120 validation progress and subsequent manifest mismatch are consistent with this source-level behavior.
+
+The MLS builder now maps project key `validation` to GHRP selector `val`, while retaining `valset` as the serialized object key. No upstream files were modified. The next retry must verify that validation loads only its 768 manifest trial paths, then test loads its 768, and that all three filtered partitions satisfy the path-order checks and the aggregate epoch-50 count check. No `dataset.pt`, `weights.npy`, attacks, or detector-training results were produced by the failed run.
