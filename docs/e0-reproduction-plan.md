@@ -438,3 +438,12 @@ A project-owned, process-local compatibility bridge has been added to `build_d1_
 The exact pinned-source search found the `torch._six` reference in GHRP `dataset_base.py` and `dataset_properties.py`; the current candidate builder invokes `dataset_base.py`. The process-local shim is therefore narrowly scoped to the called code path.
 
 Next: rerun the same builder command after pulling the compatibility-fix commit. Stop and report if another exception occurs; do not lower threshold or alter root/epoch/split settings.
+
+
+## D1 candidate builder update — GHRP validation selector correction (2026-12-15)
+
+The first runtime retry confirmed that the process-local PyTorch compatibility shim works: the pinned GHRP loader entered the train split and loaded checkpoints with two Ray workers. The train partition reported 3,286 retained epoch-50 checkpoints from 3,584 trial paths. The process peaked at 1,109,076 KiB RSS and used no swap.
+
+The run then stopped before saving any artifact. The builder had passed the project label `"validation"` directly as GHRP's `train_val_test` argument. In the pinned `ModelDatasetBase`, the recognized three-way selectors are exactly `"train"`, `"val"`, and `"test"`; an unrecognized value does not select the validation slice and leaves the full path list intact. The log's 5,120/5,120 validation progress and subsequent manifest mismatch are consistent with this source-level behavior.
+
+The MLS builder now maps project key `validation` to GHRP selector `val`, while retaining `valset` as the serialized object key. No upstream files were modified. The next retry must verify that validation loads only its 768 manifest trial paths, then test loads its 768, and that all three filtered partitions satisfy the path-order checks and the aggregate epoch-50 count check. No `dataset.pt`, `weights.npy`, attacks, or detector-training results were produced by the failed run.
