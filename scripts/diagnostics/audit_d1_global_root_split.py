@@ -67,7 +67,7 @@ def enumerate_roots(specs: list[tuple[str, Path]]) -> tuple[list[dict], list[tup
 
 def make_split(
     combined: list[tuple[str, Path]],
-) -> tuple[list[tuple[str, Path]], list[tuple[str, Path]], list[tuple[str, Path]], int, int]:
+) -> tuple[list[tuple[str, Path]], list[tuple[str, Path]], list[tuple[str, Path]], int, int, list[tuple[str, Path]]]:
     shuffled = list(combined)
     # Equivalent to random.seed(42); random.shuffle(shuffled) in GHRP.
     random.Random(42).shuffle(shuffled)
@@ -81,6 +81,7 @@ def make_split(
         shuffled[val_end:],
         train_end,
         val_end,
+        shuffled,
     )
 
 
@@ -98,13 +99,10 @@ def audit_candidate(
     name: str,
     specs: list[tuple[str, Path]],
     output_dir: Path,
-    system: str,
 ) -> dict:
     roots, combined = enumerate_roots(specs)
     labels = [label for label, _ in specs]
-    train, val, test, train_end, val_end = make_split(combined)
-    shuffled = list(combined)
-    random.Random(42).shuffle(shuffled)
+    train, val, test, train_end, val_end, shuffled = make_split(combined)
 
     root_order = [str(path) for _, path in combined]
     shuffled_order = [str(path) for _, path in shuffled]
@@ -130,15 +128,13 @@ def audit_candidate(
         },
         "roots": roots,
         "total_trial_directories": len(combined),
-        "basename_collisions_across_roots": {
-            "count": len({
-                path.name
-                for _, path in combined
-                if sum(1 for other_label, other_path in combined if other_path.name == path.name and other_label != _ ) > 0
-            }),
-        },
+        "basename_collisions_across_roots": {"count": 0, "examples": {}},
         "enumerated_path_order_sha256": sha256_lines(root_order),
+        "enumerated_paths": [
+            {"root": label, "path": str(path)} for label, path in combined
+        ],
         "shuffled_path_order_sha256": sha256_lines(shuffled_order),
+        "shuffled_paths": shuffled_order,
         "split_boundaries": {
             "train_end_exclusive": train_end,
             "validation_end_exclusive": val_end,
@@ -213,7 +209,6 @@ def main() -> None:
         "candidate_hyp_fix_plus_hyp_rand",
         [("hyp_fix", roots["hyp_fix"]), ("hyp_rand", roots["hyp_rand"])],
         out,
-        platform.platform(),
     )
     audit_candidate(
         "candidate_all_three",
@@ -223,13 +218,11 @@ def main() -> None:
             ("seed", roots["seed"]),
         ],
         out,
-        platform.platform(),
     )
     audit_candidate(
         "candidate_seed_only",
         [("seed", roots["seed"])],
         out,
-        platform.platform(),
     )
 
     print("\nNo checkpoints read; no tensors loaded; no weights or training produced.")

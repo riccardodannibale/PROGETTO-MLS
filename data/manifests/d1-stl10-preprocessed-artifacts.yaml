@@ -24,7 +24,8 @@ artifacts:
     distinct_trials: 1000
     snapshots: 51000
     split_trials: {train: 700, validation: 150, test: 150}
-    epochs: [0, 50]
+    epoch_range: "0..50 inclusive"
+    epoch_count: 51
   hyp_fix:
     filename: dataset_stl_small_hyp_fix.pt
     local_path: "$HOME/data/modelxray/preprocessed_stl10/dataset_stl_small_hyp_fix.pt"
@@ -49,7 +50,8 @@ artifacts:
     partial_epoch_trials: {train: 182, validation: 26, test: 38, total: 246}
     omitted_snapshot_slots: 11686
     stored_weight_threshold: 5
-    requested_epochs: [0, 50]
+    requested_epoch_range: "0..50 inclusive"
+    requested_epoch_count: 51
     duplicate_epoch_ids: 0
     out_of_range_epoch_ids: 0
     split_trial_path_overlap: {train_validation: 0, train_test: 0, validation_test: 0}
@@ -86,7 +88,8 @@ artifacts:
     missing_raw_trials: 1
     missing_raw_trial_example: "NN_tune_trainable_86a58_00426_426_model::dropout=0,model::init_type=normal,model::nlin=relu,optim::lr=0.0001,optim::optimizer=adam_2021-09-20_12-43-47"
     stored_weight_threshold: 5
-    requested_epochs: [0, 50]
+    requested_epoch_range: "0..50 inclusive"
+    requested_epoch_count: 51
     duplicate_epoch_ids: 0
     out_of_range_epoch_ids: 0
     split_trial_path_overlap: {train_validation: 0, train_test: 0, validation_test: 0}
@@ -120,9 +123,9 @@ reconciliation:
     ghrp_modeldatasetbase_supports_multiple_roots_and_global_shuffle: true
     pinned_modelxray_compile_expects_prebuilt_dataset_pt: true
     pinned_modelxray_dataset_builder_found: false
-    preprocessed_epoch_request: [0, 50]
+    preprocessed_epoch_request: "0..50 inclusive"
     epoch_selection_for_missing_dataset_pt: unresolved
-    2024_preprint_approx_sc z_models: "about 50,000; version/unit scope differs from journal-era guide"
+    preprint_2024_approx_scz_models: "about 50,000; version/unit scope differs from journal-era guide"
   split_semantics: "For a joint-root build: append child directories in supplied root order using Path.iterdir() without sorting; apply one Python random.seed(42)/random.shuffle; split trials 70/15/remainder before checkpoint filtering."
   preprocessed_files_are_per_root: true
   do_not_concatenate_per_root_split_objects_as_global_split: true
