@@ -401,3 +401,21 @@ Next:
 2. Check each checksum and file serialization format before attempting to load; the files are about 3.29 and 3.30 GiB and may have a higher peak memory requirement than the seed artifact.
 3. Extend or run the read-only trial-path audit for each corresponding raw directory.
 4. Only after all three pass, reconstruct and document how the original single stl10/dataset.pt is expected to be assembled, including ordering/splits; then produce a cache matching the pinned compiler.
+
+
+## 21. Remaining STL10 preprocessed artefacts downloaded and integrity-checked (2026-12-15)
+
+The user reports both outstanding small-STL10 preprocessed files downloaded locally and passing the published Zenodo MD5 checks. The file headers were inspected and both use PyTorch ZIP serialization (header bytes 504b030400000808, beginning with PK 03 04).
+
+| Preprocessed artifact | Exact size (bytes) | Published / checked MD5 | Serialization |
+|---|---:|---|---|
+| dataset_stl_small_hyp_fix.pt | 3,535,202,681 | af9a4803bda3e88b2bec2bbfa1353240 — OK | ZIP |
+| dataset_stl_small_hyp_rand.pt | 3,548,233,321 | c2bd869abc6a3276ba95d4ade44b5809 — OK | ZIP |
+
+The two files are present under $HOME/data/modelxray/preprocessed_stl10/. This records acquisition and integrity only. Neither has yet been successfully unpickled, inspected, or path-mapped. No vectors were extracted and no cache/training was performed.
+
+Because the headers confirm ZIP serialization, use the project's metadata-only path-mapping script with --mmap, one file per separate process, for the next gate. Do not run both audits concurrently. Expected raw roots:
+- fixed: $HOME/data/modelxray/ghrp_zoos/tune_zoo_stl_small_hyperparameter_10_fixed_seeds
+- random: $HOME/data/modelxray/ghrp_zoos/tune_zoo_stl_small_hyperparameter_10_random_seeds
+
+Expected trial-directory counts from the raw inventory are 2,560 each, but the path-audit result is pending.

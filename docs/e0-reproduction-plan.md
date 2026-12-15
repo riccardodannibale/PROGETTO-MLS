@@ -239,3 +239,12 @@ python scripts/diagnostics/audit_d1_trial_path_mapping.py \
 ```
 
 This option memory-maps tensor storages and is intended for path/epoch metadata checks that do not access the full tensor contents. It does not guarantee low peak memory for subsequent vectorization.
+
+
+## D1 update — remaining preprocessed files downloaded and verified (2026-12-15)
+
+The user confirms both additional artifacts passed MD5 and have PyTorch ZIP-format headers:
+- fixed: 3,535,202,681 bytes; MD5 af9a4803bda3e88b2bec2bbfa1353240.
+- random: 3,548,233,321 bytes; MD5 c2bd869abc6a3276ba95d4ade44b5809.
+
+Next, run the metadata/path audit separately for each file using --mmap, matching each preprocessed file to its exact raw zoo directory. This is safe for ZIP-format tensor storage metadata; do not run the two audits in parallel. No successful unpickle/path audit is established yet, and no vectors, combined cache or detector training have been produced.

@@ -1,0 +1,60 @@
+schema_version: 1
+manifest_id: d1-stl10-preprocessed-artifacts
+purpose: "Acquisition and integrity manifest for the three official preprocessed STL10 small-CNN GHRP sub-zoo files. Population aggregation remains pending."
+source:
+  zenodo_record: "https://zenodo.org/records/6634139"
+  raw_zenodo_record: "https://zenodo.org/records/6631784"
+upstream:
+  repository: "https://github.com/danigil/ModelXRay"
+  branch: rev
+  commit: a880e332f556fc71faf8d3753931005d5d019339
+artifacts:
+  seed:
+    filename: dataset_stl_small_seed.pt
+    local_path: "$HOME/data/modelxray/preprocessed_stl10/dataset_stl_small_seed.pt"
+    size_bytes: 1555241577
+    checksum: {algorithm: md5, value: afd64c690e8888a10d31dfed4eadda78}
+    integrity_status: verified
+    serialization: PyTorch ZIP
+    raw_archive: stl_small_seed.zip
+    raw_directory: "$HOME/data/modelxray/ghrp_zoos/tune_zoo_stl_small_uniform"
+    raw_archive_sha256: 2778bf7edaf7f21b5a2c0c993b9b429aed3ef9ecbf298915aa30cf3a22506939
+    pickle_load: passed
+    path_mapping_audit: passed
+    distinct_trials: 1000
+    snapshots: 51000
+    split_trials: {train: 700, validation: 150, test: 150}
+    epochs: [0, 50]
+  hyp_fix:
+    filename: dataset_stl_small_hyp_fix.pt
+    local_path: "$HOME/data/modelxray/preprocessed_stl10/dataset_stl_small_hyp_fix.pt"
+    size_bytes: 3535202681
+    checksum: {algorithm: md5, value: af9a4803bda3e88b2bec2bbfa1353240}
+    integrity_status: verified
+    header_hex: "504b030400000808"
+    serialization: PyTorch ZIP
+    raw_archive: stl_small_hyp_fix.zip
+    raw_directory: "$HOME/data/modelxray/ghrp_zoos/tune_zoo_stl_small_hyperparameter_10_fixed_seeds"
+    raw_archive_sha256: 9acb66fb68e373e19940452097c719b1ec3aca8f3e1e5cbf51592aae891fd01b
+    expected_raw_trial_directories: 2560
+    pickle_load: pending
+    path_mapping_audit: pending
+  hyp_rand:
+    filename: dataset_stl_small_hyp_rand.pt
+    local_path: "$HOME/data/modelxray/preprocessed_stl10/dataset_stl_small_hyp_rand.pt"
+    size_bytes: 3548233321
+    checksum: {algorithm: md5, value: c2bd869abc6a3276ba95d4ade44b5809}
+    integrity_status: verified
+    header_hex: "504b030400000808"
+    serialization: PyTorch ZIP
+    raw_archive: stl_small_hyp_rand.zip
+    raw_directory: "$HOME/data/modelxray/ghrp_zoos/tune_zoo_stl_small_hyperparameter_10_random_seeds"
+    raw_archive_sha256: 5fd2dd0f245789b55a482811ea3b05b316a3fa354936cc2af28b2d188f392de4
+    expected_raw_trial_directories: 2560
+    pickle_load: pending
+    path_mapping_audit: pending
+reconciliation:
+  working_hypothesis: "The journal-era D1 may use all three small-STL10 GHRP configurations."
+  status: "pending final journal protocol verification and per-file metadata/path audit"
+  no_merge_before_all_audits: true
+  no_final_weights_cache_yet: true
