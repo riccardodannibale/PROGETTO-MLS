@@ -532,3 +532,12 @@ The user independently inspected `$HOME/data/modelxray/exp1_fsl_ub_cpu_probe/fsl
 These metrics belong only to the technical UB-mode feasibility probe (one repeat, one X, CPU, payload unset and therefore upstream uniform pseudo-random default). They are not paper-reproduction metrics and do not establish detector quality. Combined with the preceding runner log: exit 0, wall time 3:36.33, peak RSS 2,150,288 KiB, no swap. The console progress line 19/19 is a step counter; it does not independently establish the number of training epochs. Actual epoch count remains unverified.
 
 Next planning gate: estimate and measure CPU cost across additional X values/repeats before launching the full 30-repeat, X=1…23 FSL grid. Keep payload and D1 provenance deviations explicit. Full Exp 1, remaining Model X-Ray experiments and MLS permutation-only experiments remain pending.
+
+
+## Exp 1 FSL upper-bound CPU run — X-range CLI correction — 2026-12-15
+
+The user invoked the pinned runner with `--x-range 23`, one repeat, UB mode and FSL only. The command completed with exit 0, and the sole progress line was `[exp1 FSL] repeat=0 x=23`. Resource record: wall 3:34.70, user CPU 417.15 s, CPU utilization 195%, peak RSS 2,249,208 KiB, no swap. This must be classified as a **single-X=23 feasibility probe**, not a sweep over X=1…23.
+
+Inspection of the pinned runner at commit `a880e332f556fc71faf8d3753931005d5d019339` shows argparse declares `--x-range` with `type=int, nargs="+"`. Thus `--x-range 23` produces the one-element list `[23]`. The runner's default, `X_RANGE=list(range(1,24))`, is the full 1…23 range. To request all severities explicitly, pass 23 integers (e.g. `--x-range $(seq 1 23)`) or omit `--x-range` and use the pinned default. The previous assistant instruction incorrectly described `--x-range 23` as a maximum/end point; this has been corrected.
+
+The new output directory is `$HOME/data/modelxray/exp1_fsl_ub_cpu_x1-23_single_repeat`; its CSV has not yet been inspected, so no metrics are recorded for this X=23 run. Payload remains unset, invoking the upstream uniform pseudo-random default. This is a technical probe, not the full original Exp 1 reproduction. Next: inspect the CSV and then, if proceeding with a real sweep, invoke a fresh output directory with the actual 23-value list or default X_RANGE.

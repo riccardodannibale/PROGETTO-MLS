@@ -847,3 +847,12 @@ The user validated the probe output `$HOME/data/modelxray/exp1_fsl_ub_cpu_probe/
 Record these numbers only as technical pilot output (single repeat, X=1, CPU upper-bound mode, payload unset -> upstream uniform pseudo-random payload). They are not a full replication or evidence of useful detection performance. Combined probe resources: wall 3:36.33, peak RSS 2,150,288 KiB, no swap, process exit 0. Do not equate TensorFlow progress 19/19 with 100 epochs; actual epoch count has not been established.
 
 Next: perform a staged CPU cost/fidelity check before committing to the 30-repeat × 23-severity FSL grid; preserve the D1 candidate-provenance and payload deviations. Original full Exp 1, other Model X-Ray experiments, and MLS permutation experiments remain incomplete.
+
+
+## Exp 1 FSL upper-bound probe — correct interpretation of --x-range — 2026-12-15
+
+A user run passed `--x-range 23` to the pinned upstream `run_exp1_scz_oml.py`. It completed successfully (exit 0; wall 3:34.70; peak RSS 2,249,208 KiB; no swap) and printed only `repeat=0 x=23`. This is a **single X=23 run**, not an X=1…23 sweep.
+
+Source inspection at pinned commit `a880e332f556fc71faf8d3753931005d5d019339` confirms argparse uses `type=int, nargs="+"` for `--x-range`. Passing a single token `23` sets `x_range=[23]`; default `X_RANGE` is `[1,2,...,23]`. The prior instruction saying `--x-range 23` would sweep X=1…23 was incorrect and has been explicitly corrected. A full single-repeat range must omit `--x-range` (use default) or pass all 23 integers, e.g. `--x-range $(seq 1 23)`.
+
+The output CSV is not yet inspected; no accuracy metrics are assigned to this X=23 run. Payload unset means upstream uniform pseudo-random default. Continue to separate technical probes from the original protocol and keep the D1 candidate population provenance caveat visible.
