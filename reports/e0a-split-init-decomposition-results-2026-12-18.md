@@ -86,3 +86,26 @@ The same `--tf-seed` is set separately inside each worker before detector traini
 - Next experiment design should increase balanced training support and/or repeated support-set composition rather than simply expanding X. Six training hosts (3+3) may make the detector especially sensitive to support composition. A controlled follow-up can evaluate whether increasing to a still-small 10 or 20 support hosts per class reduces instability, but only after reviewing the raw current manifests.
 
 All results are diagnostic, using the reconstructed 4,693-row D1 candidate and synthetic inert payload A. They are **not a faithful Model X-Ray reproduction**. WP1 remains **IN PROGRESS — E0 GO/NO-GO NOT PASSED**; WP2 remains **BLOCKED**.
+
+
+## Raw artifact verification completed — 18 December 2026
+
+The user executed a Python validation over all five decomposition output directories. For every configuration the validator confirmed:
+- manifest status is `complete`;
+- `numpy_split_seed` and `tensorflow_seed` equal the planned values;
+- `tensorflow_init_seeded` is true;
+- `x_range == [22,23]`;
+- SHA-256 of both CSV files matches the respective values recorded in `manifest.json`.
+
+All five directories printed `VERIFIED`; the script ended with `ALL FIVE RUNS VERIFIED`. The output checks validate the CSV bytes against the run manifests and the configuration metadata. They do not prove bitwise determinism of TensorFlow kernels.
+
+Exact balanced-accuracy values recomputed from CSV:
+- split0 / TF0: X22 centroid 0.6750, NN 0.6517; X23 centroid 0.8167, NN 0.7817.
+- split0 / TF1: X22 centroid 0.9983, NN 0.6917; X23 centroid 0.9933, NN 0.7517.
+- split0 / TF2: X22 centroid 0.9867, NN 0.7633; X23 centroid 0.9767, NN 0.8467.
+- split1 / TF0: X22 centroid 0.8317, NN 0.5667; X23 centroid 0.8833, NN 0.7583.
+- split2 / TF0: X22 centroid 0.5050, NN 0.5117; X23 centroid 0.5050, NN 0.5183.
+
+The previously recorded console transcriptions are now backed by inspected CSV outputs and manifest hash validation. See `reports/e0a-split-init-decomposition-results-2026-12-18.md`.
+
+Next design choice: fill the four missing cells in a 3×3 NumPy-split × TensorFlow-seed design: (split1,TF1), (split1,TF2), (split2,TF1), (split2,TF2), for X=22,23. This is 8 additional trainings. It enables an initial assessment of split×initialization interaction, though with one training per cell it remains a diagnostic screen rather than a variance-components estimate. Do not expand to the full 23-anchor curve yet.
