@@ -668,22 +668,6 @@ Next execution gate: use a 10-repeat X=23 run only if the user agrees to the add
 
 Il successo non richiede uguaglianza al decimale: richiede un recupero qualitativo dei risultati e del vantaggio rispetto alle baseline, con indagine delle discrepanze grandi. Fino al completamento di questo go/no-go non si avvia WP2. Per il piano aggiornato, vedere `docs/wp1-scope-reassessment-2026-12-18.md`.
 
-## WP1 selective-reference closure — 18 dicembre 2026
+## Nota storica — chiusura selettiva superata
 
-**Decisione di scope:** WP1 viene chiuso come riferimento selettivo con limitazioni esplicite. Non dichiariamo una replica paper-equivalente o integrale di Model X-Ray.
-
-Perimetro accettato:
-- audit e pinning della sorgente Model X-Ray;
-- D1 STL10 candidate ricostruita con `hyp_fix+hyp_rand`, epoch 50, cache `weights.npy` generata dal compiler upstream e validata;
-- runner FSL UB eseguito su 23×30 repeat con 690/690 record strutturalmente validati;
-- metriche e anomalia X=23 documentate come descrittive del nostro test bilanciato;
-- confronto dei CSV storici e del runner corrente, chiarendo la differenza tra accuratezza combinata e accuratezze class-specific;
-- payload pseudo-casuale esplicitato come deviazione;
-- baseline 4.000/1.000 non eseguite perché N=4.693 e il codice underfilla silenziosamente il test a 693;
-- FamousCNN OOD e MaleficNet non eseguiti perché non necessari per la research question MLS in questa fase.
-
-Criterio di chiusura: le evidenze sufficienti per stabilire un riferimento tecnico e i limiti di confrontabilità sono conservate; ulteriori run della replica non hanno un valore marginale proporzionato per la domanda centrale sulle permutazioni.
-
-WP1 è quindi **CLOSED_WITH_LIMITATIONS**. La formulazione ammessa in tesi è “selective, protocol-audited reference to Model X-Ray”; non “exact reproduction of Model X-Ray”.
-
-La chiusura WP1 autorizza l'avvio WP2. Ogni esperimento successivo deve essere motivato dalla domanda: se un payload è codificato solo nell'ordinamento dei neuroni, è distinguibile da permutazioni benigne function-preserving?
+Il tentativo di chiudere WP1 come riferimento selettivo è stato revocato il 18 dicembre 2026 dopo il confronto con il piano sperimentale originale. Lo stato corrente e il go/no-go sono documentati in `docs/wp1-scope-reassessment-2026-12-18.md`: WP1 è IN CORSO; WP2 è bloccato. Questa nota impedisce di interpretare la precedente decisione come stato operativo.
