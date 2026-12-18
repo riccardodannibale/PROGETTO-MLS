@@ -96,7 +96,7 @@ def main() -> None:
             records[(repeat_id, 23)][metric] - records[(repeat_id, 22)][metric]
             for repeat_id in range(30)
         ]
-        print(f"\nPaired diagnostic delta X23-X22 ({metric}): {describe(deltas)}")
+        print(f"\nPaired diagnostic delta X23-X22 ({metric}): {describe(deltas, threshold=0.0, count_label="n>0")}")
 
     print(
         "\nCaveat: X22/X23 repeat indices share NumPy train/test selections, "
