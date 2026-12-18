@@ -143,3 +143,19 @@ At seed 2, both detectors are near chance at X=22 and X=23 and classwise scores 
 Next diagnostic: the 10-job one-factor-at-a-time seed design on X=22,23, holding NumPy split at 0 while varying TF seed 0/1/2, and holding TF seed at 0 while varying split seed 0/1/2. Protocol: `docs/e0a-split-init-decomposition-protocol-2026-12-18.md`. Runner updated with optional `--tf-seed`, recorded in manifest. No jobs for this controlled design have been run yet.
 
 WP1 remains IN PROGRESS; E0 GO/NO-GO not passed. WP2 remains BLOCKED.
+
+
+## E0-A — controlled split / TF initialization screen (18 December 2026)
+
+The user executed all five planned configurations (10 trainings total) for X=22,23:
+- split 0 with TF seeds 0,1,2;
+- splits 1,2 with TF seed 0;
+- shared reference split 0 / TF seed 0.
+
+All five runs printed `COMPLETE: 2 jobs, 4 class-specific rows`. The console-transcribed BA values are in `reports/e0a-split-init-decomposition-results-2026-12-18.md`.
+
+Interpretation: both host split and TF initialization affect detector outputs. At fixed split 0, centroid BA ranges 0.675–0.999 at X=22 and 0.817–0.994 at X=23; 1-NN BA ranges 0.652–0.764 and 0.752–0.847 respectively. At fixed TF seed 0, centroid BA ranges 0.505–0.832 at X=22 and 0.505–0.883 at X=23; 1-NN BA ranges 0.512–0.652 and 0.519–0.782. Split 2 remains near chance. No one-factor can be declared the sole cause; this small screen does not estimate split×initialization interactions.
+
+The console log is available, but raw classwise CSVs and manifests for these five runs have not yet been supplied/inspected; report values are explicitly provisional transcriptions pending artifact/hash verification.
+
+Decision: no full 23-anchor sweep. Inspect all five CSVs/manifests first. Then consider a support-size sensitivity experiment (e.g. 10 or 20 support models per class) to assess the high sensitivity to the original 3+3 training support. All work remains diagnostic with synthetic inert payload A and local 4,693-row D1 candidate. WP1 open; WP2 blocked.
