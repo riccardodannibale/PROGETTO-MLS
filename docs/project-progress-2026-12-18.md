@@ -159,3 +159,26 @@ Interpretation: both host split and TF initialization affect detector outputs. A
 The console log is available, but raw classwise CSVs and manifests for these five runs have not yet been supplied/inspected; report values are explicitly provisional transcriptions pending artifact/hash verification.
 
 Decision: no full 23-anchor sweep. Inspect all five CSVs/manifests first. Then consider a support-size sensitivity experiment (e.g. 10 or 20 support models per class) to assess the high sensitivity to the original 3+3 training support. All work remains diagnostic with synthetic inert payload A and local 4,693-row D1 candidate. WP1 open; WP2 blocked.
+
+
+## E0-A controlled-seed output audit — verified (18 December 2026)
+
+The user ran the five-directory integrity script. All five decomposition runs passed:
+- manifest status complete;
+- NumPy and TensorFlow seed values match planned configuration;
+- TensorFlow seed flag true;
+- X anchors exactly [22,23];
+- SHA-256 of classwise and balance-check CSVs match hashes in each manifest.
+
+The exact BA table recomputed from the verified CSVs:
+| Split | TF seed | X22 centroid | X22 1-NN | X23 centroid | X23 1-NN |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 0 | 0.6750 | 0.6517 | 0.8167 | 0.7817 |
+| 0 | 1 | 0.9983 | 0.6917 | 0.9933 | 0.7517 |
+| 0 | 2 | 0.9867 | 0.7633 | 0.9767 | 0.8467 |
+| 1 | 0 | 0.8317 | 0.5667 | 0.8833 | 0.7583 |
+| 2 | 0 | 0.5050 | 0.5117 | 0.5050 | 0.5183 |
+
+Conclusion: detector initialization and host split both materially affect scores. The high values under split0/TF1 or TF2 should not be read as stable performance; split2/TF0 remains near chance. All values use one run per cell, synthetic inert payload A and local D1 reconstruction. Do not treat as journal-faithful Model X-Ray replication.
+
+Recommended next bounded experiment: fill the four missing cells of a 3×3 split × TF seed design — (1,1), (1,2), (2,1), (2,2) — for X=22,23 (8 additional trainings). This screens for split×initialization interaction around the existing 5 cells. No full 23-anchor sweep yet.
