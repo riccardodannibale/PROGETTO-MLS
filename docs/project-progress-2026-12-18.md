@@ -195,3 +195,14 @@ La verifica utente delle cinque configurazioni esistenti è passata (manifest co
 Saranno 8 ulteriori training su X=22,23; la matrice finale avrà 9 combinazioni split×TF e 18 job totali. Le prime cinque celle restano già verificate. Protocollo e comando: `docs/e0a-full-3x3-completion-protocol-2026-12-18.md`.
 
 Dopo validazione delle quattro nuove directory, analizzeremo la matrice completa. Se l'instabilità rimane, si passerà a un pilot sulla dimensione del support set (3,10,20 per classe) prima della curva X=1…23. Tutto resta diagnostico con payload E1 sintetico-inerte e D1 locale da 4.693 vettori; nessuna replica paper-faithful dichiarata. WP1 aperto; WP2 bloccato.
+
+
+## Matrice 3×3 split × TensorFlow seed — tutte le 18 esecuzioni terminate (18 dicembre 2026)
+
+Le quattro celle mancanti sono state eseguite dall'utente: (split1,TF1), (split1,TF2), (split2,TF1), (split2,TF2). Tutti e quattro i run hanno stampato `COMPLETE: 2 jobs, 4 class-specific rows`; la matrice è completa per console, 18 training totali su X=22,23.
+
+Le prime cinque celle erano già verificate su CSV/manifest. Le quattro nuove sono ancora da validare sugli artefatti raw. Tabella BA completa, con nuove celle calcolate dai valori console a tre decimali, in `reports/e0a-split-init-decomposition-results-2026-12-18.md`.
+
+Pattern: split 2 produce BA ~0.5 indipendentemente dal TF seed; split 0 ha centroid molto alto con TF seed 1/2; split 1 mostra risposte differenti fra TF seed. Questo è compatibile con effetti di split, inizializzazione e possibile interazione, ma una sola osservazione per cella non consente inferenza statistica. X=23 spesso migliora rispetto a X=22, ma non in modo abbastanza uniforme da dimostrare un confine stabile.
+
+Prossimo gate: validare manifest, seed, X, hash input/output, row counts e balanced identity delle quattro nuove directory. Dopo il freeze della matrice si passerà a un pilot sulla dimensione del support set, prima di una curva X completa. Nessun training aggiuntivo avviato dopo il completamento dei 18 job. D1 e payload restano rispettivamente candidate locale 4.693 e surrogato sintetico inerte; nessuna replica paper-faithful dichiarata. WP1 aperto; WP2 bloccato.
