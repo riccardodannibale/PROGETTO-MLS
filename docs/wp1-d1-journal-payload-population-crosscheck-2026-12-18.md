@@ -52,3 +52,12 @@ Next useful step is a read-only local search for an already-authorized copy of t
 ## 6. Esito della ricerca SHA-256 locale
 
 Il 18 dicembre 2026 l'utente ha calcolato SHA-256 dei file regolari sotto 64 MiB in $HOME/data, $HOME/mlsec-local, $HOME/consegna e $HOME/Downloads, dove presenti, con find -xdev. Sono state escluse le directory .git, .venvs, upstream e ghrp_zoos. Nessun file ha prodotto il fingerprint target. Il comando non copre file più grandi, filesystem separati, directory escluse, altri percorsi o archivi non estratti. Quindi il payload journal non è stato localizzato; il risultato non prova che sia assente ovunque.
+
+
+## Rettifica della verifica fonti — distinzione journal/preprint (18 dicembre 2026)
+
+La nota precedente che attribuiva direttamente al §4.4.1 del journal 2026 il fingerprint SCZ `6054f328…a6289c30` e la cardinalità ~50.000 è **da considerare non verificata** sulla base delle fonti direttamente consultabili in questo audit. La versione arXiv v1 del 28/09/2024 riporta esplicitamente entrambi i dettagli in §IV-C1 (SCZ); la scheda ufficiale ScienceDirect accessibile qui espone invece i metadati, l'abstract e la dichiarazione di disponibilità dati, non il testo del §4.4.1. La pagina journal conferma il rilascio del framework e la rigenerazione delle varianti attaccate, ma non permette in questa verifica di certificare il fingerprint o il conteggio della versione journal.
+
+Fonte preprint: https://arxiv.org/html/2409.19310v1 (IV-C1). Fonte journal: https://www.sciencedirect.com/science/article/pii/S221421262600147X (Data availability). Vedere `docs/wp1-journal-preprint-version-reconciliation-2026-12-18.md`.
+
+Conseguenza: non equiparare automaticamente il preprint 2024 al journal 2026. La discrepanza resta: preprint ~50.000, guida upstream ~5.000, candidato locale 4.693. Richiesta di chiarimento agli autori preparata; non inviata. WP1 resta aperto, WP2 bloccato; nessun training.
