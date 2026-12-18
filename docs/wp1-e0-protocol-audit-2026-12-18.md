@@ -323,3 +323,14 @@ Quindi tutte le nove configurazioni e tutti i 18 training risultano **completati
 Conclusione limitata: forte sensibilità descrittiva a split del support set e inizializzazione TensorFlow; split 2 resta a caso per ogni TF seed, split 0 dà centroid molto elevati con TF1/2, split 1 è misto. Una singola esecuzione per cella non consente stima inferenziale, né attribuzione causale formale dell'interazione. Non lanciare la sweep a 23 anchor.
 
 Prossimo esperimento bounded: sensibilità alla dimensione del support set a X=22,23 con K=3,10,20 host per classe in supporti nested e identico test set held-out in tutte le condizioni. Prima si deve ispezionare il training function upstream e confermare la compatibilità con K variabile; poi si prepara un runner separato, manifest e protocollo. D1 resta la candidate locale 4.693 e payload A resta sintetico/inerto. WP1 non è chiuso e non ha superato E0 GO/NO-GO; WP2 resta bloccato.
+
+
+## 19. Source audit del training FSL per la sensitivity del support size — 18 dicembre 2026
+
+Ispezionati i file upstream pinned:
+- `model_xray/fsl/train.py`: il parametro `triplets_per_class` vale 10 per default ed è passato a `Siamese.fit_and_keep_refs(size=10)`.
+- `model_xray/models/siamese.py`: `make_triplets` campiona al massimo 10 esempi per classe e costruisce tutte le combinazioni anchor-positive e negative dell'altra classe; dopo il fit, `calc_train_embeddings` usa l'intero `x_train,y_train` per il reference set.
+
+Perciò K=3 dà 18 triplette; K=10 dà 900; K=20 dà ancora 900 (10 selezionati per classe nella fase triplet), ma tutti i 20 esempi per classe vengono codificati per l'inferenza centroid/1-NN. Inoltre K=3 vs K=10 cambia il numero di triplette e il numero di batch/epoca; non è compute-matched. Il protocollo deve dichiarare esattamente questa distinzione. Non modificare upstream.
+
+La sensitivity proposta usa un unico pool massimo 20 benign + 20 attacked, nested K=3,10,20, stesso held-out pool di 300 identità per classe, X=22,23 e TF seed 0,1 (12 training). La scelta di un solo pool è un pilot bounded, non una stima generalizzabile della variabilità fra support pools. Nessun training ancora lanciato. WP1 IN PROGRESS, WP2 BLOCKED.
