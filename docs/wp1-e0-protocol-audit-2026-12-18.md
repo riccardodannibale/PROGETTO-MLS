@@ -312,3 +312,14 @@ Prossimo gate: eseguire il validatore sui quattro nuovi manifest/CSV; verificare
 The user executed all four previously missing cells; each command completed two jobs and printed COMPLETE. The full 3×3 matrix contains 18 jobs across X=22,23. First five cells had previously passed raw CSV/manifest hash verification; the latest four need the same check. Console-based balanced-accuracy matrix is recorded in `reports/e0a-split-init-decomposition-results-2026-12-18.md`.
 
 Key pattern: split 2 remains at chance across TF seeds; split 0 yields very high centroid performance with TF seeds 1/2; split 1 has variable performance. Both support composition and TF initialization matter, with a possible interaction. Single observation per cell; not inferential. Do not start the full 23-anchor sweep yet. Validate four new output directories, then assess support-set size. All runs are synthetic-payload diagnostics on local D1 candidate. WP1 open; WP2 blocked.
+
+
+## 18. Verifica raw completata di tutte le nove celle split × TF — 18 dicembre 2026
+
+Il validatore utente per le quattro celle mancanti (1,1), (1,2), (2,1), (2,2) stampa `VERIFIED` per ogni configurazione e `ALL FOUR NEW RUNS VERIFIED`. I controlli comprendono manifest complete, seed NumPy/TF previsti, `tensorflow_init_seeded=true`, X=[22,23], SHA-256 attesi dei pesi e del payload sintetico A, sei host di training, due job completati, quattro righe classwise, due righe checks, hash dei CSV corrispondenti ai manifest e identità BA entro 1e-8. Le cinque celle precedenti erano già state verificate allo stesso modo.
+
+Quindi tutte le nove configurazioni e tutti i 18 training risultano **completati e verificati a livello di artefatto**. La matrice con BA esatta ricalcolata dai CSV è riportata nel report `reports/e0a-split-init-decomposition-results-2026-12-18.md`.
+
+Conclusione limitata: forte sensibilità descrittiva a split del support set e inizializzazione TensorFlow; split 2 resta a caso per ogni TF seed, split 0 dà centroid molto elevati con TF1/2, split 1 è misto. Una singola esecuzione per cella non consente stima inferenziale, né attribuzione causale formale dell'interazione. Non lanciare la sweep a 23 anchor.
+
+Prossimo esperimento bounded: sensibilità alla dimensione del support set a X=22,23 con K=3,10,20 host per classe in supporti nested e identico test set held-out in tutte le condizioni. Prima si deve ispezionare il training function upstream e confermare la compatibilità con K variabile; poi si prepara un runner separato, manifest e protocollo. D1 resta la candidate locale 4.693 e payload A resta sintetico/inerto. WP1 non è chiuso e non ha superato E0 GO/NO-GO; WP2 resta bloccato.
