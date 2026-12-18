@@ -28,3 +28,16 @@ Nessun file modello/dato aperto; nessun payload eseguito.
 - Risolvere il payload gate E0-A prima del pilot class-specific.
 - Separatamente, verificare come ottenere in modo legittimo e riproducibile D2; D4 deve essere già presente oppure la sua indisponibilità va documentata. Non eseguire injector o payload sconosciuti.
 - WP2 resta bloccato fino al go/no-go complessivo WP1.
+
+## Ricerca aggiuntiva dei nomi payload/malware — eseguita dall'utente, 18 dicembre 2026
+
+Comando:
+```bash
+find "$HOME/data/modelxray" -maxdepth 5 -type f \
+  \( -iname '*payload*' -o -iname '*malware*' \) \
+  -printf '%p (%s bytes)\\n'
+```
+
+**Esito:** nessuna riga restituita. Nell'albero `$HOME/data/modelxray`, fino a profondità 5, non sono stati trovati file i cui nomi contengano `payload` o `malware`.
+
+**Limite dell'evidenza:** ricerca limitata al percorso indicato, alla profondità indicata e ai nomi dei file; non esclude un payload in un'altra directory o con nome non corrispondente ai due pattern. Nessun contenuto è stato aperto o eseguito. Il payload gate E0-A resta quindi **irrisolto**; il classwise pilot non è stato avviato.
