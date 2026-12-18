@@ -242,3 +242,21 @@ Maximum absolute error in `BA=(a0+ai)/2`: centroid 5.55e-17; 1-NN 0. All checks 
 Interpretation is descriptive only: one repeat; TensorFlow initialization unseeded; D1 is the 4,693-row local candidate; payload is synthetic inert, not the paper payload. The three anchors do not constitute a full weighted-metric curve or demonstrate the paper's headline result. Full report: `reports/e0a-classwise-boundary-pilot-results-2026-12-18.md`.
 
 Next action: run two additional repeats on the same anchors using NumPy split seeds 1 and 2 (six training jobs) before considering the full 23-anchor diagnostic sweep. WP1 remains IN PROGRESS; E0 go/no-go not passed; WP2 remains BLOCKED.
+
+
+## 13. Three-split stability diagnostic and confounding (18 December 2026)
+
+Three user-run configurations completed (NumPy split seeds 0,1,2; TensorFlow initialization unseeded), all using identical D1 and synthetic inert payload A hashes. Each evaluated X=1,22,23 with 300 examples per class. All 9 training jobs completed and all balance checks passed.
+
+Balanced accuracy mean ± sample SD (n=3):
+- X=1: centroid 0.4994 ± 0.0010; NN 0.5000 ± 0.0000.
+- X=22: centroid 0.6250 ± 0.1098; NN 0.5822 ± 0.0669.
+- X=23: centroid 0.6267 ± 0.1071; NN 0.6983 ± 0.1663.
+
+Seed 2 has both detector methods nearly at chance for X=22 and X=23, with classwise accuracies consistent with collapse toward one output class. X=1 also remains chance in balanced accuracy despite varying classwise orientation. The apparent X=23 uplift from seeds 0 and 1 therefore does not persist in seed 2.
+
+This does not isolate a cause: the NumPy host split changes between runs and TensorFlow initialization was unseeded in all three. It is not justified to attribute variability solely to the split or solely to detector initialization.
+
+The diagnostic runner was updated to accept optional `--tf-seed`, call `tf.keras.utils.set_random_seed` before FSL training, and record the TF seed in the manifest. This is RNG seed control, not a guarantee of bitwise determinism.
+
+Next planned work is the 10-job controlled seed screen on X=22,23 in `docs/e0a-split-init-decomposition-protocol-2026-12-18.md`. Full report: `reports/e0a-classwise-seed-stability-2026-12-18.md`. WP1 remains in progress; WP2 blocked.
