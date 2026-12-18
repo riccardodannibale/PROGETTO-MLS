@@ -78,6 +78,43 @@ La media delle medie di X=1…22 è circa **0.5003 (centroid)** e **0.5004 (1-NN
 5. Il D1 STL10 utilizzato è una ricostruzione candidata (hyp_fix+hyp_rand, epoch 50), ancora non confermata dagli autori. La provenienza è un limite aperto.
 6. Questo è un risultato sul canale di perturbazione dei valori studiato da Model X-Ray; non risponde alla domanda MLS sulle permutazioni di neuroni.
 
+## Diagnostica repeat-level X=22 vs X=23
+
+L'utente ha eseguito `scripts/diagnostics/inspect_exp1_fsl_x23_anomaly.py` sul CSV combinato. Tutti i 690 record e lo SHA256 dell'input sono stati verificati.
+
+| Statistica | X=22 | X=23 |
+|---|---:|---:|
+| Centroid mean ± sample SD | 0.5023 ± 0.0093 | 0.5547 ± 0.0883 |
+| Centroid median | 0.5017 | 0.5117 |
+| Centroid repeat >0.5 | 16/30 | 25/30 |
+| 1-NN mean ± sample SD | 0.5094 ± 0.0241 | 0.6446 ± 0.0838 |
+| 1-NN median | 0.5100 | 0.6433 |
+| 1-NN repeat >0.5 | 18/30 | 29/30 |
+
+Differenze repeat-matched X23−X22:
+- Centroid: media 0.0524, SD 0.0829, mediana 0.0125, IQR 0.0021–0.0504; positiva in 23/30 repeat; min −0.0200, max 0.2700.
+- 1-NN: media 0.1351, SD 0.0818, mediana 0.1408, IQR 0.0925–0.1871; positiva in 28/30 repeat; min −0.0100, max 0.2900.
+
+### Spiegazione nel codice upstream
+
+Il sorgente pinned permette di interpretare il salto:
+- `attack_pipeline.py` documenta `x` come numero di bit meno significativi della mantissa da sovrascrivere.
+- `embedding_procs.py` lavora con float32 a 32 bit e calcola `n_unattacked_bits = 32 - x`.
+- X=22 lascia invariati i 10 bit più alti, compreso il bit di mantissa più significativo.
+- X=23 lascia invariati solo i 9 bit alti (segno ed esponente): tutti i 23 bit della mantissa vengono sostituiti dai bit casuali del payload.
+
+Il passaggio X=22→23 attraversa dunque un confine rappresentazionale importante. Questo rende plausibile il salto di accuratezza, specialmente per 1-NN, ma non costituisce una prova causale.
+
+Riferimenti al sorgente upstream pinned:
+- [attack_pipeline.py — X-LSB attack](https://github.com/danigil/ModelXRay/blob/a880e332f556fc71faf8d3753931005d5d019339/model_xray/data/attack_pipeline.py)
+- [embedding_procs.py — bit replacement and payload generation](https://github.com/danigil/ModelXRay/blob/a880e332f556fc71faf8d3753931005d5d019339/model_xray/procedures/embedding_procs.py)
+
+### Limiti dell'accoppiamento
+
+Gli indici train/test NumPy sono allineati per repeat tra severità, ma ogni processo genera inizializzazioni TensorFlow e payload pseudo-casuali non fissati. Le differenze repeat-matched sono pertanto diagnostiche, non stime causali con controlli identici. Le deviazioni standard sono dispersioni tra repeat, non intervalli di confidenza.
+
+MODELXRAY_PAYLOAD_FILE è rimasto unset, quindi è stato usato il payload pseudo-casuale previsto dal ramo `PayloadType.RANDOM`; non è stato fornito un payload binario di malware.
+
 ## Decisione e prossimo controllo
 
 Non avviare altre 30-repeat sweep né espandere subito le baseline. Prima ispezionare i 30 risultati individuali per X=22 e X=23, inclusa la differenza repeat-matched. Gli indici train/test sono allineati tra severità dal driver, mentre inizializzazione TensorFlow e payload pseudo-casuale no: le differenze accoppiate sono quindi diagnostiche, non una prova causale.
