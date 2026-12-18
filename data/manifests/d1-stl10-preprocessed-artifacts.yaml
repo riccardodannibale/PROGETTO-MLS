@@ -1,6 +1,6 @@
 schema_version: 1
 manifest_id: d1-stl10-preprocessed-artifacts
-purpose: "Acquisition and integrity manifest for the three official preprocessed STL10 small-CNN GHRP sub-zoo files. Population aggregation remains pending."
+purpose: "Integrity manifest for official GHRP STL10 sub-zoo artifacts plus the best-supported, independently validated D1 candidate reconstruction. Exact author-selected roots/epoch remain unconfirmed."
 source:
   zenodo_record: "https://zenodo.org/records/6634139"
   raw_zenodo_record: "https://zenodo.org/records/6631784"
@@ -130,7 +130,7 @@ reconciliation:
   preprocessed_files_are_per_root: true
   do_not_concatenate_per_root_split_objects_as_global_split: true
   no_final_weights_cache_yet: true
-  final_population_status: "not_finalized"
+  final_population_status: "best_supported_candidate_hyp_fix_plus_hyp_rand_epoch50; not author-confirmed exact provenance"
   outstanding:
     - "Confirm final journal D1 root selection, including whether seed/uniform is excluded."
     - "Confirm epoch list / model-state selection used to build stl10/dataset.pt."
@@ -207,7 +207,7 @@ reconciliation:
 
   candidate_builder:
     script: scripts/data_creation/build_d1_candidate_dataset.py
-    status: prepared_not_run
+    status: assembled_independently_validated_and_compiled
     candidate_roots: [hyp_fix, hyp_rand]
     epoch_lst: [50]
     layer_lst: [[0, conv2d], [3, conv2d], [6, conv2d], [9, fc], [11, fc]]
@@ -219,5 +219,59 @@ reconciliation:
     expected_retained_total: 4693
     output_artifact: "$HOME/data/modelxray/ghrp_zoos/stl10/dataset.pt"
     provenance_status: "best_supported_journal_era_reconstruction_not_author_confirmed_exact"
-    no_weights_vectorization_yet: true
-    no_weights_npy_yet: true
+    dataset_pt_sha256: "3f0905ad6f9bb7348bea2abe9a09fcae324e0976f99006c5ef9c8b5256f9c0b5"
+    weights_npy_sha256: "21f2291bc0a97ff3d2b398984581850effce96d203303d96289217a0be44d43b"
+    weights_shape: [4693, 2864]
+    weights_dtype: float32
+    weights_row_order: [trainset, testset, valset]
+    no_weights_vectorization_yet: false
+    no_weights_npy_yet: false
+
+  journal_era_d1_assessment_2026_12_18:
+    status: "best_supported_reconstruction; exact author-selected roots and epoch still unconfirmed"
+    journal_article:
+      citation: "Gilkarov & Dubin, Journal of Information Security and Applications 101 (September 2026), Article 104517"
+      doi: "10.1016/j.jisa.2026.104517"
+      data_availability_statement: "The public article landing page says the framework uses GHRP zoos, but it does not identify the exact STL10 sub-zoo roots or checkpoint epoch."
+    pinned_reproduction_guide:
+      path: "https://github.com/danigil/ModelXRay/blob/a880e332f556fc71faf8d3753931005d5d019339/REPRODUCING.md"
+      statement: "D1 is the SCZ STL10 GHRP small-CNN zoo, approximately 5,000 models."
+    candidate_comparison:
+      hyp_fix_plus_hyp_rand:
+        raw_trials: 5120
+        retained_epoch50_states: 4693
+        difference_raw_trials_from_5000_percent: 2.4
+        difference_retained_from_5000_percent: -6.14
+        status: "leading_candidate"
+      all_three_roots:
+        raw_trials: 6120
+        retained_epoch50_states: 5693
+        difference_raw_trials_from_5000_percent: 22.4
+        difference_retained_from_5000_percent: 13.86
+        status: "alternative_not_selected"
+      seed_only:
+        raw_trials: 1000
+        retained_epoch50_states: 1000
+        status: "inconsistent_with_approximately_5000_population_size"
+    built_candidate:
+      roots_in_order: [hyp_fix, hyp_rand]
+      epoch_lst: [50]
+      weight_threshold: 5
+      global_trial_split_seed: 42
+      trial_split: [0.7, 0.15, 0.15]
+      retained_epoch50_by_split: {train: 3286, validation: 704, test: 703}
+      total_retained: 4693
+      dataset_pt_sha256: "3f0905ad6f9bb7348bea2abe9a09fcae324e0976f99006c5ef9c8b5256f9c0b5"
+      weights_npy_sha256: "21f2291bc0a97ff3d2b398984581850effce96d203303d96289217a0be44d43b"
+      weights_npy_shape: [4693, 2864]
+      weights_npy_dtype: float32
+      weights_npy_concatenation_order: [trainset, testset, valset]
+      independent_pickle_and_cache_validation: passed
+    unresolved:
+      - "No original stl10/dataset.pt builder is present in the pinned public repository."
+      - "The 2026 journal article landing-page text does not specify whether seed/uniform was excluded."
+      - "The exact checkpoint epoch used by the journal D1 build is not author-confirmed."
+      - "The 2024 preprint reports approximately 50,000 SCZ models; this is a separate version and an ambiguous model-vs-checkpoint unit, and must not be used to overwrite the journal-era approximately 5,000 guide."
+    interpretation:
+      - "The current 690-row FSL UB grid is valid for this best-supported candidate D1 cache, not an author-confirmed exact reconstruction."
+      - "The pinned compiler concatenates trainset, testset, and valset; the pinned Exp1 FSL runner samples rows from that combined cache. Preserve this for code-faithful reference runs and document that row-level selection does not retain the original GHRP split labels."
