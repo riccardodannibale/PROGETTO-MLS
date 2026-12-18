@@ -99,3 +99,17 @@ La nota precedente che attribuiva direttamente al §4.4.1 del journal 2026 il fi
 Fonte preprint: https://arxiv.org/html/2409.19310v1 (IV-C1). Fonte journal: https://www.sciencedirect.com/science/article/pii/S221421262600147X (Data availability). Vedere `docs/wp1-journal-preprint-version-reconciliation-2026-12-18.md`.
 
 Conseguenza: non equiparare automaticamente il preprint 2024 al journal 2026. La discrepanza resta: preprint ~50.000, guida upstream ~5.000, candidato locale 4.693. Richiesta di chiarimento agli autori preparata; non inviata. WP1 resta aperto, WP2 bloccato; nessun training.
+
+
+## Nuovo piano sperimentale — E0-A classwise diagnostic (18 dicembre 2026)
+
+Per non lasciare il progetto fermo in attesa di chiarimenti esterni, è stato registrato un pilot diagnostico ristretto, separato dalla replica paper-faithful:
+- protocollo: `docs/e0a-classwise-diagnostic-pilot-protocol-2026-12-18.md`;
+- payload: E1 `payload_A.bin`, sintetico e inerte, SHA-256 `247e5e16196b26b75d9e9d2abf1b010c69a417c1b7ec2ccea5dca75cb247d01a`;
+- D1: candidato locale `weights.npy` shape `(4693, 2864)`, SHA-256 `21f2291bc0a97ff3d2b398984581850effce96d203303d96289217a0be44d43b`;
+- un repeat, seed NumPy 0, split 3+3, 300 test per classe; tre anchor X=1,22,23; 3 training job CPU, 2 thread;
+- output: metriche classwise a0/ai, accuracy combinata e controlli dell'identità balanced-accuracy.
+
+**Stato: pianificato, non ancora eseguito.** Questo pilot misura il comportamento del wrapper classwise sul surrogato e sugli anchor scelti; non è replica del payload originale, non produce la curva completa/Weighted Metric e non supera il gate E0. Dopo i risultati si deciderà se completare gli altri 20 anchor con lo stesso surrogate.
+
+WP1 resta in corso; WP2 resta bloccato. Nessuna comunicazione agli autori inviata.
