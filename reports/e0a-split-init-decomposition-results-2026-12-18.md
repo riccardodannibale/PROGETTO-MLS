@@ -109,3 +109,35 @@ Exact balanced-accuracy values recomputed from CSV:
 The previously recorded console transcriptions are now backed by inspected CSV outputs and manifest hash validation. See `reports/e0a-split-init-decomposition-results-2026-12-18.md`.
 
 Next design choice: fill the four missing cells in a 3×3 NumPy-split × TensorFlow-seed design: (split1,TF1), (split1,TF2), (split2,TF1), (split2,TF2), for X=22,23. This is 8 additional trainings. It enables an initial assessment of split×initialization interaction, though with one training per cell it remains a diagnostic screen rather than a variance-components estimate. Do not expand to the full 23-anchor curve yet.
+
+
+## Completion of the 3×3 screen — console results from the four remaining cells (18 December 2026)
+
+The user executed the four remaining configurations. All four runner invocations printed `COMPLETE: 2 jobs, 4 class-specific rows`, giving the full 3×3 split × TensorFlow seed matrix and 18 total training jobs over X=22,23.
+
+The first five cells (split/TF: (0,0), (0,1), (0,2), (1,0), (2,0)) already have raw CSV/manifest hashes validated. The four newly completed cells ((1,1), (1,2), (2,1), (2,2)) are currently **console-transcribed; raw CSV and manifest integrity validation is still pending**.
+
+Balanced accuracy calculated from the displayed classwise console values (new cells rounded to three decimals):
+| NumPy split | TF seed | X22 centroid BA | X22 1-NN BA | X23 centroid BA | X23 1-NN BA |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 0 | 0.6750 | 0.6517 | 0.8167 | 0.7817 |
+| 0 | 1 | 0.9983 | 0.6917 | 0.9933 | 0.7517 |
+| 0 | 2 | 0.9867 | 0.7633 | 0.9767 | 0.8467 |
+| 1 | 0 | 0.8317 | 0.5667 | 0.8833 | 0.7583 |
+| 1 | 1 | 0.5050 | 0.5750 | 0.7085 | 0.8215 |
+| 1 | 2 | 0.7870 | 0.6300 | 0.8685 | 0.8285 |
+| 2 | 0 | 0.5050 | 0.5117 | 0.5050 | 0.5183 |
+| 2 | 1 | 0.5000 | 0.5000 | 0.5000 | 0.4985 |
+| 2 | 2 | 0.5030 | 0.5035 | 0.5000 | 0.5035 |
+
+### Interpretation
+
+- **Split sensitivity:** split 2 produces near-chance BA under every TF seed and at both X anchors. This suggests that the six training support hosts selected by split 2 are poorly informative for the detector under this setup.
+- **Initialization sensitivity:** under split 0, changing the TF seed changes centroid BA markedly at X=22 and X=23; 1-NN also changes, though less. Under split 1, TF seeds again produce materially different outcomes.
+- **Split × initialization interaction:** the response to TF seed is not uniform across splits. Split 2 remains near chance regardless of TF seed, while split 0 yields high centroid BA for TF seeds 1/2. This suggests an interaction, but one observation per cell is not enough for formal inference.
+- **X-boundary behaviour:** X=23 often exceeds X=22, especially for centroid, but the effect is not consistent enough to establish a stable boundary phenomenon. Several combinations are near chance at both anchors.
+- **Asymmetric classwise predictions:** high or low BA can conceal very different class-specific behaviour. Preserve a0 and ai in all analyses.
+
+All tests use the local 4,693-row D1 candidate and synthetic inert payload A. This remains a diagnostic deviation, not a faithful paper reproduction. No inference to permutation-based steganalysis is warranted.
+
+Next: validate the four new directories' manifests, seed values, exact X range, input hashes, CSV row counts, balance identities and output SHA-256. Only after validation freeze the 3×3 matrix and plan support-size sensitivity. Do not start the full 23-anchor sweep yet.
