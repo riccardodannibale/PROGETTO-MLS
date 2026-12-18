@@ -26,7 +26,7 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def describe(values: list[float]) -> str:
+def describe(values: list[float], *, threshold: float = 0.5, count_label: str = "n>0.5") -> str:
     ordered = sorted(values)
     q25 = statistics.quantiles(ordered, n=4, method="inclusive")[0]
     q75 = statistics.quantiles(ordered, n=4, method="inclusive")[2]
@@ -35,7 +35,7 @@ def describe(values: list[float]) -> str:
         f"median={statistics.median(ordered):.4f}, "
         f"q25={q25:.4f}, q75={q75:.4f}, "
         f"min={min(ordered):.4f}, max={max(ordered):.4f}, "
-        f"n>0.5={sum(v > 0.5 for v in ordered)}/30"
+        f"{count_label}={sum(v > threshold for v in ordered)}/30"
     )
 
 
