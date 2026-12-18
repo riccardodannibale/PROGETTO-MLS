@@ -126,14 +126,14 @@ def validate_nested_supports(benign_pool, attacked_pool, test_idx, support_sizes
         if k < 2 or k > max_support:
             raise ValueError("Each support size must be in [2, {}]".format(max_support))
     ordered = sorted(support_sizes)
+    nested = {
+        k: (benign_pool[:k].copy(), attacked_pool[:k].copy())
+        for k in ordered
+    }
     for smaller, larger in zip(ordered, ordered[1:]):
-        if not np.array_equal(benign_pool[:smaller], benign_pool[:smaller]):
-            raise RuntimeError("Benign nested support prefix mismatch")
-        if not np.array_equal(attacked_pool[:smaller], attacked_pool[:smaller]):
-            raise RuntimeError("Attacked nested support prefix mismatch")
-        if not np.array_equal(benign_pool[:smaller], benign_pool[:larger][:smaller]):
+        if not np.array_equal(nested[smaller][0], nested[larger][0][:smaller]):
             raise RuntimeError("Benign supports are not nested")
-        if not np.array_equal(attacked_pool[:smaller], attacked_pool[:larger][:smaller]):
+        if not np.array_equal(nested[smaller][1], nested[larger][1][:smaller]):
             raise RuntimeError("Attacked supports are not nested")
 
 
@@ -246,7 +246,7 @@ def worker(conn, job: dict) -> None:
         conn.close()
 
 
-def run_worker(task: dict, num_threads: int):
+def run_worker(task: dict):
     ctx = mp.get_context("spawn")
     parent, child = ctx.Pipe(duplex=False)
     proc = ctx.Process(target=worker, args=(child, task))
@@ -501,6 +501,11 @@ def main() -> int:
             "benign_support_pool_sha256": job["benign_support_pool_sha256"],
             "attacked_support_pool_sha256": job["attacked_support_pool_sha256"],
             "test_indices_sha256": job["test_indices_sha256"],
+            "train_total": 2 * job["support_per_class"],
+            "train_benign": job["support_per_class"],
+            "train_attacked": job["support_per_class"],
+            "test_per_class": args.n_test,
+            "mode": args.mode,
             **job["counts"],
         }
         write_json(job_manifest_path, job_manifest)
@@ -537,7 +542,7 @@ def main() -> int:
                     "tf_seed": job["tf_seed"],
                     "mode": args.mode,
                 }
-                result = run_worker(task, args.num_threads)
+                result = run_worker(task)
                 a0, ai, checks = result["a0"], result["ai"], result["checks"]
                 results_writer.writerow({
                     "support_per_class": job["support_per_class"],
@@ -605,6 +610,11 @@ def main() -> int:
         manifest["status"] = "complete"
         manifest["finished_utc"] = datetime.now(timezone.utc).isoformat()
         manifest["outputs"] = {
+            "split_indices_json_sha256": sha_file(out_dir / "split_indices.json"),
+            "job_manifests_sha256": {
+                str(p.relative_to(out_dir)): sha_file(p)
+                for p in sorted(job_manifest_dir.glob("*.json"))
+            },
             "classwise_csv_sha256": sha_file(results_path),
             "classwise_rows": completed * 2,
             "checks_csv_sha256": sha_file(checks_path),
