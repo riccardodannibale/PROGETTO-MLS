@@ -182,3 +182,16 @@ The exact BA table recomputed from the verified CSVs:
 Conclusion: detector initialization and host split both materially affect scores. The high values under split0/TF1 or TF2 should not be read as stable performance; split2/TF0 remains near chance. All values use one run per cell, synthetic inert payload A and local D1 reconstruction. Do not treat as journal-faithful Model X-Ray replication.
 
 Recommended next bounded experiment: fill the four missing cells of a 3×3 split × TF seed design — (1,1), (1,2), (2,1), (2,2) — for X=22,23 (8 additional trainings). This screens for split×initialization interaction around the existing 5 cells. No full 23-anchor sweep yet.
+
+
+## Completamento matrice 3×3 split × TensorFlow seed — protocollo registrato (18 dicembre 2026)
+
+La verifica utente delle cinque configurazioni esistenti è passata (manifest completi, seed/X coerenti, SHA256 dei due CSV corrispondenti al manifest). È stato registrato il protocollo per completare le quattro celle mancanti:
+- split 1 / TF 1;
+- split 1 / TF 2;
+- split 2 / TF 1;
+- split 2 / TF 2.
+
+Saranno 8 ulteriori training su X=22,23; la matrice finale avrà 9 combinazioni split×TF e 18 job totali. Le prime cinque celle restano già verificate. Protocollo e comando: `docs/e0a-full-3x3-completion-protocol-2026-12-18.md`.
+
+Dopo validazione delle quattro nuove directory, analizzeremo la matrice completa. Se l'instabilità rimane, si passerà a un pilot sulla dimensione del support set (3,10,20 per classe) prima della curva X=1…23. Tutto resta diagnostico con payload E1 sintetico-inerte e D1 locale da 4.693 vettori; nessuna replica paper-faithful dichiarata. WP1 aperto; WP2 bloccato.
