@@ -228,3 +228,28 @@ Balanced accuracy:
 Il pattern mostra una marcata sensibilità alla composizione dei sei host di training e alla inizializzazione TensorFlow. Lo split 2 produce risultati prossimi al caso casuale sotto tutti i TF seed; lo split 0 dà centroid quasi perfetto con TF 1/2; lo split 1 è intermedio/variabile. Possibile interazione fra split e inizializzazione, non dimostrata statisticamente con una sola osservazione per cella.
 
 Decisione: non procedere ancora con tutti i 23 anchor. Prima verificare output grezzi delle ultime quattro celle; quindi pilotare l'effetto della dimensione del supporto. Restano payload sintetico e D1 locale ricostruito; niente affermazioni paper-faithful.
+
+
+## Verifica grezza completata della matrice split × TensorFlow — 18 dicembre 2026
+
+L'utente ha eseguito il validatore sulle quattro directory rimanenti `split1/TF1`, `split1/TF2`, `split2/TF1`, `split2/TF2`. Tutte stampano `VERIFIED`; il programma termina con `ALL FOUR NEW RUNS VERIFIED`. Per ciascuna sono stati verificati stato manifest, seed NumPy/TF, flag TensorFlow seeded, X=[22,23], hash input D1/payload A, numero host/job, righe CSV, SHA-256 dei due CSV contro il manifest e identità balanced accuracy entro 1e-8.
+
+La matrice 3×3 è ora completa e sottoposta ad audit raw per tutte le nove configurazioni: 18 training, 9 manifest, 18 file CSV (9 classwise + 9 checks) verificati. Valori esatti di BA da CSV:
+
+| Split NumPy | TF seed | X22 centroid | X22 1-NN | X23 centroid | X23 1-NN |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 0 | 0.6750 | 0.6517 | 0.8167 | 0.7817 |
+| 0 | 1 | 0.9983 | 0.6917 | 0.9933 | 0.7517 |
+| 0 | 2 | 0.9867 | 0.7633 | 0.9767 | 0.8467 |
+| 1 | 0 | 0.8317 | 0.5667 | 0.8833 | 0.7583 |
+| 1 | 1 | 0.5050 | 0.5750 | 0.7083 | 0.8217 |
+| 1 | 2 | 0.7867 | 0.6300 | 0.8683 | 0.8283 |
+| 2 | 0 | 0.5050 | 0.5117 | 0.5050 | 0.5183 |
+| 2 | 1 | 0.5000 | 0.5000 | 0.5000 | 0.4983 |
+| 2 | 2 | 0.5033 | 0.5033 | 0.5000 | 0.5033 |
+
+I valori esatti sostituiscono le approssimazioni ottenute dalle righe console nella sezione precedente. L'interpretazione resta descrittiva: split 2 è vicino al caso per ogni TF seed; split 0 mostra centroid molto alti con TF1/TF2; split 1 è variabile. Una sola osservazione per cella non consente inferenza statistica né quantificazione formale dell'interazione.
+
+**Prossimo test scelto:** support-size sensitivity, solo X=22,23; supporti nested K=3,10,20 per classe; stesso pool massimo 20+20 e stessi indici held-out per ogni K/X. Prima del codice/run va controllato il training function upstream per confermare che accetti K variabile. Non avviare ancora la sweep completa X. Questo pilot usa D1 locale ricostruito e payload sintetico A; non è paper-faithful.
+
+WP1 resta **IN CORSO — E0 GO/NO-GO NON SUPERATO**. WP2 resta **BLOCCATO**.
