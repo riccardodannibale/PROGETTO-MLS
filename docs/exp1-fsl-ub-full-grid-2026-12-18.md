@@ -52,3 +52,8 @@ Questo risultato chiude soltanto il blocco FSL UB della replica di riferimento. 
 ## Prossimo passo
 
 Eseguire `scripts/diagnostics/summarize_exp1_fsl_ub_grid.py` sui tre CSV e manifest locali. Lo script verifica hash e copertura 690/690, crea un CSV combinato e produce statistiche descrittive per X (media, deviazione standard, mediana, minimo e massimo di centroid e 1-NN). Solo dopo questo audit selezioneremo le baseline e l'eventuale esperimento OOD strettamente utili alla research question MLS.
+
+
+## Nota di protocollo aggiunta il 18 dicembre 2026
+
+La copertura 690/690 è una proprietà del run corrente, non prova di equivalenza al risultato storico. Il CSV paper-cached del commit pinned ha 1.380 righe e separa per ciascun repeat/anchor la valutazione sui benigni (X=0) e sugli attaccati (X=X_hat). Il runner eseguito qui produce invece un'unica balanced accuracy su benign+attacked concatenati, e non produce a0 e aX separatamente. Inoltre i nostri run usano payload pseudo-casuale perché MODELXRAY_PAYLOAD_FILE era unset. Consultare `docs/exp1-fsl-protocol-reconciliation-2026-12-18.md` prima di qualsiasi confronto con i risultati pubblicati.

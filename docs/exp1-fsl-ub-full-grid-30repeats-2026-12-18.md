@@ -26,9 +26,9 @@ Totale: 690 osservazioni repeat-severity, tutte coperte. Non è stato prodotto u
 
 ## Interpretazione corretta dello stato
 
-Questo chiude il blocco **Exp1 FSL UB** della replica selettiva di Model X-Ray. Non chiude WP1 e non equivale a una replica completa dell'intero articolo.
+Questo chiude la **copertura tecnica** del blocco FSL UB nel nostro setup (23 severità × 30 repeat), non una replica paper-equivalente dell'Exp1 journal. Il report di riconciliazione in `docs/exp1-fsl-protocol-reconciliation-2026-12-18.md` documenta le differenze di output, metriche e payload rispetto al CSV storico.
 
-Il conteggio/manifest dimostra copertura e validazione strutturale secondo il driver; in questo aggiornamento non si riportano metriche aggregate centroid/1-NN perché non sono state ancora estratte e riesaminate dai CSV. Il CSV consolidato del run X=2…22 va conservato localmente insieme al manifest.
+Il driver certifica copertura e validazione strutturale dei nostri 690 record. Non certifica la corrispondenza del protocollo storico. I CSV e il manifest restano locali; gli hash e la sintesi sono nel repository.
 
 ## Caveat metodologici da mantenere
 
@@ -40,10 +40,6 @@ Il conteggio/manifest dimostra copertura e validazione strutturale secondo il dr
 
 ## Prossimi passi
 
-1. Verificare indipendentemente hash, righe, copertura X/repeat, finitezza delle metriche e riepiloghi per severità dei tre artefatti CSV.
-2. Chiudere o dichiarare esplicitamente le incertezze di provenienza D1.
-3. Scegliere le sole baseline indispensabili al confronto scientifico e verificarne la fattibilità/capacità campionaria prima di lanciarle.
-4. Eseguire una replica mirata di Exp2 FamousCNN solo nella misura in cui aggiunge un controllo di generalizzazione utile. MaleficNet OOD resta opzionale.
-5. Dichiarare WP1 chiuso solo dopo aver completato il sottoinsieme selettivo concordato e aver documentato tutte le deviazioni.
+La riconciliazione del protocollo è ora riportata in `docs/exp1-fsl-protocol-reconciliation-2026-12-18.md`. Non avviare una seconda sweep da 690 repeat né baseline con budget default 4.000/1.000 sul candidato N=4.693: entrambi aggiungerebbero costo senza produrre un confronto fedele.
 
-La priorità scientifica rimane il progetto MLS sulle permutazioni function-preserving e la distinzione benign-vs-stego. Non iniziare WP2–WP5 prima del gate di chiusura WP1.
+La matrice resta un risultato tecnico sul setup candidato. La priorità scientifica rimane il progetto MLS sulle permutazioni function-preserving e la distinzione benign-vs-stego. WP1 va chiuso come **riferimento selettivo con deviazioni esplicite**, non come riproduzione esatta dell'articolo.

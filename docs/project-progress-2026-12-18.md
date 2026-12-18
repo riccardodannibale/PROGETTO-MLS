@@ -31,23 +31,24 @@ Upstream fissato: `danigil/ModelXRay`, commit `a880e332f556fc71faf8d3753931005d5
 ### WP1 — stato aggiornato
 - Percorso originale Exp1 FSL/OSL eseguito tramite codice upstream fissato.
 - Driver project-side di process isolation: split NumPy verificati per worker, controlli CSV, manifest, wall time e peak RSS.
-- **Exp1 FSL UB completato su tutte le 23 severità e 30 ripetizioni: 690 righe complessive.**
+- **Exp1 FSL UB eseguito su tutte le 23 severità e 30 ripetizioni: 690 righe strutturalmente validate sul D1 candidato.** Il risultato è un run tecnico/descrittivo sul runner pinned, ma non è paper-equivalente: usa payload pseudo-casuale e una singola accuratezza bilanciata, mentre il CSV paper-cached separa accuratezza benigna e attaccata.
   - X=1: 30/30, run separato già registrato.
   - X=2…22: 126/126 worker validati, 630/630 righe; manifest `complete`; CSV SHA256 `8a9c89bc143478f02a6ec8f68e3a7aa29393fe5e94d694abfe52aa46c52941a5`.
   - X=23: 30/30, run separato già registrato.
-- Report del nuovo risultato: `docs/exp1-fsl-ub-full-grid-30repeats-2026-12-18.md`.
+- Report di copertura: `docs/exp1-fsl-ub-full-grid-30repeats-2026-12-18.md`.
+- Riconciliazione del protocollo: `docs/exp1-fsl-protocol-reconciliation-2026-12-18.md`.
 
 ## Cosa manca
 
 ### WP1 — replica selettiva, non replica integrale fine a sé stessa
-1. **PASS — consolidamento descrittivo FSL UB:** i tre CSV d'ingresso sono stati hash-checkati; 690/690 coppie repeat×X validate; CSV combinato locale SHA256 `a311382c0f04d1e63236c162ed99449f06a87d681d3437a7a73ebfaf11282f4d`.
-2. **PASS — riepilogo per severità:** medie e deviazioni standard di `centroid` e `nn` calcolate su 30 repeat per ciascuna X. Queste colonne sono accuratezze di test (centroid classifier e 1-nearest-neighbor), non AUROC; il test è bilanciato benign/attacked, quindi il riferimento di caso è circa 0,5.
+1. **PASS — integrità del run FSL UB candidato:** i tre CSV d'ingresso sono stati hash-checkati; 690/690 coppie repeat×X validate; CSV combinato locale SHA256 `a311382c0f04d1e63236c162ed99449f06a87d681d3437a7a73ebfaf11282f4d`. Questo attesta la copertura del nostro run, non equivalenza al protocollo paper.
+2. **PASS — riepilogo descrittivo del nostro output:** le colonne `centroid` e `nn` sono accuratezze del classificatore centroid e 1-NN su un test set bilanciato benign/attacked; per questo output combinato il riferimento casuale è 0,5. Non sono però le due accuratezze class-specific `a0` e `aX` del CSV storico paper-cached.
 3. **Diagnostica repeat-level completata:** X=1…22 resta sostanzialmente al caso (media delle medie per severità circa 0,5003 centroid e 0,5004 1-NN); X=23 si discosta (`centroid=0.5547 ± 0.0883`, `nn=0.6446 ± 0.0838`). A X=23 1-NN supera 0,5 in 29/30 repeat e il delta X23−X22 è positivo in 28/30 repeat; per centroid i conteggi sono 25/30 e 23/30. L'implementazione upstream spiega il salto al confine della mantissa: X=23 sovrascrive tutti i 23 bit di mantissa float32, X=22 ne lascia intatto il più significativo. Il segnale rimane descrittivo, non causale.
 4. Riconciliare la provenienza definitiva D1: root esatte, politica epoch, popolazione e corrispondenza al protocollo journal 2026.
-5. Auditare capacità e requisiti delle baseline e selezionare solo quelle necessarie per un confronto scientificamente informativo.
+5. **PASS — audit di fattibilità delle baseline:** il protocollo pinned richiede 4.000 training + 1.000 test, ma il D1 candidato ha 4.693 righe; il codice restituisce silenziosamente solo 693 test. Non lanciare B1/B3/B4–B7 con questi default come se il budget fosse rispettato.
 6. Eseguire una selezione mirata di Exp2 FamousCNN ID/OOD per verificare la generalizzazione, senza inseguire tutte le varianti se non aggiungono evidenza utile.
 7. Considerare Exp2.5 MaleficNet come controllo opzionale, solo se la sua utilità giustifica il costo.
-8. Riconciliare protocollo journal/preprint/codice e documentare le deviazioni.
+6. **PASS — riconciliazione delle deviazioni:** il run 690-righe non coincide con la semantica dei CSV storici e ha payload diverso. È documentato in `docs/exp1-fsl-protocol-reconciliation-2026-12-18.md`. Non fare un'altra sweep da 690 solo per cercare di correggere questa divergenza.
 
 ### WP2–WP6 — contributo originale MLS
 - WP2: definire e validare P1/P2/P3 permutation-only, preservazione della funzione, logits, accuracy, multiset e hash dei checkpoint.
@@ -60,18 +61,17 @@ Upstream fissato: `danigil/ModelXRay`, commit `a880e332f556fc71faf8d3753931005d5
 
 - L'obiettivo del progetto non è replicare ogni esperimento di Model X-Ray: WP1 deve fornire un riferimento credibile e proporzionato alla research question MLS.
 - Non confondere plot cached, smoke test, pilot di fattibilità, risultati sperimentali originali e risultati MLS.
-- `MODELXRAY_PAYLOAD_FILE` era unset nei run FSL UB: payload pseudo-casuale predefinito, non payload reale.
+- `MODELXRAY_PAYLOAD_FILE` era unset nei run FSL UB: payload pseudo-casuale predefinito, non payload reale. Il preprint 2024 descrive lo stesso payload MalwareBazaar per i modelli SCZ small-CNN; questa evidenza va tenuta separata dalla versione journal 2026. Non scaricare né eseguire malware.
 - Il seed 0 e il driver preservano/verificano le selezioni NumPy train/test; TensorFlow initialization e RNG del payload non sono fissati, quindi non c'è riproducibilità bitwise completa.
 - **Audit D1 aggiornato:** `hyp_fix + hyp_rand` è la ricostruzione più supportata per la versione journal (5.120 trial grezzi, 4.693 checkpoint retained all'epoch 50), coerente con la guida ufficiale `REPRODUCING.md` che descrive D1 come circa 5.000 modelli. Il candidato `dataset.pt` e il `weights.npy` sono stati costruiti e validati. Tuttavia, il builder originale di `stl10/dataset.pt` non è nel repository pubblico e la scelta esatta di root/epoch non è dichiarata nel testo journal accessibile: provenienza molto ben supportata, ma non author-confirmed.
 - UB è configurato fino a 100 epoche con early stopping; numero effettivo di epoche non dimostrato dai log disponibili.
 - Il manifest X=2…22 certifica 126 worker e 630 righe validate; i tre CSV e la copertura 690/690 sono stati poi verificati dallo script di consolidamento. Le metriche aggregate sono descrittive e non sostituiscono CI o test inferenziali.
 - Artefatti grezzi, CSV e manifest restano localmente; nel repository si registrano report, configurazioni, hash e stato.
-- Nei run FSL UB, X=1…22 ha accuratezze centroid/1-NN prossime al caso; a X=23 il risultato 1-NN è sopra 0,5 in 29/30 repeat. Il salto è coerente con il confine di rappresentazione X=22→23 (la mantissa float32 viene sovrascritta integralmente a X=23). Gli RNG TensorFlow/payload restano non controllati.
+- Nel nostro test bilanciato FSL UB, X=1…22 risulta vicino a 0,5 e X=23 mostra un valore più alto, soprattutto per 1-NN. Non confrontare queste accuratezze aggregate con le accuratezze class-specific del CSV storico. L'interpretazione del confine di mantissa X=22→23 resta una spiegazione strutturale plausibile del canale X-LSB, non un risultato sulle permutazioni.
 
 ## Prossimo gate operativo
 
-1. **PASS — diagnostica repeat-level X=22/X=23:** 30 righe per X ispezionate; 1-NN X=23 è >0,5 in 29/30 repeat e il delta X23−X22 è positivo in 28/30. Per centroid, X=23 è >0,5 in 25/30 e il delta è positivo in 23/30. Le differenze restano descrittive perché TensorFlow/payload RNG non sono controllati.
-2. **Spiegazione del salto:** l'implementazione upstream usa `n_unattacked_bits = 32 - x`; per float32, X=22 conserva 10 bit alti (segno, esponente e bit di mantissa più significativo), X=23 ne conserva 9 (segno+esponente) e sostituisce tutti i 23 bit della mantissa. Il salto è coerente con il confine di rappresentazione, non un'anomalia inspiegata.
-3. **Audit D1:** chiarire root e selezione epoch della popolazione STL10 candidata.
-4. **Selezione baseline minima:** dopo il punto 3, lanciare soltanto quelle necessarie come riferimento per la research question. FamousCNN OOD resta un controllo mirato; MaleficNet è facoltativo.
-5. Solo dopo WP1 chiuso formalmente iniziare WP2–WP5. La domanda centrale resta benign permutation vs permutation-coded payload, non la replica integrale di Model X-Ray.
+1. **Nessun nuovo training FSL o baseline B1/B3/B4–B7 per ora.** La matrice 23×30 è già disponibile come risultato tecnico sul D1 candidato; il budget baseline 4.000/1.000 non è soddisfatto da N=4.693 e il runner non segnala l'underfill.
+2. Considerare WP1 come **riferimento selettivo con deviazioni documentate**, non come replica fedele dell'Exp1 journal. L'artefatto corrente non separa le accuratezze benigna e attaccata come il CSV storico e usa payload pseudo-casuale.
+3. Non aggiungere FamousCNN OOD o MaleficNet per completezza cosmetica: considerarli solo se una precisa domanda di generalizzazione MLS li rende necessari.
+4. Dopo aver fissato formalmente questo perimetro di WP1, passare al lavoro originale MLS nell'ordine WP2 → WP3 → WP4 → WP5 → WP6. La domanda centrale resta benign permutation vs permutation-coded payload.

@@ -120,3 +120,47 @@ MODELXRAY_PAYLOAD_FILE è rimasto unset, quindi è stato usato il payload pseudo
 Non avviare altre 30-repeat sweep né espandere subito le baseline. Prima ispezionare i 30 risultati individuali per X=22 e X=23, inclusa la differenza repeat-matched. Gli indici train/test sono allineati tra severità dal driver, mentre inizializzazione TensorFlow e payload pseudo-casuale no: le differenze accoppiate sono quindi diagnostiche, non una prova causale.
 
 Poi risolvere la provenienza D1 e scegliere unicamente le baseline/variante OOD che aggiungono evidenza utile alla research question MLS.
+
+
+## Riconciliazione critica con il CSV storico del repository pinned
+
+L'audit del codice e degli artefatti upstream ha evidenziato che la matrice da 690 righe qui analizzata non deve essere trattata come una replica paper-equivalente.
+
+### Differenza di struttura e semantica delle metriche
+
+Il CSV storico pinned `results/exp1/fsl_osl.csv` contiene **1.380 righe**: 30 repeat × 23 anchor X × 2 gruppi di valutazione. Per ciascuna coppia repeat/`X_hat` contiene:
+- `X=0`: accuratezza sul gruppo benigno;
+- `X=X_hat`: accuratezza sul gruppo attaccato.
+
+Lo schema ufficiale definisce `X_hat` come severità usata per addestrare il detector e `X` come severità del set di valutazione. La figura OML usa la diagonale `X_hat == X`. La metrica weighted del paper richiede inoltre `a0` (benigno) e le accuratezze `a_i` attaccate per ciascuna severità.
+
+Il runner pinned attuale `scripts/experiments/run_exp1_scz_oml.py`, invece, concatena il test benigno e il test attaccato in un unico set bilanciato e scrive **una sola accuratezza combinata** per repeat/X. Il nostro CSV da 690 righe contiene quindi solo `X_hat=X`, senza le righe `X=0` e senza le due accuratezze class-specific separate. Il valore combinato equivale a una balanced accuracy sul test set; non consente di ricostruire separatamente `a0` e `a_X`, né il Weighted Metric storico. Perciò il fatto che le nostre metriche siano vicine a 0,5 non può essere interpretato come una replica del fallimento o del successo riportato nel CSV storico.
+
+### Differenza di payload
+
+Nei nostri run `MODELXRAY_PAYLOAD_FILE` era unset. Nel sorgente pinned, `payload_filepath=None` seleziona `PayloadType.RANDOM` e il generatore usa `np.random.default_rng()` senza seed, quindi il payload è pseudo-casuale e variabile tra processi.
+
+Il preprint 2024 descrive per lo Small-CNN Zoo SCZ l'uso dello stesso campione MalwareBazaar attraverso la collection; riserva payload multipli o casuali per i modelli grandi. Questa è evidenza della versione preprint, non una conferma automatica della versione journal 2026. La pagina journal 2026 accessibile specifica l'uso delle GHRP zoos e la rigenerazione degli attacchi, ma non espone in modo sufficiente l'identità esatta del payload D1.
+
+Non scaricare né eseguire campioni malware. Il payload casuale usato qui va trattato come deviazione esplicita, non come replica del payload paper.
+
+### Baseline budget non compatibile con il candidato D1
+
+Il runner imposta per B1/B3/B4–B7 il default `n_train=4000`, `n_test=1000`. La funzione `_split` usa slicing e non verifica che esistano abbastanza righe. Con il nostro candidato D1 (N=4.693), il risultato è 4.000 training e **693 test**, non 1.000. Lanciare i metodi con i default non soddisferebbe il budget dichiarato. Non è stato lanciato alcun baseline in questo modo; non va presentato un eventuale run underfilled come riproduzione fedele.
+
+### Incongruenza tra guida e artefatti nel checkout pinned
+
+La guida `REPRODUCING.md` descrive CSV `*_repro.csv` prodotti con real payload, ma nell'elenco della directory pinned `results/exp1` sono presenti i CSV storici senza un `fsl_osl_repro.csv`. Questo non dimostra che nessun run con payload reale esista altrove; significa soltanto che tale artefatto non è disponibile nella directory risultati del commit fissato.
+
+### Classificazione corretta del nostro risultato
+
+I 690 record restano validi e riproducibili come **run process-isolated sul D1 candidato, con payload pseudo-casuale, test bilanciato e output del runner pinned attuale**. Documentano fattibilità, integrità e comportamento del nostro specifico setup. Non sono risultati paper-equivalenti e non devono essere confrontati numericamente con il CSV storico 1.380-righe come se le metriche avessero la stessa semantica.
+
+Fonti di codice e artefatti:
+- [Runner Exp1 pinned](https://github.com/danigil/ModelXRay/blob/a880e332f556fc71faf8d3753931005d5d019339/scripts/experiments/run_exp1_scz_oml.py)
+- [Schema canonico pinned](https://github.com/danigil/ModelXRay/blob/a880e332f556fc71faf8d3753931005d5d019339/model_xray/data/_schemas.py)
+- [Plot OML pinned](https://github.com/danigil/ModelXRay/blob/a880e332f556fc71faf8d3753931005d5d019339/scripts/plots/exp1_id_oml.py)
+- [Weighted metric pinned](https://github.com/danigil/ModelXRay/blob/a880e332f556fc71faf8d3753931005d5d019339/model_xray/fsl/evaluate.py)
+- [Payload generation pinned](https://github.com/danigil/ModelXRay/blob/a880e332f556fc71faf8d3753931005d5d019339/model_xray/procedures/embedding_procs.py)
+- [Preprint 2024, Section III-A and IV-C1](https://arxiv.org/html/2409.19310)
+- [Journal 2026 data availability](https://www.sciencedirect.com/science/article/pii/S221421262600147X)
