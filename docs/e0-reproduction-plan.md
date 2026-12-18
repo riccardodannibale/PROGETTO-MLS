@@ -671,3 +671,15 @@ Il successo non richiede uguaglianza al decimale: richiede un recupero qualitati
 ## Nota storica — chiusura selettiva superata
 
 Il tentativo di chiudere WP1 come riferimento selettivo è stato revocato il 18 dicembre 2026 dopo il confronto con il piano sperimentale originale. Lo stato corrente e il go/no-go sono documentati in `docs/wp1-scope-reassessment-2026-12-18.md`: WP1 è IN CORSO; WP2 è bloccato. Questa nota impedisce di interpretare la precedente decisione come stato operativo.
+
+
+## E0 protocol audit — class-specific FSL, MaleficNet and baselines (2026-12-18)
+
+Audit completo: `docs/wp1-e0-protocol-audit-2026-12-18.md`.
+
+- Il run Exp1 FSL 690-righe è completo per il runner corrente ma non class-specific. I modelli non sono salvati, quindi a0/ai non sono ricostruibili dai soli score aggregati.
+- L'API FSL pinned consente tre valutazioni sullo stesso detector: benign-only, attacked-only e combined. Il runner project-side aggiunto usa un training per (repeat,X) e controlla che balanced accuracy = (a0+ai)/2.
+- Pilot minimo: un repeat su X=1…23, 23 training e 46 righe class-specific. La guida pinned indica un repeat per i rerun end-to-end di Exp1; questo resta un pilot, non una stima finale della varianza.
+- E0-B usa D2 Famous Small CNN per training, D2 Small CNN per il Weighted Metric ID e D4 MaleficNet GF50 per OOD; non usa D1.
+- E0-C: Exp1 B1/B3-B7; B2 non è cablata nel runner Exp1; Exp2 B3/B4-B7; Exp2.5 ha solo FSL. Il mismatch D1 N=4693 vs 4000+1000 richiede budget esplicito.
+- Prima del training eseguire inventory read-only con `scripts/diagnostics/audit_e0_local_artifacts.py`. Non scaricare né eseguire campioni malware sconosciuti.

@@ -31,9 +31,9 @@ Upstream fissato: `danigil/ModelXRay`, commit `a880e332f556fc71faf8d3753931005d5
 ### WP1 — replica controllata Model X-Ray: IN CORSO
 - Il 18 dicembre è stata registrata una chiusura selettiva; la decisione è stata riesaminata rispetto al documento di progetto originale e **superata**. Il criterio originale richiede E0-A X-LSB→X-LSB, E0-B X-LSB→MaleficNet ed E0-C confronto con le baseline/risultati del paper.
 - D1 candidato: `hyp_fix + hyp_rand`, epoch 50, 4.693 vettori `float32` × 2.864; cache e hash validati. È la ricostruzione pubblica meglio supportata, ma non author-confirmed.
-- E0-A: 23 severità × 30 repeat = 690 record FSL UB verificati sul D1 candidato. **Completamento tecnico, non accettazione scientifica**: il runner corrente produce balanced accuracy aggregata e non le accuratezze class-specific del CSV storico; il payload è pseudo-casuale e RNG/inizializzazione non sono interamente fissati.
-- E0-B: test OOD MaleficNet non ancora eseguito.
-- E0-C: confronto quantitativo completo con baseline/figure/tabelle journal non ancora eseguito.
+- E0-A: 23 severità × 30 repeat = 690 record FSL UB verificati sul D1 candidato. **Completamento tecnico, non accettazione scientifica**: la metrica è aggregata. L'audit sorgente dimostra che si possono recuperare a0/ai con un solo nuovo training per (repeat,X), valutando separatamente benigno e attaccato. Pilot project-side pronto; non ancora eseguito.
+- E0-B: test OOD MaleficNet non ancora eseguito. Il runner pinned si allena su D2 Famous Small CNN, non su D1; richiede HDF5 D2 e cache immagini/metadati MaleficNet GF50.
+- E0-C: confronto quantitativo completo con baseline/figure/tabelle journal non ancora eseguito. Audit: Exp1 supporta B1/B3–B7; B2 è implementata ma non cablata nel runner Exp1; Exp2 Famous CNN supporta B3/B4–B7; Exp2.5 MaleficNet esegue FSL, non una matrice baseline.
 - Baseline B1/B3/B4–B7: i default 4.000/1.000 non si adattano direttamente a N=4.693. Serve definire un confronto con budget esplicito, senza presentarlo come identico al paper.
 - Il criterio di successo resta quello del progetto: recupero qualitativo del comportamento/ vantaggio rispetto alle baseline, non uguaglianza al decimale; discrepanze importanti vanno investigate prima di passare al canale permutation-only.
 - Report di riesame: `docs/wp1-scope-reassessment-2026-12-18.md`; gli artefatti tecnici già ottenuti restano validi per ciò che effettivamente misurano.
@@ -68,13 +68,11 @@ Upstream fissato: `danigil/ModelXRay`, commit `a880e332f556fc71faf8d3753931005d5
 
 ## Prossimo gate operativo
 
-**WP1 resta aperto; WP2 è bloccato.** Non lanciare ancora `inspect_d1_checkpoint_architecture.py` né esperimenti permutation-only.
+**WP1 resta aperto; WP2 è bloccato.** Audit dei sorgenti E0 completato; nessun nuovo training lanciato.
 
-Il prossimo passo è un audit protocollo E0, non un training:
-1. Separare in modo esplicito versione journal 2026 e preprint 2024; identificare per ciascuna le metriche e i risultati da replicare.
-2. Confrontare lo schema del CSV storico (benigno `X=0` e attaccato `X=X_hat`) con il runner attuale. Verificare se si può ottenere una valutazione class-specific con un adapter project-side senza rifare tutti i 690 training.
-3. Mappare l'entry point/cache MaleficNet e i prerequisiti per E0-B.
-4. Definire E0-C: baseline rilevanti, split e budget comparabile e dichiarato.
-5. Solo dopo l'audit stimare il minimo run pilota per E0-A/E0-B/E0-C. Non lanciare sweep lunghe finché il protocollo non è concordato.
-
-**Go/no-go WP1:** la replica deve recuperare qualitativamente i risultati/il vantaggio rispetto alle baseline; discrepanze grandi vanno investigate. Solo un esito ragionevole sblocca WP2.
+1. Eseguire `python scripts/diagnostics/audit_e0_local_artifacts.py` per verificare in sola lettura D1, D2 Famous Small, D3 Famous Large e cache MaleficNet GF50.
+2. Scegliere/documentare il payload per E0-A: un file originale autorizzato già disponibile oppure il surrogato sintetico inerte (deviazione esplicita). Non usare il default random senza registrarlo.
+3. Eseguire il pilot E0-A class-specific con un repeat e X=1…23 mediante `scripts/diagnostics/run_exp1_fsl_classwise_pilot.py`; confrontare a0/ai e Weighted Metric con il CSV storico.
+4. Se D2+D4 sono già disponibili, preparare E0-B dal runner Exp2.5. Non generare attacchi MaleficNet o acquisire malware durante il solo audit.
+5. Definire il budget baseline E0-C (4.000/693 oppure 3.693/1.000) prima del run.
+6. Solo dopo il confronto qualitativo E0-A/B/C applicare il go/no-go. WP2 resta sospeso fino ad allora.

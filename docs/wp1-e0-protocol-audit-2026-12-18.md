@@ -1,0 +1,148 @@
+# WP1 / E0 — audit dei protocolli e piano di completamento
+
+Data audit: 18 dicembre 2026  
+Stato: **WP1 IN CORSO — E0 GO/NO-GO NON SUPERATO**  
+WP2: **BLOCCATO**  
+Upstream pinned: \`danigil/ModelXRay@a880e332f556fc71faf8d3753931005d5d019339\`
+
+## 1. Decisione
+
+Il progetto richiede tre condizioni prima di passare alle esperienze permutation-only:
+
+- **E0-A:** X-LSB → X-LSB, test in-distribution su D1/STL10.
+- **E0-B:** X-LSB → MaleficNet, test out-of-distribution.
+- **E0-C:** confronto con le baseline pertinenti e con i risultati pubblicati.
+
+Il criterio non è la coincidenza numerica al decimale: è recuperare qualitativamente il comportamento e il vantaggio rispetto alle baseline, investigando le discrepanze rilevanti. Fino a un go/no-go ragionevole WP2 non si avvia.
+
+Questo audit legge sorgenti e artefatti versionati. **Non ha lanciato training, scaricato dataset o generato attacchi.**
+
+## 2. E0-A — X-LSB in-distribution
+
+### CSV storico
+
+Il CSV upstream \`results/exp1/fsl_osl.csv\` contiene 1.380 righe con colonne \`repeat, X_hat, X, centroid, nn\`: 30 repeat × 23 training anchor × 2 valutazioni per anchor:
+- \`X=0\`: solo test benigno;
+- \`X=X_hat\`: solo test attaccato alla severità usata per il training.
+
+Servono entrambe le componenti: \(a_0\) benign-side e \(a_i\) attacked-side. Il Weighted Metric upstream usa \(a_0\) e tutti gli \(a_i\).
+
+### Run già effettuato
+
+Il runner pinned \`scripts/experiments/run_exp1_scz_oml.py\`:
+1. seleziona 6 host di training (3 benigni e 3 attaccati);
+2. seleziona fino a 300 host di test, riutilizzati per entrambe le classi;
+3. addestra un detector per ogni coppia (repeat, X);
+4. concatena test benigno e test attaccato e valuta una sola volta;
+5. scrive un solo valore aggregato e poi elimina il modello.
+
+Il nostro run 23 × 30 = 690 è quindi **tecnicamente completo per il runner attuale**, ma la balanced accuracy non permette di ricostruire separatamente \(a_0\) e \(a_i\). I modelli non sono stati salvati: le componenti non si possono derivare a posteriori dal CSV.
+
+### Correzione minima
+
+La funzione pinned \`evaluate_model\` chiama \`model.test_all(X_test, y_test)\`. Il medesimo modello conserva i riferimenti di training e può essere valutato separatamente su:
+- benign-only, label 0 → \(a_0\);
+- attacked-only, label 1 → \(a_i\);
+- test concatenato → controllo balanced.
+
+Con classi di uguale cardinalità deve valere:
+
+\[
+a_{\mathrm{balanced}} = (a_0+a_i)/2.
+\]
+
+Il runner project-side \`scripts/diagnostics/run_exp1_fsl_classwise_pilot.py\` implementa un solo training per (repeat, X) e tre valutazioni, senza modificare upstream. Scrive il CSV con lo schema storico e un file di controlli.
+
+### Pilot minimo
+
+La guida pinned \`REPRODUCING.md\` indica un repeat per i rerun end-to-end di Exp1 (gli artefatti \`_repro.csv\` non sono presenti nel repository pubblico). Il primo pilot sarà quindi **1 repeat × X=1…23**: 23 training e 46 righe class-specific. È un pilot completo della curva, non una stima finale robusta della varianza. Se il trend è promettente si estende a 5 o 10 repeat, non si rilanciano automaticamente 690 training.
+
+Lo split riproduce il runner: NumPy seed 0, 6 host train, fino a 300 host test scelti una volta per repeat e riutilizzati per tutte le severità. L'inizializzazione TensorFlow resta distinta dal seed dello split e va registrata come non fissata.
+
+### Payload
+
+Nei 690 run \`MODELXRAY_PAYLOAD_FILE\` era unset: la funzione pinned seleziona \`PayloadType.RANDOM\` con RNG non seedato. Questo non coincide con la guida di riproduzione, che descrive un payload reale.
+
+Il nuovo runner richiede un file esplicito, oppure un opt-in consapevole al default random. In assenza di un payload originale autorizzato già disponibile, \`create_inert_payload.py\` genera byte sintetici deterministici e non eseguibili. È un **surrogato sperimentale dichiarato**, non il malware del paper. Non scaricare né eseguire campioni sconosciuti.
+
+## 3. E0-B — X-LSB → MaleficNet
+
+### Protocollo pinned
+
+Il runner \`scripts/experiments/run_exp2_5_maleficnet_ood.py\` **non addestra su D1 STL10**. Richiede:
+- D2 training: \`famous_le_10m/mcwa.h5\`, tre architetture SMALL_TRAIN: MobileNet, NASNetMobile e MobileNetV3Large;
+- D2 ID evaluation: cinque architetture SMALL_TEST per il Weighted Metric ID;
+- D4 OOD: cache immagini e metadata MaleficNet in Grayscale-Fourpart, default GF50;
+- detector FSL OSL, immagini FSL 100×100, modalità UB;
+- default dieci repeat e training anchor X=1.
+
+Ogni detector è addestrato su D2 benigno + X-LSB a X=1, poi valutato sui modelli MaleficNet benigni e attaccati. L'output è per architettura × payload, più una riga AVG. Questo è il target Exp2.5/Table 2, non la curva D1 di Exp1.
+
+### Artefatti
+
+Il runner primario carica:
+- \`MODELXRAY_GHRP_DIR/famous_le_10m/mcwa.h5\`;
+- \`MODELXRAY_MALEFICNET_DIR/maleficnet_imgsgf50.npy\`;
+- \`MODELXRAY_MALEFICNET_DIR/maleficnet_metadatagf50.npy\`.
+
+La fase \`04_create_maleficnet_attacks.py\` ingerisce checkpoint benigni/attaccati già presenti e crea la cache immagini/metadata. La generazione degli attacchi è separata, delegata al codice MaleficNet e richiede environment, checkpoint e payload specifici. Non eseguire injector o cercare malware. Primo gate: inventario read-only delle cache locali. Se D4 non è già disponibile, fermarsi e documentare il blocco.
+
+### Cache storica non equivalente
+
+\`results/exp2/fsl_osl_small.csv\` contiene 57.500 righe, incluse due etichette \`maleficnet_benigns\` e \`maleficnet_mals\` con 1.150 righe ciascuna. Ma:
+- il plot pinned \`exp2_oml.py\` filtra solo \`famous_le_10m\` e \`famous_le_100m\`;
+- \`results/exp2_5/\` non contiene un CSV Table 2, soltanto \`.gitkeep\`;
+- la cache Exp2 aggregata non conserva le celle per ogni architettura × payload richieste dall'entry point Exp2.5.
+
+Queste righe MaleficNet sono riferimento storico/diagnostico, non sostituiscono il risultato OOD per architettura × payload.
+
+## 4. E0-C — baseline e confronto
+
+### Matrice baseline del framework
+
+\`REPRODUCING.md\` descrive sette baseline:
+- B1 Gilkarov — XGBoost su pesi flatten;
+- B2 Yin — quattro statistiche NIST su 23 posizioni di bit, 92 feature + XGBoost;
+- B3 MalConv-lite — CNN 1D su byte grezzi;
+- B4 autocorrelazione dei byte;
+- B5 entropia dei byte;
+- B6 KL dell'istogramma;
+- B7 distribuzione dei valori dei pesi.
+
+### Entry point effettivi
+
+- Exp1 D1: B1 (XGBoost), B3 e B4–B7. B2 è importata ma riservata a un'ablation: l'estrattore esiste, ma non è cablato nel runner Exp1 standard.
+- Exp2 Famous CNN: B3 e B4–B7; la documentazione pinned dichiara B1/B2 fuori da questo esperimento.
+- Exp2.5 MaleficNet: l'entry point esegue FSL OSL, non B1–B7 su D4. Non inventare baseline MaleficNet nuove e chiamarle replica del paper.
+
+### Cache non appaiate
+
+Le cache Exp1 pinned hanno cardinalità differenti:
+- FSL: 1.380 righe = 30 repeat × 23 anchor × 2 valutazioni;
+- B1: 207 righe, tre varianti classifier per X e tre repeat;
+- B3: 230 righe, dieci repeat × 23 severità;
+- B4–B7: 920 righe, quattro detector × dieci repeat × 23 severità.
+
+Sono riferimenti cached, non un unico benchmark appaiato creato con stesso split e numero di repeat.
+
+### Budget D1
+
+Il runner Exp1 imposta 4.000 training + 1.000 test. Il D1 candidato contiene 4.693 vettori; la funzione di split non verifica la cardinalità richiesta e restituisce 4.000 train + 693 test.
+
+Prima di qualsiasi baseline run va scelta e dichiarata una politica:
+- preservare 4.000 training e usare tutti i 693 test disponibili; oppure
+- preservare 1.000 test e usare 3.693 training.
+
+Nessuna delle due è identica al budget storico. Per la comparazione primaria propongo 4.000/693, preservando il training budget; una sensibilità 3.693/1.000 è separata e opzionale. Non avviare B1/B3/B4–B7 finché il budget non è registrato. B2 va aggiunta come percorso separato solo se la tabella/figura journal che stiamo riproducendo la richiede davvero sul D1.
+
+## 5. Sequenza minima
+
+1. **Inventario read-only:** eseguire \`scripts/diagnostics/audit_e0_local_artifacts.py\`. Non apre checkpoint, non unpickla dati, non esegue payload e non scarica nulla.
+2. **E0-A:** se D1 e payload sono disponibili/documentati, eseguire un repeat class-specific X=1…23. Confrontare \(a_0\), \(a_i\), balanced check e Weighted Metric con il CSV/plot storico.
+3. **E0-B:** se D2 e D4 cache sono presenti, verificare il loader e poi eseguire il protocollo OSL/UB/X-anchor 1/10 repeat. Se manca D4, documentare la dipendenza; nessun injector/download malware.
+4. **E0-C:** concordare 4.000/693 o 3.693/1.000; lanciare solo i metodi pertinenti all'Exp1 journal e confrontare con le cache pinned, mantenendo distinti repeat e split.
+5. **Go/no-go:** chiudere WP1 solo quando E0-A è comparabile, E0-B è eseguito o bloccato in modo documentato con decisione esplicita di scope, ed E0-C ha confrontato le baseline previste. Solo allora WP2 può partire.
+
+## 6. Sorgenti pinned controllate
+
+\`run_exp1_scz_oml.py\`, \`model_xray/fsl/evaluate.py\`, \`model_xray/models/siamese.py\`, \`results/exp1/fsl_osl.csv\`, \`run_exp2_5_maleficnet_ood.py\`, \`04_create_maleficnet_attacks.py\`, \`model_xray/data/maleficnet.py\`, \`model_xray/data/pretrained_models.py\`, \`run_exp2_famous_cnns.py\`, \`model_xray/baselines/b2_yin.py\`, \`REPRODUCING.md\` e \`requirements-maleficnet.txt\`.
