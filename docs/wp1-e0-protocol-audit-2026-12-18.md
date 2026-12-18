@@ -146,3 +146,24 @@ Nessuna delle due è identica al budget storico. Per la comparazione primaria pr
 ## 6. Sorgenti pinned controllate
 
 \`run_exp1_scz_oml.py\`, \`model_xray/fsl/evaluate.py\`, \`model_xray/models/siamese.py\`, \`results/exp1/fsl_osl.csv\`, \`run_exp2_5_maleficnet_ood.py\`, \`04_create_maleficnet_attacks.py\`, \`model_xray/data/maleficnet.py\`, \`model_xray/data/pretrained_models.py\`, \`run_exp2_famous_cnns.py\`, \`model_xray/baselines/b2_yin.py\`, \`REPRODUCING.md\` e \`requirements-maleficnet.txt\`.
+
+
+## 7. Inventario E0 locale — eseguito dall'utente, 18 dicembre 2026
+
+Comando `python scripts/diagnostics/audit_e0_local_artifacts.py`, con `MODELXRAY_GHRP_DIR=$HOME/data/modelxray/ghrp_zoos`.
+
+| Artefatto / variabile | Esito |
+|---|---|
+| `stl10/weights.npy` | presente, 53.763.136 byte |
+| `famous_le_10m/mcwa.h5` | assente |
+| `famous_le_100m/mcwa.h5` | assente |
+| `MODELXRAY_MALEFICNET_DIR` | non configurata |
+| `MODELXRAY_MALEFICNET_DOWNLOADS` | non configurata |
+| `MODELXRAY_MALEFICNET_PAYLOADS` | non configurata |
+| `MODELXRAY_PAYLOAD_FILE` | non configurata |
+
+Interpretazione:
+- E0-A ha il file D1 principale disponibile. Prima di addestrare va risolto il payload gate: payload legittimo compatibile con il protocollo, oppure pilot sintetico inerte esplicitamente classificato come diagnostico/deviation.
+- E0-B non è pronto: mancano D2 Famous Small e le cache/checkpoint D4 MaleficNet GF50.
+- D3 Famous Large non è richiesto dal runner Exp2.5 MaleficNet base ma rimane assente per eventuali esperimenti Exp2 OOD Famous CNN.
+- L'inventario è read-only e non prova l'assenza di eventuali file altrove: attesta soltanto i path e le variabili controllati dallo script.

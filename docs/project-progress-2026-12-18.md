@@ -70,8 +70,8 @@ Upstream fissato: `danigil/ModelXRay`, commit `a880e332f556fc71faf8d3753931005d5
 
 **WP1 resta aperto; WP2 è bloccato.** Audit dei sorgenti E0 completato; nessun nuovo training lanciato.
 
-1. Eseguire `python scripts/diagnostics/audit_e0_local_artifacts.py` per verificare in sola lettura D1, D2 Famous Small, D3 Famous Large e cache MaleficNet GF50.
-2. Scegliere/documentare il payload per E0-A: un file originale autorizzato già disponibile oppure il surrogato sintetico inerte (deviazione esplicita). Non usare il default random senza registrarlo.
+1. **COMPLETATO — inventario read-only 2026-12-18:** D1 `stl10/weights.npy` presente (53.763.136 byte); D2 `famous_le_10m/mcwa.h5` assente; D3 `famous_le_100m/mcwa.h5` assente; `MODELXRAY_MALEFICNET_DIR`, `MODELXRAY_MALEFICNET_DOWNLOADS`, `MODELXRAY_MALEFICNET_PAYLOADS` e `MODELXRAY_PAYLOAD_FILE` non configurate. Output registrato in `docs/e0-local-artifact-inventory-2026-12-18.md`.
+2. **E0-A payload gate:** verificare in sola lettura se esiste già un payload paper-protocol legittimamente disponibile; in caso contrario decidere se eseguire un pilot diagnostico con payload sintetico inerte, marcandolo come deviazione e non come replica esatta. Non acquisire né eseguire malware.
 3. Eseguire il pilot E0-A class-specific con un repeat e X=1…23 mediante `scripts/diagnostics/run_exp1_fsl_classwise_pilot.py`; confrontare a0/ai e Weighted Metric con il CSV storico.
 4. Se D2+D4 sono già disponibili, preparare E0-B dal runner Exp2.5. Non generare attacchi MaleficNet o acquisire malware durante il solo audit.
 5. Definire il budget baseline E0-C (4.000/693 oppure 3.693/1.000) prima del run.
