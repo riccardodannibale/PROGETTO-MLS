@@ -305,3 +305,10 @@ La tabella BA completa è registrata in `reports/e0a-split-init-decomposition-re
 Interpretazione provvisoria: split 2 resta a BA circa 0.5 a ogni TF seed; split 0 ha centroid quasi perfetto con TF seed 1/2; split 1 mostra variabilità rispetto al TF seed. Il pattern suggerisce effetti sia dello split sia dell'inizializzazione e una possibile interazione; non è una stima inferenziale con un solo run per cella. X=23 spesso, ma non sempre, supera X=22.
 
 Prossimo gate: eseguire il validatore sui quattro nuovi manifest/CSV; verificare stato, split seed, TF seed, `tensorflow_init_seeded`, X=[22,23], D1/payload SHA, 4 righe classwise, 2 righe checks, hash dei CSV e identità BA entro 1e-8. Solo dopo si congela la matrice e si pianifica una sensitivity analysis della numerosità del support set. Curva completa 23 anchor ancora rinviata. Tutto resta diagnostic-only con payload sintetico e D1 locale ricostruito; WP1 aperto, WP2 bloccato.
+
+
+## 17. Full 3×3 split × TF seed matrix executed — 18 jobs (18 December 2026)
+
+The user executed all four previously missing cells; each command completed two jobs and printed COMPLETE. The full 3×3 matrix contains 18 jobs across X=22,23. First five cells had previously passed raw CSV/manifest hash verification; the latest four need the same check. Console-based balanced-accuracy matrix is recorded in `reports/e0a-split-init-decomposition-results-2026-12-18.md`.
+
+Key pattern: split 2 remains at chance across TF seeds; split 0 yields very high centroid performance with TF seeds 1/2; split 1 has variable performance. Both support composition and TF initialization matter, with a possible interaction. Single observation per cell; not inferential. Do not start the full 23-anchor sweep yet. Validate four new output directories, then assess support-set size. All runs are synthetic-payload diagnostics on local D1 candidate. WP1 open; WP2 blocked.
