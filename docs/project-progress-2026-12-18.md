@@ -127,3 +127,19 @@ Balanced accuracy:
 L'errore massimo dell'identità `BA=(a0+ai)/2` è 5.55e-17. Lo stesso split NumPy (seed 0) è stato riutilizzato per tutti gli anchor. TensorFlow initialization non seeded; un solo repeat; payload A è sintetico e inerte; D1 è la ricostruzione locale da 4.693 vettori. Si tratta di un pilot diagnostico, non di una replica fedele e non di una conferma del go/no-go.
 
 Decisione: ripetere gli stessi tre anchor con due ulteriori split seed (1 e 2), sei training in totale. Solo se il pattern qualitativo regge valutare la curva completa 23-anchor con lo stesso surrogate. WP1 resta IN CORSO; WP2 BLOCCATO.
+
+
+## E0-A — stability check across NumPy split seeds (18 December 2026)
+
+Three completed diagnostic runs (NumPy split seeds 0,1,2; TensorFlow initialization unseeded) each evaluated X=1,22,23 on the same local D1 candidate and the same synthetic inert payload A. All 9 training jobs and all 9 balanced-accuracy identity checks passed.
+
+Descriptive mean ± sample SD across the three runs:
+- X=1: centroid 0.4994 ± 0.0010; 1-NN 0.5000 ± 0.0000.
+- X=22: centroid 0.6250 ± 0.1098; 1-NN 0.5822 ± 0.0669.
+- X=23: centroid 0.6267 ± 0.1071; 1-NN 0.6983 ± 0.1663.
+
+At seed 2, both detectors are near chance at X=22 and X=23 and classwise scores are strongly collapsed toward predicting one class (benign a0 about 0.81–0.83, attacked ai about 0.18–0.20). Thus the previously observed X=23 advantage is not robust across the three runs. Since NumPy split and TensorFlow initialization both varied, their effects are confounded. Full summary: `reports/e0a-classwise-seed-stability-2026-12-18.md`.
+
+Next diagnostic: the 10-job one-factor-at-a-time seed design on X=22,23, holding NumPy split at 0 while varying TF seed 0/1/2, and holding TF seed at 0 while varying split seed 0/1/2. Protocol: `docs/e0a-split-init-decomposition-protocol-2026-12-18.md`. Runner updated with optional `--tf-seed`, recorded in manifest. No jobs for this controlled design have been run yet.
+
+WP1 remains IN PROGRESS; E0 GO/NO-GO not passed. WP2 remains BLOCKED.
