@@ -310,6 +310,12 @@ def main() -> int:
         parser.error("--x-range must be unique")
     if not args.tf_seeds or len(set(args.tf_seeds)) != len(args.tf_seeds):
         parser.error("--tf-seeds must be non-empty and unique")
+    if sorted(args.x_range) != [22, 23]:
+        parser.error("This frozen protocol requires X anchors exactly 22 and 23")
+    if sorted(args.tf_seeds) != [0, 1]:
+        parser.error("This frozen protocol requires TensorFlow seeds exactly 0 and 1")
+    if args.seed != 0 or args.n_test != 300 or args.mode != "ub":
+        parser.error("Frozen protocol requires NumPy seed 0, 300 test identities and FSL mode UB")
 
     payload_path = args.payload_file.expanduser().resolve()
     if not payload_path.is_file():
@@ -440,9 +446,11 @@ def main() -> int:
     except FileExistsError:
         parser.error("Refusing to overwrite existing output directory: {}".format(out_dir))
 
-    os.environ.setdefault("CUDA_VISIBLE_DEVICES", "")
+    # This pilot is CPU-only by protocol; override inherited settings so that
+    # spawned TensorFlow workers cannot silently select a visible GPU.
+    os.environ["CUDA_VISIBLE_DEVICES"] = ""
     for key in ("OMP_NUM_THREADS", "TF_NUM_INTRAOP_THREADS", "TF_NUM_INTEROP_THREADS"):
-        os.environ.setdefault(key, str(args.num_threads))
+        os.environ[key] = str(args.num_threads)
 
     job_manifest_dir = out_dir / "job_manifests"
     job_manifest_dir.mkdir(parents=True, exist_ok=False)
