@@ -84,3 +84,24 @@ La sezione E1 del documento (support-design ablation) chiarisce che `paper_disti
 **I file A/B sono esclusi come payload originale di Model X-Ray.** Possono essere considerati solo come input sintetici inerti per un pilot diagnostico con deviazione esplicita, qualora si decida di farlo. Non risolvono il requisito di replica con payload paper-protocol. I precedenti 690 run usavano invece il default pseudo-random upstream (`MODELXRAY_PAYLOAD_FILE` unset): sono una terza condizione, da non confondere con A/B.
 
 Nessun binario è stato aperto come codice o eseguito. Il file manifest E1 è stato ispezionato solo tramite header e prima riga; i payload non sono stati letti/interpretati. Il gate E0-A per una replica paper-faithful rimane aperto.
+
+## Riconciliazione delle fonti sul payload D1 — 18 dicembre 2026
+
+Fonti primarie controllate:
+- Articolo journal 2026, *Journal of Information Security and Applications* 101, 104517, DOI `10.1016/j.jisa.2026.104517`: la dichiarazione di disponibilità dati afferma che la pipeline completa è pubblica e che le varianti attaccate vengono rigenerate dal framework, non redistribuite, perché conterrebbero copie dei modelli originali con payload malware incorporati.
+- Upstream fissato `danigil/ModelXRay@a880e332f556fc71faf8d3753931005d5d019339`, `REPRODUCING.md`: gli artefatti `_repro.csv` end-to-end sono descritti come prodotti con un payload malware reale tramite `$MODELXRAY_PAYLOAD_FILE`.
+- Stesso upstream, `model_xray/data/paths.py` e `model_xray/data/attack_pipeline.py`: `MODELXRAY_PAYLOAD_FILE` è opzionale; quando unset il runner usa `PayloadType.RANDOM`, cioè byte pseudo-casuali uniformi. Non equivale al payload reale indicato per la riproduzione.
+- Preprint 2024 (arXiv:2409.19310 / versione ResearchGate): per il dataset Small CNN Zoo / STL10 riporta il campione MalwareBazaar con SHA-256 `6054f328f8d54d0a54f5e3b90cff020e139105eb5aa5a3be52c29dbea6289c30`, chiamato `m_6054_f`.
+
+### Interpretazione rigorosa
+
+Il fingerprint SHA-256 del preprint 2024 è ora un **candidato di provenienza utile per una ricerca locale**, ma non prova che il journal 2026 abbia mantenuto lo stesso campione: il testo journal accessibile e i file upstream fissati non specificano questo hash. La documentazione journal dichiara che i payload/varianti attaccate non sono redistribuiti; il codice si aspetta un file fornito esternamente. Non scaricare né eseguire il campione da MalwareBazaar.
+
+Ricerca locale successiva, solo per nomi e senza aprire file:
+```bash
+find "$HOME" -maxdepth 7 -type f \(
+  -iname '*6054f328*' -o -iname '*6054_f*' -o -iname '*eb5aa5a3*'
+\) -printf '%p (%s bytes)\\n' 2>/dev/null
+```
+
+Se viene trovato un file candidato, verificare solo `sha256sum` e registrare il risultato; non eseguirlo. Se non viene trovato, lo step corretto è ottenere dagli autori conferma della corrispondenza journal/preprint e del protocollo di accesso, oppure dichiarare esplicitamente la deviazione sintetica. I file E1 A/B già disponibili restano sintetici inerti e non sono l'originale.
