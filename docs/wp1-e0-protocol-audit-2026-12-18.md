@@ -179,3 +179,11 @@ Esito documentale: E1 usa soltanto payload sintetici inerti, non malware/codice 
 **Disambiguazione:** `paper_distinct` indica l'ablation sul support design (3 identità benign + 3 stego distinte), non un payload ottenuto dal paper. A/B non sono quindi il payload originale per E0-A. Possono essere adottati solo come surrogati sintetici per un pilot diagnostico dichiarato, non per rivendicare una replica fedele. I run 690 esistenti usavano invece il default pseudo-random upstream perché `MODELXRAY_PAYLOAD_FILE` era unset.
 
 Conseguenza: il payload gate E0-A è **ancora aperto per la replica paper-faithful**. Non avviare il pilot class-specific come replica del paper con questi file. Se in seguito si sceglie un pilot sintetico, registrarlo come deviazione prima del run. Nessun binario è stato eseguito.
+
+## 9. Riconciliazione delle fonti sul payload D1 (18 dicembre 2026)
+
+Articolo journal 2026, DOI `10.1016/j.jisa.2026.104517`, dichiara che le varianti attaccate vengono rigenerate dal framework e non redistribuite perché conterrebbero i payload malware embedded. Il `REPRODUCING.md` upstream pinned dichiara che gli artefatti end-to-end `_repro.csv` sono stati prodotti con un payload malware reale in `$MODELXRAY_PAYLOAD_FILE`. `model_xray/data/paths.py` e `attack_pipeline.py` chiariscono che, se la variabile è unset, il runner cade su `PayloadType.RANDOM` (pseudo-random uniforme), non sul payload reale.
+
+Il preprint 2024 (arXiv:2409.19310) specifica per Small CNN Zoo / STL10 un campione MalwareBazaar con SHA-256 `6054f328f8d54d0a54f5e3b90cff020e139105eb5aa5a3be52c29dbea6289c30`, denominato `m_6054_f`. Questo è un fingerprint verificabile per una ricerca locale, ma **non viene elevato a protocollo journal confermato**: il testo journal accessibile e il pinned framework non confermano esplicitamente che il campione sia invariato fra le due versioni.
+
+Decisione: non scaricare né eseguire malware. Cercare localmente un file per nome/hash, verificare solo SHA-256 se esiste. Se manca o se gli autori non confermano che il fingerprint sia lo stesso del journal, il classwise pilot con E1 A/B può essere solo un esperimento sintetico diagnostico. Non dichiararlo replica paper-faithful.
