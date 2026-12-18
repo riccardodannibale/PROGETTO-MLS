@@ -260,3 +260,19 @@ This does not isolate a cause: the NumPy host split changes between runs and Ten
 The diagnostic runner was updated to accept optional `--tf-seed`, call `tf.keras.utils.set_random_seed` before FSL training, and record the TF seed in the manifest. This is RNG seed control, not a guarantee of bitwise determinism.
 
 Next planned work is the 10-job controlled seed screen on X=22,23 in `docs/e0a-split-init-decomposition-protocol-2026-12-18.md`. Full report: `reports/e0a-classwise-seed-stability-2026-12-18.md`. WP1 remains in progress; WP2 blocked.
+
+
+## 14. Controlled split / TF seed screen — console results (18 December 2026)
+
+The user executed five configurations and ten total jobs for X=22,23:
+- split 0 / TF seed 0,1,2;
+- split 1 / TF seed 0;
+- split 2 / TF seed 0.
+
+All five runner invocations printed `COMPLETE: 2 jobs, 4 class-specific rows`. Per-job scores transcribed from the console, with BA=(a0+ai)/2, are documented in `reports/e0a-split-init-decomposition-results-2026-12-18.md`.
+
+The main finding is that both split composition and TF initialization materially affect the metrics. At fixed split 0, centroid BA varies 0.675–0.999 (X=22) and 0.817–0.994 (X=23); 1-NN varies 0.652–0.764 and 0.752–0.847. At fixed TF seed 0, centroid varies 0.505–0.832 and 0.505–0.883; 1-NN 0.512–0.652 and 0.519–0.782. Split 2 produces near-chance BA and highly class-asymmetric predictions at both anchors.
+
+The present design only screens one factor at a time around a shared reference. It does not estimate split×initialization interactions and is not a formal variance-components analysis. The user has supplied console logs but not yet the raw CSVs/manifests for these runs; the report explicitly marks values as console transcriptions pending inspection and hash validation.
+
+No full X=1…23 sweep should be started. First validate all output CSVs/manifests. Thereafter consider increasing support size to 10 or 20 hosts per class (controlled sensitivity) before further expansion. D1 and payload remain local candidate / synthetic inert surrogate; this is not paper-faithful E0-A. WP1 IN PROGRESS; WP2 BLOCKED.
