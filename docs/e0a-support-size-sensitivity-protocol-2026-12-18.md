@@ -23,9 +23,12 @@ In `model_xray/models/siamese.py`, `make_triplets`:
 The Siamese object subsequently calculates and retains embeddings for the entire `x_train,y_train` passed to `fit_and_keep_refs`.
 
 Consequences with the unchanged upstream default:
-- **K=3:** all 3 examples/class contribute to triplet generation; total triplets = 2 × C(3,2) × 3 = 18.
-- **K=10:** all 10/class contribute; total triplets = 2 × C(10,2) × 10 = 900.
-- **K=20:** only 10/class are sampled for triplet generation (900 triplets), but all 20/class remain in the reference bank used by centroid and 1-NN.
+Each call to `make_triplets` generates:
+- **K=3:** all 3 examples/class contribute; 2 × C(3,2) × 3 = **18 triplets per generator pass**.
+- **K=10:** all 10/class contribute; 2 × C(10,2) × 10 = **900 triplets per generator pass**.
+- **K=20:** only 10/class are sampled for triplet generation; **900 triplets per generator pass**, while all 20/class remain in the reference bank used by centroid and 1-NN.
+
+Important implementation detail: `fit_and_keep_refs` calls `make_triplets` separately for the training dataset and validation dataset (the current wrapper passes the training data as its own validation source). The two calls sample independently. Thus the total generated triplets per fit are twice the per-generator-pass values: 36 for K=3 and 1,800 for K=10 or K=20. The model's reference bank still retains all K examples/class.
 
 Therefore K=20 is a larger inference reference bank, not Siamese representation training on 20 examples/class. K=3 versus K=10 also changes the number of triplets and batches per epoch; the conditions are not compute-matched. Do not describe the result as a pure effect of sample count. Do not modify the pinned upstream implementation.
 
@@ -96,3 +99,31 @@ Expected output root after implementation:
 This 12-job pilot uses one fixed host pool and two TF seeds. It can show whether a support-size trend is directionally stable across two initializations on that pool; it cannot estimate between-pool uncertainty. If the trend changes sign or remains strongly seed-sensitive, do not claim a support-size effect: add a second independently selected host pool only if that uncertainty is the main remaining question.
 
 Do not start the full 23-anchor sweep. Preserve the 3×3 matrix as diagnostic evidence only. WP1 remains **IN PROGRESS — E0 GO/NO-GO NOT PASSED**; WP2 remains **BLOCKED**.
+
+
+## 8. Project-side runner implementation
+
+A separate runner has been added at `scripts/diagnostics/run_exp1_fsl_support_size_pilot.py`. It does not patch the upstream repository and pins the same upstream commit, D1 weights SHA-256, and inert payload-A SHA-256 described above.
+
+The runner creates one maximum 20+20 support pool, nested K=3/10/20 subsets, and one held-out test set reused for every K, X and TF seed. It writes top-level and per-job manifests, split indices, classwise results and balanced-accuracy checks. Per-job manifests record K, X, TF seed, support/test identity hashes, and the triplet count **per generator pass** and across train+validation generation. The final manifest records hashes for split indices, each job manifest, and both CSV outputs.
+
+### Preflight only (no training)
+
+Locate the already-created inert payload A and require exactly one match:
+
+```bash
+mapfile -t PAYLOADS < <(find "$HOME" -type f -name 'payload_A.bin' -not -path '*/.git/*' -print)
+printf 'payload_A matches: %s\\n' "${#PAYLOADS[@]}"
+test "${#PAYLOADS[@]}" -eq 1 || { echo "Expected exactly one payload_A.bin"; exit 1; }
+PAYLOAD_A="${PAYLOADS[0]}"
+
+python scripts/diagnostics/run_exp1_fsl_support_size_pilot.py \\
+  --weights "$HOME/data/modelxray/ghrp_zoos/stl10/weights.npy" \\
+  --payload-file "$PAYLOAD_A" \\
+  --out-dir "$HOME/mlsec-local/runs/e0a_support_size_nested_20261218" \\
+  --dry-run
+```
+
+The dry run verifies both input hashes, the D1 shape/dtype, disjoint support/test identities, nested supports and the planned job grid. It must print `DRY RUN OK`; it creates no output directory and launches no training. Only after inspecting that output should the same command be rerun **without** `--dry-run` to launch the 12 jobs. The actual run refuses an existing output directory.
+
+Implementation status at registration: **RUNNER ADDED — PREFLIGHT NOT YET EXECUTED — NO TRAINING LAUNCHED**.
