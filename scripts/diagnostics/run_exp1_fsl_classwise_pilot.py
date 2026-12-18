@@ -3,7 +3,7 @@
 
 One detector is trained per (repeat,X), then tested on benign-only, attacked-only,
 and combined sets. No upstream source is modified; no detector checkpoint saved.
-NumPy split is seeded like the pinned runner; TensorFlow initialization is not.
+NumPy split is seeded like the pinned runner; optional --tf-seed controls Python/NumPy/TensorFlow RNGs before detector training.
 """
 from __future__ import annotations
 import argparse
@@ -82,6 +82,11 @@ def worker(conn, job: dict) -> None:
         yb = np.zeros(len(xb_te), dtype=np.int64)
         ym = np.ones(len(xm_te), dtype=np.int64)
 
+        tf_seed = job.get("tf_seed")
+        if tf_seed is not None:
+            import tensorflow as tf
+            tf.keras.utils.set_random_seed(int(tf_seed))
+
         model = train_fsl(Xtr, ytr, model_arch="osl_siamese_cnn",
                           imsize=100, mode=job["mode"])
         a0 = evaluate_model(model, xb_te, yb)
@@ -124,6 +129,8 @@ def main() -> int:
     p.add_argument("--n-repeats", type=int, default=1)
     p.add_argument("--x-range", type=int, nargs="+", default=list(range(1, 24)))
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--tf-seed", type=int, default=None,
+                   help="Optional seed for Python, NumPy and TensorFlow before FSL detector training")
     p.add_argument("--mode", choices=("ub", "es", "st"), default="ub")
     p.add_argument("--n-test", type=int, default=300)
     p.add_argument("--num-threads", type=int, default=2)
@@ -175,7 +182,8 @@ def main() -> int:
         "weights_shape": list(w.shape), "payload_path": payload, "payload_sha256": payload_sha,
         "payload_mode": "binary_file" if payload else "random_unseeded",
         "mode": a.mode, "n_repeats": a.n_repeats, "x_range": a.x_range,
-        "numpy_split_seed": a.seed, "tensorflow_init_seeded": False,
+        "numpy_split_seed": a.seed, "tensorflow_seed": a.tf_seed,
+        "tensorflow_init_seeded": a.tf_seed is not None,
         "train_total": 6, "train_benign": 3, "train_attacked": 3,
         "test_per_class": min(a.n_test, n - 6), "completed_jobs": [],
     }
@@ -191,7 +199,8 @@ def main() -> int:
                 for x in a.x_range:
                     parent, child = ctx.Pipe(duplex=False)
                     task = {"weights": str(weights_path), "payload": payload, "train_idx": s["train_idx"],
-                            "test_idx": s["test_idx"], "x": x, "mode": a.mode}
+                            "test_idx": s["test_idx"], "x": x, "mode": a.mode,
+                            "tf_seed": a.tf_seed}
                     proc = ctx.Process(target=worker, args=(child, task))
                     proc.start(); child.close()
                     result = None
