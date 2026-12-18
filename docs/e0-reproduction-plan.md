@@ -660,3 +660,24 @@ This supports feasibility of 5 repeats at a single severity X=23 within current 
 The user's attempt to run `consolidate_exp1_fsl_pilot.py` stopped with `Output già esistente` for the default output path. The helper correctly refuses to overwrite an existing CSV/manifest without `--force`. This response does not show whether the existing files are valid or were fully generated; therefore no consolidated CSV SHA256 is yet claimed. Next, rerun the helper to a new, unused output directory (e.g. `$HOME/data/modelxray/exp1_fsl_ub_repeat0_allx_verified`) and verify the resulting manifest/CSV.
 
 Next execution gate: use a 10-repeat X=23 run only if the user agrees to the added CPU time; otherwise the 5-repeat stress test is enough to justify planning a per-X 30-repeat schedule with process isolation. Before launching the full grid, estimate total wall time using observed per-repeat performance and preserve exact original hyperparameters. Full Exp 1 and E0-B/C/Exp2/2.5 remain pending; MLS permutation-only experiments remain deferred.
+
+
+## WP1 selective-reference closure — 18 dicembre 2026
+
+**Decisione di scope:** WP1 viene chiuso come riferimento selettivo con limitazioni esplicite. Non dichiariamo una replica paper-equivalente o integrale di Model X-Ray.
+
+Perimetro accettato:
+- audit e pinning della sorgente Model X-Ray;
+- D1 STL10 candidate ricostruita con `hyp_fix+hyp_rand`, epoch 50, cache `weights.npy` generata dal compiler upstream e validata;
+- runner FSL UB eseguito su 23×30 repeat con 690/690 record strutturalmente validati;
+- metriche e anomalia X=23 documentate come descrittive del nostro test bilanciato;
+- confronto dei CSV storici e del runner corrente, chiarendo la differenza tra accuratezza combinata e accuratezze class-specific;
+- payload pseudo-casuale esplicitato come deviazione;
+- baseline 4.000/1.000 non eseguite perché N=4.693 e il codice underfilla silenziosamente il test a 693;
+- FamousCNN OOD e MaleficNet non eseguiti perché non necessari per la research question MLS in questa fase.
+
+Criterio di chiusura: le evidenze sufficienti per stabilire un riferimento tecnico e i limiti di confrontabilità sono conservate; ulteriori run della replica non hanno un valore marginale proporzionato per la domanda centrale sulle permutazioni.
+
+WP1 è quindi **CLOSED_WITH_LIMITATIONS**. La formulazione ammessa in tesi è “selective, protocol-audited reference to Model X-Ray”; non “exact reproduction of Model X-Ray”.
+
+La chiusura WP1 autorizza l'avvio WP2. Ogni esperimento successivo deve essere motivato dalla domanda: se un payload è codificato solo nell'ordinamento dei neuroni, è distinguibile da permutazioni benigne function-preserving?
