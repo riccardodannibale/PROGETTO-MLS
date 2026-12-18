@@ -226,3 +226,19 @@ La nota precedente che attribuiva direttamente al §4.4.1 del journal 2026 il fi
 Fonte preprint: https://arxiv.org/html/2409.19310v1 (IV-C1). Fonte journal: https://www.sciencedirect.com/science/article/pii/S221421262600147X (Data availability). Vedere `docs/wp1-journal-preprint-version-reconciliation-2026-12-18.md`.
 
 Conseguenza: non equiparare automaticamente il preprint 2024 al journal 2026. La discrepanza resta: preprint ~50.000, guida upstream ~5.000, candidato locale 4.693. Richiesta di chiarimento agli autori preparata; non inviata. WP1 resta aperto, WP2 bloccato; nessun training.
+
+
+## 12. E0-A classwise boundary diagnostic — completed (18 December 2026)
+
+Run: `E0A-CLASSWISE-20261218T103442Z`. The user executed the classwise pilot with one NumPy split (seed 0), X=1,22,23, six training hosts (3 benign + 3 attacked), 300 test hosts per class, OSL UB and two CPU threads. Three jobs completed; six class-specific rows and three balance checks were emitted. The same train/test index hashes were reused for all X anchors.
+
+Results:
+- X=1: centroid a0/ai 0.7767/0.2200, BA 0.4983; 1-NN 0.5100/0.4900, BA 0.5000.
+- X=22: centroid 0.7833/0.5267, BA 0.6550; 1-NN 0.2767/0.9600, BA 0.6183.
+- X=23: centroid 0.4000/0.9367, BA 0.6683; 1-NN 0.6667/0.9000, BA 0.7833.
+
+Maximum absolute error in `BA=(a0+ai)/2`: centroid 5.55e-17; 1-NN 0. All checks pass. Manifest records D1 SHA `21f2291bc0a97ff3d2b398984581850effce96d203303d96289217a0be44d43b`, E1 synthetic inert payload A SHA `247e5e16196b26b75d9e9d2abf1b010c69a417c1b7ec2ccea5dca75cb247d01a`, upstream pin and output hashes.
+
+Interpretation is descriptive only: one repeat; TensorFlow initialization unseeded; D1 is the 4,693-row local candidate; payload is synthetic inert, not the paper payload. The three anchors do not constitute a full weighted-metric curve or demonstrate the paper's headline result. Full report: `reports/e0a-classwise-boundary-pilot-results-2026-12-18.md`.
+
+Next action: run two additional repeats on the same anchors using NumPy split seeds 1 and 2 (six training jobs) before considering the full 23-anchor diagnostic sweep. WP1 remains IN PROGRESS; E0 go/no-go not passed; WP2 remains BLOCKED.
