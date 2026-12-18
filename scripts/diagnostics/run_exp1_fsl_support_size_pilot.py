@@ -314,8 +314,8 @@ def main() -> int:
         parser.error("This frozen protocol requires X anchors exactly 22 and 23")
     if sorted(args.tf_seeds) != [0, 1]:
         parser.error("This frozen protocol requires TensorFlow seeds exactly 0 and 1")
-    if args.seed != 0 or args.n_test != 300 or args.mode != "ub":
-        parser.error("Frozen protocol requires NumPy seed 0, 300 test identities and FSL mode UB")
+    if args.seed != 0 or args.n_test != 300 or args.mode != "ub" or args.num_threads != 2:
+        parser.error("Frozen protocol requires NumPy seed 0, 300 test identities, FSL mode UB and 2 CPU threads")
 
     payload_path = args.payload_file.expanduser().resolve()
     if not payload_path.is_file():
