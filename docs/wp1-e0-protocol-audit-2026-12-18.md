@@ -276,3 +276,21 @@ The main finding is that both split composition and TF initialization materially
 The present design only screens one factor at a time around a shared reference. It does not estimate split×initialization interactions and is not a formal variance-components analysis. The user has supplied console logs but not yet the raw CSVs/manifests for these runs; the report explicitly marks values as console transcriptions pending inspection and hash validation.
 
 No full X=1…23 sweep should be started. First validate all output CSVs/manifests. Thereafter consider increasing support size to 10 or 20 hosts per class (controlled sensitivity) before further expansion. D1 and payload remain local candidate / synthetic inert surrogate; this is not paper-faithful E0-A. WP1 IN PROGRESS; WP2 BLOCKED.
+
+
+## 15. Controlled seed-run raw artifact audit completed (18 December 2026)
+
+The user ran a validation script against all five output directories for the 3×3 split/TF-seed screen. Every manifest was complete; NumPy split seed, TensorFlow seed, seeded flag and X range matched the planned configuration; SHA-256 hashes of both CSV files matched the corresponding hashes in each manifest. All five configurations printed VERIFIED and the script printed ALL FIVE RUNS VERIFIED.
+
+Exact verified balanced accuracy:
+| Split | TF seed | X22 centroid | X22 NN | X23 centroid | X23 NN |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 0 | 0.6750 | 0.6517 | 0.8167 | 0.7817 |
+| 0 | 1 | 0.9983 | 0.6917 | 0.9933 | 0.7517 |
+| 0 | 2 | 0.9867 | 0.7633 | 0.9767 | 0.8467 |
+| 1 | 0 | 0.8317 | 0.5667 | 0.8833 | 0.7583 |
+| 2 | 0 | 0.5050 | 0.5117 | 0.5050 | 0.5183 |
+
+This raw-artifact check supersedes the earlier "pending CSV/manifest verification" qualifier. It verifies output hashes against manifests, not TensorFlow bitwise determinism. The report has the complete interpretation and caveats.
+
+Next: optionally fill missing split×TF seed cells (1,1), (1,2), (2,1), (2,2) for X22 and X23: eight trainings, one per cell. This completes a small 3×3 design to inspect interaction, without claiming a formal variance-components estimate. Full 23-anchor curve remains deferred. WP1 open; WP2 blocked.
