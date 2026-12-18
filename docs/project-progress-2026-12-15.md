@@ -1,26 +1,26 @@
 # Stato complessivo del progetto MLS
 
-Data aggiornamento: 15 dicembre 2026  
+Data aggiornamento: 18 dicembre 2026  
 Repository: `riccardodannibale/PROGETTO-MLS`  
 Upstream fissato: `danigil/ModelXRay`, commit `a880e332f556fc71faf8d3753931005d5d019339`
 
 ## Avanzamento complessivo
 
-**Stima di lavoro completato: circa 16%. Stima di lavoro rimanente: circa 84%.**
+**Stima di lavoro completato: circa 20%. Stima di lavoro rimanente: circa 80%.**
 
-È una stima gestionale ponderata per work package, non una metrica sperimentale. Pesi assegnati: WP0 10%, WP1 25%, WP2 15%, WP3 10%, WP4 15%, WP5 20%, WP6 5%. WP0 è completato; WP1 è stimato al 24% del proprio carico (contributo ponderato 6 punti); WP2–WP6 non sono iniziati. Il calcolo è 10% + (25% × 24%) = 16%.
+È una stima gestionale ponderata per work package, non una metrica sperimentale. Pesi assegnati: WP0 10%, WP1 25%, WP2 15%, WP3 10%, WP4 15%, WP5 20%, WP6 5%. WP0 è completato; WP1 è stimato al 40% del proprio carico (contributo ponderato 10 punti); WP2–WP6 non sono iniziati. Il calcolo è 10% + (25% × 40%) = 20%.
 
 | Work package | Peso progetto | Stato | Completamento stimato del WP |
 |---|---:|---|---:|
 | WP0 — setup, provenienza e audit | 10% | COMPLETATO | 100% |
-| WP1 — replica originale Model X-Ray | 25% | IN CORSO | 24% |
+| WP1 — replica selettiva di riferimento Model X-Ray | 25% | IN CORSO | 40% |
 | WP2 — validazione permutation function-preserving | 15% | DA INIZIARE | 0% |
 | WP3 — audit degli ordinamenti nativi | 10% | DA INIZIARE | 0% |
 | WP4 — dataset benign-vs-stego appaiato | 15% | DA INIZIARE | 0% |
 | WP5 — detector, transfer e valutazione ROC/AUPRC/TPR@FPR | 20% | DA INIZIARE | 0% |
 | WP6 — limite teorico e scrittura scientifica | 5% | DA INIZIARE | 0% |
 
-Il restante 84% non rappresenta solo rifiniture: la maggior parte degli esperimenti MLS (WP2–WP5) e gran parte della replica originale (WP1) devono ancora essere svolti.
+Il restante 80% non rappresenta solo rifiniture: la maggior parte degli esperimenti MLS (WP2–WP5) e una parte sostanziale della replica di riferimento (WP1) devono ancora essere svolti.
 
 ## Cosa è stato completato
 
@@ -32,25 +32,25 @@ Il restante 84% non rappresenta solo rifiniture: la maggior parte degli esperime
 - Provenienza D1 ancora aperta: hyp_fix+hyp_rand ed epoch 50 sono la ricostruzione meglio supportata, ma non confermata dagli autori.
 
 ### WP1 — avanzamento parziale
-- Percorso FSL OSL originale eseguito in smoke test ES e pilot UB su CPU.
-- Sweep UB monoprocesso X=1…23 tentato; OOM, con CSV parziale X=1…18. X=19…23 sono poi stati eseguiti isolatamente e consolidati in un pilot repeat-0.
-- Pilot X=23 in singolo processo da 3, 5 e 10 repeat completati; il run da 10 ha raggiunto circa 5,68 GiB RSS.
-- Driver project-side di process isolation aggiunto: conserva e verifica gli split NumPy del runner originale per repeat/chunk, registra peak RSS, tempi, CSV e manifest.
-- Run process-isolated FSL UB a 30 repeat, chunk 5, completate per:
-  - **X=1:** sei worker sequenziali, repeat 0–29, 30 righe; peak RSS massimo 3.994.620 KiB (circa 3,81 GiB); CSV SHA256 `366627aef85acf0de8b46b216f83510fc35db23eed2a89418f8b4e05008ed0d6`.
-  - **X=23:** sei worker sequenziali, repeat 0–29, 30 righe; peak RSS massimo 3.952.464 KiB (circa 3,77 GiB); CSV SHA256 `178862d03caecd76e0649b615eaa74d9ab1f63b790ce1b44cbf9839f55cd845d`.
-- Quindi, per la sola griglia FSL UB, risultano completate **2 severità su 23** (X=1 e X=23); restano X=2…22.
-- Il driver valida gli hash degli indici train/test e le righe CSV. Le metriche centroid/1-NN non sono riportate se non verificate nei CSV effettivi.
+
+- Ambiente, candidate D1 dataset e compiler upstream restano quelli descritti nell'audit WP0; la provenienza definitiva di D1 (root/epoch e corrispondenza alla versione journal) è ancora da confermare.
+- Il driver project-side di process isolation esegue il runner FSL upstream fissato e verifica gli split NumPy train/test, le righe CSV, le severità e la finitezza delle metriche. Non rende però il run bitwise identico: inizializzazione TensorFlow e RNG del payload upstream restano non fissati.
+- **Exp1 FSL UB, 30 repeat per severità: copertura completata X=1…23, 690 righe complessive**, su tre run con manifest/CSV separati:
+  - **X=1:** 30/30 righe, sei worker; CSV SHA256 `366627aef85acf0de8b46b216f83510fc35db23eed2a89418f8b4e05008ed0d6`; peak RSS massimo riportato 3.994.620 KiB.
+  - **X=2…22:** 630/630 righe, 126/126 worker validati; manifest `status=complete`; CSV SHA256 `8a9c89bc143478f02a6ec8f68e3a7aa29393fe5e94d694abfe52aa46c52941a5`.
+  - **X=23:** 30/30 righe, sei worker; CSV SHA256 `178862d03caecd76e0649b615eaa74d9ab1f63b790ce1b44cbf9839f55cd845d`; peak RSS massimo riportato 3.952.464 KiB.
+- La copertura 23×30 è quindi completa per il solo percorso FSL UB. I tre CSV non sono ancora stati uniti in un unico artefatto 690-righe e le statistiche per severità (centroid/1-NN) non sono ancora state calcolate: il nuovo script `scripts/diagnostics/summarize_exp1_fsl_ub_grid.py` prepara questo audit riproducibile.
+- La griglia FSL UB è **un blocco completato di WP1**, non la replica completa di Model X-Ray e non un esperimento MLS sulle permutazioni.
 
 ## Cosa manca
 
-### WP1 — chiusura replica originale
-1. Risolvere o dichiarare formalmente la provenienza definitiva D1: root esatte, politica epoch, popolazione e corrispondenza alla versione journal.
-2. Completare Exp1 FSL per tutte le severità X=1…23 con 30 repeat e log/metriche verificati; finora le run da 30 repeat sono limitate a X=1 e X=23.
-3. Eseguire e validare le baseline originali B1/B3/B4–B7 richieste dal protocollo, dopo audit dei requisiti di campionamento.
-4. Eseguire Exp2 FamousCNN ID/OOD (OSL; SRNet se sostenibile; OML e AL secondo protocollo).
-5. Eseguire Exp2.5 MaleficNet OOD.
-6. Riconciliare le differenze tra codice/preprint e versione journal, senza presentare i pilot come replica completa.
+### WP1 — chiusura della replica selettiva di riferimento
+1. Consolidare i tre CSV FSL UB, verificare formalmente la copertura 690/690 e produrre statistiche descrittive per X (centroid e 1-NN); non interpretare queste statistiche prima dell'audit.
+2. Risolvere o dichiarare esplicitamente il limite di provenienza D1: root esatte, politica epoch, popolazione e corrispondenza alla versione journal.
+3. Fare l'audit dei requisiti delle baseline originali e scegliere soltanto quelle che danno un confronto necessario alla nostra domanda o al riferimento FSL. Nessun lancio baseline prima di aver verificato dimensioni campionarie e fattibilità.
+4. Se utile dopo l'audit, eseguire un test FamousCNN OOD rappresentativo per verificare la generalizzazione del detector; non è necessario replicare ogni variante o architettura senza una motivazione scientifica.
+5. Tenere Exp2.5 MaleficNet come controllo facoltativo: avviarlo solo se colma una lacuna concreta e il protocollo è ricostruibile.
+6. Riconciliare le differenze tra codice/preprint e versione journal. La conclusione di WP1 sarà una replica selettiva e documentata, non una dichiarazione di riproduzione integrale se non supportata dai dati.
 
 ### WP2–WP6 — produzione sperimentale MLS
 - WP2: definire e validare P1/P2/P3 permutation-only, preservazione della funzione, logits, accuracy, multiset e hash dei checkpoint.
@@ -61,7 +61,8 @@ Il restante 84% non rappresenta solo rifiniture: la maggior parte degli esperime
 
 ## Vincoli e caveat permanenti
 
-- Non avviare WP2–WP5 prima della chiusura della replica originale WP1, salvo pianificazione non invasiva.
+- Non avviare WP2–WP5 prima della chiusura della replica selettiva WP1, salvo pianificazione non invasiva.
+- Non ampliare WP1 per completezza cosmetica: ogni baseline o studio aggiuntivo deve servire a validare il riferimento, verificare generalizzazione o supportare la research question MLS.
 - Non confondere plot cached, smoke test, pilot di fattibilità, risultati sperimentali originali e risultati MLS.
 - UB è configurato per un massimo di 100 epoche con early stopping; la progress bar `19/19` non certifica il numero di epoche effettive.
 - `MODELXRAY_PAYLOAD_FILE` è rimasto unset nei pilot: il codice upstream usa payload pseudo-casuale di default, non il payload reale del paper. Inoltre inizializzazione TensorFlow e RNG del payload non sono fissati; il driver preserva gli split NumPy, non l'identità bitwise dell'intero run.
@@ -71,6 +72,8 @@ Il restante 84% non rappresenta solo rifiniture: la maggior parte degli esperime
 
 ## Prossimo gate operativo
 
-La copertura process-isolated a 30 repeat è PASS per X=1 e X=23. Il run aggregato per X=2…22 è stato avviato dall'utente con nohup (PID 621720), chunk 5: 126 worker sequenziali pianificati. Dry-run PASS; al checkpoint dell'utente (elapsed 11:45) il parent PID 621720 era vivo e il worker figlio PID 621723 stava eseguendo X=2, repeat 0–4. Al successivo checkpoint (elapsed 14:49) il worker era ancora vivo, con CPU media 196% dall'avvio e RSS 3,389,080 KiB; WCHAN futex_wait_queue sul thread osservato non prova un blocco. Manifest in_progress con 0/126 job e 0/630 righe al precedente controllo; il driver registra un job solo dopo la validazione. Nessun worker PASS ancora verificato. Report di avvio: `docs/exp1-fsl-x2-x22-30repeats-launch-2026-12-15.md`. Non attribuire copertura alle altre X fino alla validazione di manifest e CSV. Una volta completata la matrice FSL, restano ancora le baseline originali, Exp2, Exp2.5 e la riconciliazione del protocollo journal. Non iniziare WP2–WP5 prima della chiusura WP1.
+**Stato 18 dicembre 2026:** la griglia Exp1 FSL UB a 30 repeat è completa su X=1…23 (690 righe validate nei tre run process-isolated). Il run aggregato X=2…22 ha manifest `status=complete`, 126/126 worker validati e 630/630 righe; CSV SHA256 `8a9c89bc143478f02a6ec8f68e3a7aa29393fe5e94d694abfe52aa46c52941a5`. X=1 e X=23 risultano già validati separatamente, con gli hash riportati sopra. Il completamento X=2…22 è registrato anche in `experiments/registry.csv`.
 
-Aggiornare questo documento e `experiments/registry.csv` dopo ogni nuovo risultato fornito dall'utente.
+**Prossima azione:** eseguire `scripts/diagnostics/summarize_exp1_fsl_ub_grid.py` sui tre CSV/manifest locali per creare un file combinato e un riepilogo per severità. Quindi auditare la provenienza D1 e scegliere le sole baseline/varianti di riferimento che aggiungono evidenza utile. I CSV e manifest grezzi restano locali; nel repository si registrano report, hash e sintesi, non dataset o artefatti pesanti.
+
+Non iniziare WP2–WP5 fino alla chiusura della replica selettiva WP1. Ricordare che il payload usato è quello pseudo-casuale predefinito upstream, non il payload reale del paper; l'inizializzazione TensorFlow e il RNG del payload non sono fissati e il numero effettivo di epoche UB non è noto.

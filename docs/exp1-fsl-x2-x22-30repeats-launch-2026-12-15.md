@@ -1,7 +1,8 @@
 # Avvio Exp1 FSL UB: X=2–22, 30 repeat, chunk 5
 
-Data: 15 dicembre 2026  
-Stato: **RUNNING — avvio confermato dall'utente, completamento non ancora verificato**  
+Avvio: 15 dicembre 2026  
+Completamento verificato dall'utente: 18 dicembre 2026  
+Stato: **COMPLETATO — 126/126 worker e 630/630 righe validate**  
 Upstream pinned: `a880e332f556fc71faf8d3753931005d5d019339`
 
 ## Configurazione
@@ -28,13 +29,29 @@ L'utente ha avviato il driver con `nohup` sulla nuova directory:
 
 Un controllo `ps` eseguito dall'utente ha mostrato PID 621720 in stato `Sl`, elapsed 10:34. Le letture di `tail -f` non hanno mostrato output; il buffering dello stdout reindirizzato è una spiegazione plausibile. Questo non è prova di blocco né prova di completamento dei worker. Al momento della registrazione non sono stati comunicati conteggio dei job nel manifest, righe CSV o worker PASS.
 
+## Esito finale (18 dicembre 2026)
+
+L'utente ha verificato il manifest finale:
+
+- `status=complete`
+- **126/126 worker validati**
+- **630/630 righe validate**
+- Gli ultimi worker registrati (`x20_r025_029`, `x21_r025_029`, `x22_r025_029`) sono in stato `validated`, 5 righe ciascuno.
+- SHA256 del CSV aggregato `fsl_osl.csv`: `8a9c89bc143478f02a6ec8f68e3a7aa29393fe5e94d694abfe52aa46c52941a5`.
+- Output: `$HOME/data/modelxray/exp1_fsl_process_isolated_x2_x22_30repeats_chunk5_run01/fsl_osl.csv`.
+- Manifest: `$HOME/data/modelxray/exp1_fsl_process_isolated_x2_x22_30repeats_chunk5_run01/manifest.json`.
+
+Il blocco copre 21 severità (X=2…22) × 30 repeat. Insieme ai run separati X=1 e X=23, 30 repeat ciascuno, completa la griglia FSL UB X=1…23 (690 righe), ma **non** chiude da solo Exp1 completo né WP1.
+
 ## Vincoli di interpretazione
 
-- Stato RUNNING, non PASS: non dichiarare completato alcun job senza verificarne il manifest e il relativo CSV.
-- La cartella dry-run precedente era diversa dalla directory `..._run01`; il lancio effettivo è stato indirizzato alla nuova directory.
-- Se il processo si interrompe, ispezionare manifest e job completati prima di riprendere; usare `--resume` solo con la stessa configurazione e la stessa directory di run.
-- I risultati X=1 e X=23, 30 repeat ciascuna, restano completati separatamente. La copertura confermata è quindi 2/23 severità (60/690 coppie repeat×X) prima di questo run; nessun incremento di copertura è ancora attribuito al nuovo run.
-- TensorFlow initialization e RNG del payload upstream non sono fissati; il driver riproduce e verifica gli split NumPy, non l'intero run bitwise.
+- La validazione del driver copre split NumPy, numero/ID dei repeat, corrispondenza X/X_hat e metriche finite; la conclusione del manifest è evidenza di completamento del run, non di equivalenza bitwise con un unico processo upstream.
+- `MODELXRAY_PAYLOAD_FILE` è rimasto unset: il codice upstream ha usato il payload pseudo-casuale predefinito, non il payload reale del paper.
+- Inizializzazione TensorFlow e RNG del payload non sono fissati. Gli split NumPy sono stati conservati e verificati.
+- Il dataset D1 (root e politica epoch) resta una ricostruzione candidata non ancora confermata dagli autori.
+- Le epoche effettive UB non sono state registrate con certezza; 100 è il massimo configurato, non un conteggio di epoche dimostrato.
+- I tre CSV (X=1, X=2…22, X=23) restano file separati localmente; il loro merge e il riepilogo metriche per X sono il prossimo audit.
+
 
 ## Monitoraggio
 
@@ -63,3 +80,8 @@ Al tempo elapsed 14:49 il controllo dell'utente mostra:
 - nessuna riga di manifest completata al checkpoint precedente (0/126).
 
 Interpretazione: worker ancora in esecuzione e ha consumato CPU in modo sostanziale. Il singolo WCHAN non è prova di hang; il manifest rimane la prova di completamento. Nessun worker è dichiarato PASS finché il processo non termina e il driver non valida CSV e split.
+
+
+## Chiusura operativa
+
+Il completamento del run X=2…22 è registrato in `experiments/registry.csv` e nel report `docs/exp1-fsl-ub-full-grid-2026-12-18.md`. Il prossimo passaggio è la consolidazione indipendente dei tre CSV, non un nuovo training.
