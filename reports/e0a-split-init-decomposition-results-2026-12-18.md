@@ -181,3 +181,17 @@ The exact CSV values supersede the earlier console-derived three-decimal approxi
 The crossed screen supports a strong descriptive dependence on the selected six-host support set and on TensorFlow initialization. Split 2 remains at chance across all TF seeds; split 0 has very high centroid BA for TF seeds 1/2; split 1 is mixed. Since there is only one realization per cell, this is a sensitivity screen, not a formal variance-components or interaction analysis. It is not evidence of robust detector generalization.
 
 Do not run the full 23-anchor sweep yet. The next useful diagnostic is support-size sensitivity at fixed X=22,23, with nested balanced supports K=3,10,20 hosts per class and exactly the same held-out host indices for every K and X. Reserve the maximum 20+20 support pool once, then draw the test set from the remaining host indices and reuse it across conditions. Before training, inspect the pinned upstream FSL training function to confirm that variable support-set sizes are accepted, then implement a separate auditable runner and protocol. This remains a project-side diagnostic on the local 4,693-row D1 candidate and synthetic inert payload A; it is not a faithful Model X-Ray reproduction. WP1 remains IN PROGRESS; E0 GO/NO-GO has not passed; WP2 remains BLOCKED.
+
+
+## Upstream FSL support-size behavior — source inspection (18 December 2026)
+
+Before implementing the next diagnostic, the pinned upstream code was inspected at `a880e332f556fc71faf8d3753931005d5d019339`:
+- `model_xray/fsl/train.py`: `train_fsl(..., triplets_per_class=10)` passes `size=triplets_per_class` into `Siamese.fit_and_keep_refs`.
+- `model_xray/models/siamese.py`: `make_triplets` samples at most `size` examples from each class, then enumerates all positive pairs within each class against all samples in the opposite class. The model subsequently calculates/stores embeddings for the entire `x_train,y_train` supplied to `fit_and_keep_refs`.
+
+Implication for the planned K=3,10,20 support sizes:
+- K=3: all three examples per class contribute to triplet generation, producing 18 triplets total (9 per class).
+- K=10: all ten per class contribute, producing 900 triplets total.
+- K=20: the upstream default still samples only 10 per class for triplet generation (900 triplets); however, all 20 per class are retained for the reference embeddings used by centroid and 1-NN.
+
+Thus K=20 tests a larger reference bank, but it does **not** train the Siamese representation on 20 examples per class under the unchanged upstream default. Training-triplet counts also differ greatly between K=3 and K=10/20, so compute/optimization budget is not held constant. These facts will be explicit in protocol and interpretation; do not silently claim a pure sample-size effect or change upstream code.
