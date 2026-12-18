@@ -206,3 +206,25 @@ Le prime cinque celle erano già verificate su CSV/manifest. Le quattro nuove so
 Pattern: split 2 produce BA ~0.5 indipendentemente dal TF seed; split 0 ha centroid molto alto con TF seed 1/2; split 1 mostra risposte differenti fra TF seed. Questo è compatibile con effetti di split, inizializzazione e possibile interazione, ma una sola osservazione per cella non consente inferenza statistica. X=23 spesso migliora rispetto a X=22, ma non in modo abbastanza uniforme da dimostrare un confine stabile.
 
 Prossimo gate: validare manifest, seed, X, hash input/output, row counts e balanced identity delle quattro nuove directory. Dopo il freeze della matrice si passerà a un pilot sulla dimensione del support set, prima di una curva X completa. Nessun training aggiuntivo avviato dopo il completamento dei 18 job. D1 e payload restano rispettivamente candidate locale 4.693 e surrogato sintetico inerte; nessuna replica paper-faithful dichiarata. WP1 aperto; WP2 bloccato.
+
+
+## Analisi completa della matrice 3×3 — 18 job completati (18 dicembre 2026)
+
+Le quattro nuove configurazioni (split1/TF1, split1/TF2, split2/TF1, split2/TF2) hanno terminato due job ciascuna. La matrice dei 18 training è completa secondo il log console. I valori per le quattro celle nuove sono trascritti dalle righe di avanzamento e sono da validare contro CSV e manifest; le prime cinque configurazioni risultano già sottoposte a verifica hash.
+
+Balanced accuracy:
+| Split NumPy | TF seed | X22 centroid | X22 1-NN | X23 centroid | X23 1-NN |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 0 | 0.6750 | 0.6517 | 0.8167 | 0.7817 |
+| 0 | 1 | 0.9983 | 0.6917 | 0.9933 | 0.7517 |
+| 0 | 2 | 0.9867 | 0.7633 | 0.9767 | 0.8467 |
+| 1 | 0 | 0.8317 | 0.5667 | 0.8833 | 0.7583 |
+| 1 | 1 | 0.5050 | 0.5750 | 0.7085 | 0.8215 |
+| 1 | 2 | 0.7870 | 0.6300 | 0.8685 | 0.8285 |
+| 2 | 0 | 0.5050 | 0.5117 | 0.5050 | 0.5183 |
+| 2 | 1 | 0.5000 | 0.5000 | 0.5000 | 0.4985 |
+| 2 | 2 | 0.5030 | 0.5035 | 0.5000 | 0.5035 |
+
+Il pattern mostra una marcata sensibilità alla composizione dei sei host di training e alla inizializzazione TensorFlow. Lo split 2 produce risultati prossimi al caso casuale sotto tutti i TF seed; lo split 0 dà centroid quasi perfetto con TF 1/2; lo split 1 è intermedio/variabile. Possibile interazione fra split e inizializzazione, non dimostrata statisticamente con una sola osservazione per cella.
+
+Decisione: non procedere ancora con tutti i 23 anchor. Prima verificare output grezzi delle ultime quattro celle; quindi pilotare l'effetto della dimensione del supporto. Restano payload sintetico e D1 locale ricostruito; niente affermazioni paper-faithful.
