@@ -280,3 +280,17 @@ Implementation properties:
 Triplet-count semantics were clarified against the pinned source: each make_triplets call creates 18 triplets for K=3 or 900 for K=10/20. fit_and_keep_refs creates separate training and validation triplet datasets, so the total generated in both datasets is 36 or 1,800, respectively. For K=20 the model retains all 20 references/class, although only 10/class are sampled in each triplet-generation call.
 
 **Current state: runner committed; preflight not yet run; no new training launched.** Next action is the documented --dry-run. Only after its checks and output are reviewed should the same command be executed without --dry-run. This remains a diagnostic using the local 4,693-row D1 candidate and synthetic inert payload A; it is not a paper-faithful reproduction and does not pass the E0 gate. WP1 remains IN PROGRESS; WP2 remains BLOCKED.
+
+
+## E0-A support-size runner — preflight superato (18 dicembre 2026)
+
+L'utente ha ripristinato l'ambiente corretto `$HOME/.venvs/modelxray-cpu` (Python 3.11.9, NumPy 1.26.4, TensorFlow 2.15.1; nessuna GPU visibile) ed eseguito il runner con `--dry-run`. Esito verificato: `DRY RUN OK: no output directory created and no training launched`.
+
+Input:
+- D1 candidate SHA-256: `21f2291bc0a97ff3d2b398984581850effce96d203303d96289217a0be44d43b`;
+- payload A SHA-256: `247e5e16196b26b75d9e9d2abf1b010c69a417c1b7ec2ccea5dca75cb247d01a`;
+- split hashes: benign support pool `0cf02cd4852fef4f5227b1c74e0363a16d748e6638e74196fb47220c0061b77c`, attacked support pool `826c8efa82045e0fa36ee281a6fc3a291b08758e9877b3b12e763f1d63c8731e`, test indices `3f0e30da9e5dbefa610bb4ffc9a29cda809d29360e402c484ed4b4d8b02cee88`.
+
+The exact 12-job matrix K=3/10/20 × X=22/23 × TF seed=0/1 was emitted. No output directory, manifest or training run was created by the dry-run. Next action: launch the 12 jobs using the same interpreter, inputs and output root, then audit all manifests/CSV hashes and classwise metrics.
+
+Project focus reminder: this diagnostic does not replace the main objective. WP1 is still the controlled reproduction/verification of original Model X-Ray and its E0 go/no-go; only after that gate can WP2 permutation-preserving transformations proceed, followed by benign/stego dataset construction and detector/transfer evaluation (WP3–WP5), then theoretical limits and writing (WP6). WP1 IN PROGRESS; WP2 BLOCKED.
