@@ -141,3 +141,43 @@ Balanced accuracy calculated from the displayed classwise console values (new ce
 All tests use the local 4,693-row D1 candidate and synthetic inert payload A. This remains a diagnostic deviation, not a faithful paper reproduction. No inference to permutation-based steganalysis is warranted.
 
 Next: validate the four new directories' manifests, seed values, exact X range, input hashes, CSV row counts, balance identities and output SHA-256. Only after validation freeze the 3×3 matrix and plan support-size sensitivity. Do not start the full 23-anchor sweep yet.
+
+
+## Raw artifact verification of all nine matrix configurations — 18 December 2026
+
+The user ran the validator on the four newly completed directories: `(split,TF)=(1,1),(1,2),(2,1),(2,2)`. All four printed `VERIFIED`, and the script ended with `ALL FOUR NEW RUNS VERIFIED`.
+
+For each directory, the validator checked:
+- manifest status `complete`;
+- exact NumPy split seed and TensorFlow seed;
+- `tensorflow_init_seeded == true`;
+- `x_range == [22,23]`;
+- D1 weights and synthetic payload A SHA-256 equal the expected input hashes;
+- six training hosts and two completed jobs;
+- four classwise rows and two balance-check rows;
+- SHA-256 of both CSV files equals the hashes recorded in the manifest;
+- for X=22 and X=23, the classwise balanced-accuracy identity agrees with both manifest/check fields within 1e-8.
+
+This completes the raw-artifact audit for all nine configurations. The first five had passed the same validator previously; the four new directories now pass too. All 18 training jobs and all nine split×TF configurations are therefore **COMPLETE + ARTIFACT-VERIFIED**. The validator output did not print raw file digests, so the repository records the manifest-backed checks and the local paths, not invented digest values.
+
+Exact balanced accuracy recomputed from CSVs (not rounded console progress lines):
+
+| NumPy split | TF seed | X22 centroid BA | X22 1-NN BA | X23 centroid BA | X23 1-NN BA |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 0 | 0.6750 | 0.6517 | 0.8167 | 0.7817 |
+| 0 | 1 | 0.9983 | 0.6917 | 0.9933 | 0.7517 |
+| 0 | 2 | 0.9867 | 0.7633 | 0.9767 | 0.8467 |
+| 1 | 0 | 0.8317 | 0.5667 | 0.8833 | 0.7583 |
+| 1 | 1 | 0.5050 | 0.5750 | 0.7083 | 0.8217 |
+| 1 | 2 | 0.7867 | 0.6300 | 0.8683 | 0.8283 |
+| 2 | 0 | 0.5050 | 0.5117 | 0.5050 | 0.5183 |
+| 2 | 1 | 0.5000 | 0.5000 | 0.5000 | 0.4983 |
+| 2 | 2 | 0.5033 | 0.5033 | 0.5000 | 0.5033 |
+
+The exact CSV values supersede the earlier console-derived three-decimal approximations in the preceding section.
+
+### Interpretation and next bounded experiment
+
+The crossed screen supports a strong descriptive dependence on the selected six-host support set and on TensorFlow initialization. Split 2 remains at chance across all TF seeds; split 0 has very high centroid BA for TF seeds 1/2; split 1 is mixed. Since there is only one realization per cell, this is a sensitivity screen, not a formal variance-components or interaction analysis. It is not evidence of robust detector generalization.
+
+Do not run the full 23-anchor sweep yet. The next useful diagnostic is support-size sensitivity at fixed X=22,23, with nested balanced supports K=3,10,20 hosts per class and exactly the same held-out host indices for every K and X. Reserve the maximum 20+20 support pool once, then draw the test set from the remaining host indices and reuse it across conditions. Before training, inspect the pinned upstream FSL training function to confirm that variable support-set sizes are accepted, then implement a separate auditable runner and protocol. This remains a project-side diagnostic on the local 4,693-row D1 candidate and synthetic inert payload A; it is not a faithful Model X-Ray reproduction. WP1 remains IN PROGRESS; E0 GO/NO-GO has not passed; WP2 remains BLOCKED.
