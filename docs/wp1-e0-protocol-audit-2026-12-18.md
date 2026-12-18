@@ -348,3 +348,15 @@ The per-job manifest includes K, X, TF seed, NumPy split seed, all relevant iden
 Clarification from source: train_fsl invokes fit_and_keep_refs with test_data=(X_train,y_train). fit_and_keep_refs calls make_triplets once for training and again for validation, with independent random sampling. Report counts as per generator pass (K3=18; K10=K20=900) and total train+validation generated (K3=36; K10=K20=1,800). At K20, each generator samples 10/class, but the Siamese object retains all 20/class in its reference embeddings for centroid/1-NN.
 
 The documented first command is --dry-run, which verifies the immutable inputs and planned nested split without creating output or launching training. Implementation is committed, but preflight remains pending and no training has been launched. WP1 IN PROGRESS; WP2 BLOCKED.
+
+
+## Support-size pilot preflight — passed (18 December 2026)
+
+User executed `scripts/diagnostics/run_exp1_fsl_support_size_pilot.py --dry-run` inside `$HOME/.venvs/modelxray-cpu`: Python 3.11.9, NumPy 1.26.4, TensorFlow 2.15.1, CPU-only. The runner verified the expected D1 and payload-A SHA-256 values, produced the fixed split hashes, emitted all 12 intended K×X×TF jobs, and returned `DRY RUN OK`. It created no output directory and launched no training.
+
+Verified hashes from preflight:
+- benign support pool: `0cf02cd4852fef4f5227b1c74e0363a16d748e6638e74196fb47220c0061b77c`;
+- attacked support pool: `826c8efa82045e0fa36ee281a6fc3a291b08758e9877b3b12e763f1d63c8731e`;
+- common test indices: `3f0e30da9e5dbefa610bb4ffc9a29cda809d29360e402c484ed4b4d8b02cee88`.
+
+Next action is execution of those 12 jobs, followed by raw artifact validation. This is a bounded diagnostic on the local D1 reconstruction and inert payload A, not paper-faithful reproduction and not an E0 go decision. WP1 remains IN PROGRESS; WP2 BLOCKED.
