@@ -105,3 +105,24 @@ find "$HOME" -maxdepth 7 -type f \(
 ```
 
 Se viene trovato un file candidato, verificare solo `sha256sum` e registrare il risultato; non eseguirlo. Se non viene trovato, lo step corretto è ottenere dagli autori conferma della corrispondenza journal/preprint e del protocollo di accesso, oppure dichiarare esplicitamente la deviazione sintetica. I file E1 A/B già disponibili restano sintetici inerti e non sono l'originale.
+
+
+## Cross-check journal completo — correzione della provenienza payload e cardinalità D1 (18 dicembre 2026)
+
+La lettura del testo integrale dell'articolo journal 2026 risolve una cautela registrata nella sezione precedente:
+
+- La sezione 4.4.1 dell'articolo *Model X-Ray* (JISA 101, 104517, DOI 10.1016/j.jisa.2026.104517) riporta per SCZ/STL10 il fingerprint SHA-256 `6054f328f8d54d0a54f5e3b90cff020e139105eb5aa5a3be52c29dbea6289c30`, denominato `m_6054_f`.
+- Il fingerprint è quindi confermato anche nella versione journal 2026: non è più corretto descriverlo come semplice candidato del preprint 2024.
+- La dichiarazione di disponibilità dati specifica che le varianti attaccate vengono rigenerate dal framework e non redistribuite, perché conterrebbero i pesi originali con payload malware incorporati. Non scaricare né eseguire il campione.
+
+### Discrepanza sulla popolazione SCZ
+
+Il testo journal §4.4.1 descrive circa 50.000 modelli benigni SCZ. La guida `REPRODUCING.md` del repository upstream fissato descrive invece D1/SCZ come circa 5.000 modelli. Il nostro artefatto locale candidato è `weights.npy` shape `(4693, 2864)`, coerente con la guida pubblica da circa 5.000 ma non con la cardinalità riportata nel testo journal.
+
+Questa è una discrepanza tra fonti della versione journal e artefatto di riproduzione, non una prova che il file locale sia errato. La popolazione locale resta una ricostruzione candidata; serve chiarimento degli autori o una fonte supplementare autorevole prima di dichiarare equivalenza.
+
+### Ricerca locale del fingerprint
+
+L'utente ha eseguito una ricerca limitata ai nomi file sotto `$HOME` (profondità massima 7) per `6054f328`, `6054_f` ed `eb5aa5a3`; non sono state restituite righe. Questo non è un controllo del contenuto dei file: non prova che nessun file con nome generico esista localmente. Il file MalwareBazaar non è stato scaricato, aperto o eseguito.
+
+**Esito:** fingerprint e versione journal riconciliati; disponibilità locale del file non dimostrata; dimensione della popolazione SCZ ancora discordante fra articolo e guida upstream. Il payload gate E0-A resta aperto.

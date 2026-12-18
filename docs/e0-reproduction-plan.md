@@ -683,3 +683,10 @@ Audit completo: `docs/wp1-e0-protocol-audit-2026-12-18.md`.
 - E0-B usa D2 Famous Small CNN per training, D2 Small CNN per il Weighted Metric ID e D4 MaleficNet GF50 per OOD; non usa D1.
 - E0-C: Exp1 B1/B3-B7; B2 non è cablata nel runner Exp1; Exp2 B3/B4-B7; Exp2.5 ha solo FSL. Il mismatch D1 N=4693 vs 4000+1000 richiede budget esplicito.
 - Prima del training eseguire inventory read-only con `scripts/diagnostics/audit_e0_local_artifacts.py`. Non scaricare né eseguire campioni malware sconosciuti.
+
+
+## Update — journal full-text cross-check for D1 payload and SCZ count (2026-12-18)
+
+The full JISA 2026 article §4.4.1 confirms the SCZ/STL10 payload fingerprint previously visible in the 2024 preprint: SHA-256 `6054f328f8d54d0a54f5e3b90cff020e139105eb5aa5a3be52c29dbea6289c30`, identifier `m_6054_f`. This supersedes earlier notes that journal equivalence was unconfirmed. The local filename search for the fingerprint returned no match; it did not hash arbitrary local file contents. No malware was downloaded or executed.
+
+The same article §4.4.1 says the SCZ benign pool has approximately 50,000 models. The pinned upstream `REPRODUCING.md` describes approximately 5,000, matching the locally assembled candidate `weights.npy` shape `(4693, 2864)`. This is an unresolved journal-text vs public-reproduction-artifact population discrepancy. Do not silently label the local candidate an exact journal reproduction; seek author clarification or authoritative supplementary provenance. E0-A payload and population gates remain open, WP2 remains blocked.

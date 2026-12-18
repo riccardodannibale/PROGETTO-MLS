@@ -187,3 +187,24 @@ Articolo journal 2026, DOI `10.1016/j.jisa.2026.104517`, dichiara che le variant
 Il preprint 2024 (arXiv:2409.19310) specifica per Small CNN Zoo / STL10 un campione MalwareBazaar con SHA-256 `6054f328f8d54d0a54f5e3b90cff020e139105eb5aa5a3be52c29dbea6289c30`, denominato `m_6054_f`. Questo è un fingerprint verificabile per una ricerca locale, ma **non viene elevato a protocollo journal confermato**: il testo journal accessibile e il pinned framework non confermano esplicitamente che il campione sia invariato fra le due versioni.
 
 Decisione: non scaricare né eseguire malware. Cercare localmente un file per nome/hash, verificare solo SHA-256 se esiste. Se manca o se gli autori non confermano che il fingerprint sia lo stesso del journal, il classwise pilot con E1 A/B può essere solo un esperimento sintetico diagnostico. Non dichiararlo replica paper-faithful.
+
+
+## 10. Cross-check del testo journal completo — aggiornamento del 18 dicembre 2026
+
+### Fingerprint payload D1: versione journal confermata
+
+La lettura del §4.4.1 del testo completo JISA 2026 risolve la cautela riportata nella sezione 9: l'articolo journal riporta lo stesso SHA-256 SCZ/STL10 del preprint 2024, `6054f328f8d54d0a54f5e3b90cff020e139105eb5aa5a3be52c29dbea6289c30`, con identificatore `m_6054_f`. La versione journal conferma quindi il fingerprint. La ricerca locale per nome/hash filename non ha restituito risultati, ma non era una scansione del contenuto dei file. Il payload non è stato acquisito; nessun download o esecuzione.
+
+La dichiarazione dati journal (§Data availability) precisa che i modelli attaccati vengono rigenerati dal framework e non redistribuiti perché includerebbero i payload malware nei pesi. Il file binario esatto rimane quindi il gate operativo.
+
+### Popolazione SCZ: discrepanza da risolvere
+
+Il testo journal §4.4.1 descrive (n_b \approx 50{,}000) modelli benigni SCZ. La guida `REPRODUCING.md` nel repository upstream fissato riporta invece D1/SCZ come circa 5.000 modelli. Il nostro candidato locale compilato con il compiler upstream ha shape `(4693, 2864)`, dunque si allinea alla guida software da ~5k ma non alla numerosità descritta nel testo journal.
+
+Non assumere che 50.000 sia un refuso né che 4.693 sia la popolazione esatta del journal: è un conflitto fra fonti/artifact version. Richiedere chiarimento agli autori o documentazione supplementare prima di dichiarare riproduzione fedele. In particolare, il classwise pilot può verificare il protocollo metrico sul dataset locale, ma non colma questa discrepanza di popolazione.
+
+### Confronto del runner classwise
+
+Il codice del pilot project-side usa lo stesso `np.random.default_rng(seed)`, la stessa estrazione di sei indici train e fino a 300 indici test del runner upstream. Riutilizza gli stessi indici su tutti gli anchor X. La novità è la valutazione separata benign-only, attacked-only e combinata con identità di balanced accuracy. La inizializzazione TensorFlow resta non fissata, come nel runner originale.
+
+**Decisione operativa:** nessun training classwise finché non è disponibile il payload esatto o finché non viene autorizzato esplicitamente un run diagnostico con payload diverso e deviazione documentata. WP1 resta IN CORSO / E0 GO-NO-GO NON SUPERATO; WP2 resta BLOCCATO.

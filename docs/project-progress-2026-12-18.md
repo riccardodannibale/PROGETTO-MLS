@@ -76,3 +76,12 @@ Upstream fissato: `danigil/ModelXRay`, commit `a880e332f556fc71faf8d3753931005d5
 4. Se D2+D4 sono già disponibili, preparare E0-B dal runner Exp2.5. Non generare attacchi MaleficNet o acquisire malware durante il solo audit.
 5. Definire il budget baseline E0-C (4.000/693 oppure 3.693/1.000) prima del run.
 6. Solo dopo il confronto qualitativo E0-A/B/C applicare il go/no-go. WP2 resta sospeso fino ad allora.
+
+
+## Aggiornamento di provenienza E0-A — cross-check del journal integrale (18 dicembre 2026)
+
+Questa nota supersede le formulazioni precedenti secondo cui il fingerprint SCZ/STL10 del preprint non era confermato dal journal. Il testo completo JISA 2026 §4.4.1 riporta lo stesso SHA-256 `6054f328f8d54d0a54f5e3b90cff020e139105eb5aa5a3be52c29dbea6289c30` (`m_6054_f`). La ricerca locale appena eseguita per nomi file non ha restituito corrispondenze; non è stata eseguita una scansione hash del contenuto dei file, e il payload non è stato scaricato.
+
+Resta una nuova discrepanza di provenienza da risolvere: l'articolo journal §4.4.1 dichiara circa 50.000 modelli SCZ, mentre la guida upstream pinned dichiara circa 5.000 e il nostro candidato locale ha `weights.npy` shape `(4693, 2864)`. La ricostruzione locale è coerente con la guida software, ma non è ancora riconciliata con la cardinalità del testo journal. Non avviare il pilot come replica paper-faithful finché payload e provenienza della popolazione non sono chiariti.
+
+Ultimo comando utente: checkout aggiornato a `db19d93`; `git status --short` mostra il file non tracciato `reports/figures/gf_synthetic_smoke.png`. Non è stato aggiunto né cancellato. Il comando `--help` del pilot è terminato correttamente; nessun training avviato. WP1 resta aperto, WP2 bloccato.
