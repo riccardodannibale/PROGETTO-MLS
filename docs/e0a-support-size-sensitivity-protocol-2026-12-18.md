@@ -113,14 +113,14 @@ Locate the already-created inert payload A and require exactly one match:
 
 ```bash
 mapfile -t PAYLOADS < <(find "$HOME" -type f -name 'payload_A.bin' -not -path '*/.git/*' -print)
-printf 'payload_A matches: %s\\n' "${#PAYLOADS[@]}"
+printf 'payload_A matches: %s\n' "${#PAYLOADS[@]}"
 test "${#PAYLOADS[@]}" -eq 1 || { echo "Expected exactly one payload_A.bin"; exit 1; }
 PAYLOAD_A="${PAYLOADS[0]}"
 
-python scripts/diagnostics/run_exp1_fsl_support_size_pilot.py \\
-  --weights "$HOME/data/modelxray/ghrp_zoos/stl10/weights.npy" \\
-  --payload-file "$PAYLOAD_A" \\
-  --out-dir "$HOME/mlsec-local/runs/e0a_support_size_nested_20261218" \\
+python scripts/diagnostics/run_exp1_fsl_support_size_pilot.py \
+  --weights "$HOME/data/modelxray/ghrp_zoos/stl10/weights.npy" \
+  --payload-file "$PAYLOAD_A" \
+  --out-dir "$HOME/mlsec-local/runs/e0a_support_size_nested_20261218" \
   --dry-run
 ```
 
