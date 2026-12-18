@@ -253,3 +253,12 @@ I valori esatti sostituiscono le approssimazioni ottenute dalle righe console ne
 **Prossimo test scelto:** support-size sensitivity, solo X=22,23; supporti nested K=3,10,20 per classe; stesso pool massimo 20+20 e stessi indici held-out per ogni K/X. Prima del codice/run va controllato il training function upstream per confermare che accetti K variabile. Non avviare ancora la sweep completa X. Questo pilot usa D1 locale ricostruito e payload sintetico A; non è paper-faithful.
 
 WP1 resta **IN CORSO — E0 GO/NO-GO NON SUPERATO**. WP2 resta **BLOCCATO**.
+
+
+## Audit del trainer upstream per il prossimo pilot — 18 dicembre 2026
+
+Prima di fissare il protocollo sul support size è stato ispezionato il codice upstream pinned `a880e332f556fc71faf8d3753931005d5d019339`. `train_fsl` imposta `triplets_per_class=10` di default e passa `size=10` al generatore `make_triplets`. Il generatore campiona al massimo 10 elementi per classe per formare le triplette, ma l'oggetto Siamese conserva gli embeddings di tutti gli esempi di training per il successivo centroid/1-NN.
+
+Con K=3 per classe vengono generate 18 triplette; K=10 genera 900; K=20 continua a generare 900 triplette perché ne campiona 10 per classe, ma usa tutti e 20 i riferimenti in centroid/1-NN. Il confronto K=20 va quindi descritto come aumento del reference bank, non come training della rete su 20 per classe. Anche K=3 vs K=10 modifica molto il numero di triplette e quindi il budget di ottimizzazione.
+
+Protocollo bounded preparato: un pool massimo fisso di 20+20 host, supporti nested K=3,10,20, stessi 300 host held-out e stessi X=22,23 in tutte le condizioni; TF seed 0 e 1 (12 job totali). Nessun training ancora lanciato. L'implementazione deve conservare questi caveat nei manifest/report. WP1 resta aperto; WP2 bloccato.
