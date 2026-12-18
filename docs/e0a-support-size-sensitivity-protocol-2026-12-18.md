@@ -23,8 +23,8 @@ In `model_xray/models/siamese.py`, `make_triplets`:
 The Siamese object subsequently calculates and retains embeddings for the entire `x_train,y_train` passed to `fit_and_keep_refs`.
 
 Consequences with the unchanged upstream default:
-- **K=3:** all 3 examples/class contribute to triplet generation; total triplets = (2\binom{3}{2}3=18).
-- **K=10:** all 10/class contribute; total triplets = (2\binom{10}{2}10=900).
+- **K=3:** all 3 examples/class contribute to triplet generation; total triplets = 2 × C(3,2) × 3 = 18.
+- **K=10:** all 10/class contribute; total triplets = 2 × C(10,2) × 10 = 900.
 - **K=20:** only 10/class are sampled for triplet generation (900 triplets), but all 20/class remain in the reference bank used by centroid and 1-NN.
 
 Therefore K=20 is a larger inference reference bank, not Siamese representation training on 20 examples/class. K=3 versus K=10 also changes the number of triplets and batches per epoch; the conditions are not compute-matched. Do not describe the result as a pure effect of sample count. Do not modify the pinned upstream implementation.
