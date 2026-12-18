@@ -85,3 +85,8 @@ Questa nota supersede le formulazioni precedenti secondo cui il fingerprint SCZ/
 Resta una nuova discrepanza di provenienza da risolvere: l'articolo journal §4.4.1 dichiara circa 50.000 modelli SCZ, mentre la guida upstream pinned dichiara circa 5.000 e il nostro candidato locale ha `weights.npy` shape `(4693, 2864)`. La ricostruzione locale è coerente con la guida software, ma non è ancora riconciliata con la cardinalità del testo journal. Non avviare il pilot come replica paper-faithful finché payload e provenienza della popolazione non sono chiariti.
 
 Ultimo comando utente: checkout aggiornato a `db19d93`; `git status --short` mostra il file non tracciato `reports/figures/gf_synthetic_smoke.png`. Non è stato aggiunto né cancellato. Il comando `--help` del pilot è terminato correttamente; nessun training avviato. WP1 resta aperto, WP2 bloccato.
+
+
+## Aggiornamento E0-A — ricerca SHA-256 locale (18 dicembre 2026)
+
+L'utente ha cercato il fingerprint journal 6054f328f8d54d0a54f5e3b90cff020e139105eb5aa5a3be52c29dbea6289c30 nei file regolari <64 MiB sotto i root disponibili fra $HOME/data, $HOME/mlsec-local, $HOME/consegna e $HOME/Downloads, escludendo .git, .venvs, upstream, ghrp_zoos e filesystem diversi. Nessuna corrispondenza SHA-256 è stata trovata. Il risultato è limitato a questo perimetro e non prova assenza globale. Nessun malware scaricato/eseguito. E0-A payload gate aperto; pilot non avviato; WP1 aperto e WP2 bloccato.

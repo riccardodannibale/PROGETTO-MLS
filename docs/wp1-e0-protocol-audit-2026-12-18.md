@@ -208,3 +208,12 @@ Non assumere che 50.000 sia un refuso né che 4.693 sia la popolazione esatta de
 Il codice del pilot project-side usa lo stesso `np.random.default_rng(seed)`, la stessa estrazione di sei indici train e fino a 300 indici test del runner upstream. Riutilizza gli stessi indici su tutti gli anchor X. La novità è la valutazione separata benign-only, attacked-only e combinata con identità di balanced accuracy. La inizializzazione TensorFlow resta non fissata, come nel runner originale.
 
 **Decisione operativa:** nessun training classwise finché non è disponibile il payload esatto o finché non viene autorizzato esplicitamente un run diagnostico con payload diverso e deviazione documentata. WP1 resta IN CORSO / E0 GO-NO-GO NON SUPERATO; WP2 resta BLOCCATO.
+
+
+## 11. Ricerca locale per contenuto SHA-256 — nessuna corrispondenza (18 dicembre 2026)
+
+L'utente ha confrontato il fingerprint journal 6054f328f8d54d0a54f5e3b90cff020e139105eb5aa5a3be52c29dbea6289c30 con SHA-256 calcolati su file regolari sotto 64 MiB in root disponibili fra $HOME/data, $HOME/mlsec-local, $HOME/consegna e $HOME/Downloads. La ricerca usava find -xdev e ha escluso directory denominate .git, .venvs, upstream e ghrp_zoos.
+
+Nessuna corrispondenza è stata restituita. Questo è un risultato negativo limitato al perimetro del comando; non copre file >=64 MiB, filesystem distinti, directory escluse, altri root o contenuti compressi/non estratti. Nessun payload è stato scaricato o eseguito.
+
+Stato: fingerprint journal confermato, payload binario locale non individuato; payload gate E0-A ancora aperto. Il classwise pilot non è una replica paper-faithful senza quel payload. WP1 resta in corso; WP2 bloccato.

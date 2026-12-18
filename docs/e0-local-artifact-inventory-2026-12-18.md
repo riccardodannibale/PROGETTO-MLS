@@ -126,3 +126,16 @@ Questa è una discrepanza tra fonti della versione journal e artefatto di riprod
 L'utente ha eseguito una ricerca limitata ai nomi file sotto `$HOME` (profondità massima 7) per `6054f328`, `6054_f` ed `eb5aa5a3`; non sono state restituite righe. Questo non è un controllo del contenuto dei file: non prova che nessun file con nome generico esista localmente. Il file MalwareBazaar non è stato scaricato, aperto o eseguito.
 
 **Esito:** fingerprint e versione journal riconciliati; disponibilità locale del file non dimostrata; dimensione della popolazione SCZ ancora discordante fra articolo e guida upstream. Il payload gate E0-A resta aperto.
+
+
+## Ricerca locale contenuto per fingerprint — nessuna corrispondenza nel perimetro testato (18 dicembre 2026)
+
+L'utente ha eseguito una ricerca SHA-256 su file regolari sotto 64 MiB nei root esistenti fra $HOME/data, $HOME/mlsec-local, $HOME/consegna e $HOME/Downloads, con find -xdev. Sono state escluse le directory denominate .git, .venvs, upstream e ghrp_zoos. Gli hash sono stati confrontati con il fingerprint journal confermato:
+
+6054f328f8d54d0a54f5e3b90cff020e139105eb5aa5a3be52c29dbea6289c30.
+
+Esito: nessuna riga restituita. Nessun file corrispondente per contenuto SHA-256 è stato identificato entro questo perimetro.
+
+Limiti: non sono stati esaminati file di dimensione pari o superiore a 64 MiB, filesystem diversi (-xdev), directory escluse, root diversi da quelli indicati o contenuti estratti da archivi. Il risultato non dimostra l'assenza globale del campione. Nessun file è stato eseguito; non è stato scaricato alcun malware.
+
+Decisione E0-A: il fingerprint del payload journal è noto, ma la copia locale non è disponibile/verificata. Il payload gate resta aperto. Non usare E1 A/B né il default pseudo-random come sostituti paper-faithful senza registrare una deviazione diagnostica esplicita.

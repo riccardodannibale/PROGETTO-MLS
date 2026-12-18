@@ -47,3 +47,8 @@ The pilot's split mechanics are aligned; this does not repair the payload or pop
 - WP2: **BLOCCATO**.
 
 Next useful step is a read-only local search for an already-authorized copy of the exact sample (hash-only verification if a candidate file exists), or author clarification on the journal payload and SCZ population. No malware download/execution. A synthetic/random-payload classwise run may be considered only as a separately labeled diagnostic deviation, not as the faithful Model X-Ray reproduction.
+
+
+## 6. Esito della ricerca SHA-256 locale
+
+Il 18 dicembre 2026 l'utente ha calcolato SHA-256 dei file regolari sotto 64 MiB in $HOME/data, $HOME/mlsec-local, $HOME/consegna e $HOME/Downloads, dove presenti, con find -xdev. Sono state escluse le directory .git, .venvs, upstream e ghrp_zoos. Nessun file ha prodotto il fingerprint target. Il comando non copre file più grandi, filesystem separati, directory escluse, altri percorsi o archivi non estratti. Quindi il payload journal non è stato localizzato; il risultato non prova che sia assente ovunque.
