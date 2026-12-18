@@ -294,3 +294,14 @@ Exact verified balanced accuracy:
 This raw-artifact check supersedes the earlier "pending CSV/manifest verification" qualifier. It verifies output hashes against manifests, not TensorFlow bitwise determinism. The report has the complete interpretation and caveats.
 
 Next: optionally fill missing split×TF seed cells (1,1), (1,2), (2,1), (2,2) for X22 and X23: eight trainings, one per cell. This completes a small 3×3 design to inspect interaction, without claiming a formal variance-components estimate. Full 23-anchor curve remains deferred. WP1 open; WP2 blocked.
+
+
+## 16. Completamento della matrice 3×3 — risultati da console, audit raw pending (18 dicembre 2026)
+
+Le quattro celle mancanti (split1/TF1, split1/TF2, split2/TF1, split2/TF2) sono state eseguite; ciascuna invocazione ha stampato `COMPLETE: 2 jobs, 4 class-specific rows`. La matrice ha ora nove configurazioni e 18 training su X=22,23.
+
+La tabella BA completa è registrata in `reports/e0a-split-init-decomposition-results-2026-12-18.md`. Le cinque celle precedenti hanno superato la verifica hash CSV/manifest. Le quattro nuove celle sono per ora trascritte dal log di console e attendono verifica dei file grezzi.
+
+Interpretazione provvisoria: split 2 resta a BA circa 0.5 a ogni TF seed; split 0 ha centroid quasi perfetto con TF seed 1/2; split 1 mostra variabilità rispetto al TF seed. Il pattern suggerisce effetti sia dello split sia dell'inizializzazione e una possibile interazione; non è una stima inferenziale con un solo run per cella. X=23 spesso, ma non sempre, supera X=22.
+
+Prossimo gate: eseguire il validatore sui quattro nuovi manifest/CSV; verificare stato, split seed, TF seed, `tensorflow_init_seeded`, X=[22,23], D1/payload SHA, 4 righe classwise, 2 righe checks, hash dei CSV e identità BA entro 1e-8. Solo dopo si congela la matrice e si pianifica una sensitivity analysis della numerosità del support set. Curva completa 23 anchor ancora rinviata. Tutto resta diagnostic-only con payload sintetico e D1 locale ricostruito; WP1 aperto, WP2 bloccato.
