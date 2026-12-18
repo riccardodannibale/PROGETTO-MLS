@@ -139,3 +139,12 @@ Esito: nessuna riga restituita. Nessun file corrispondente per contenuto SHA-256
 Limiti: non sono stati esaminati file di dimensione pari o superiore a 64 MiB, filesystem diversi (-xdev), directory escluse, root diversi da quelli indicati o contenuti estratti da archivi. Il risultato non dimostra l'assenza globale del campione. Nessun file è stato eseguito; non è stato scaricato alcun malware.
 
 Decisione E0-A: il fingerprint del payload journal è noto, ma la copia locale non è disponibile/verificata. Il payload gate resta aperto. Non usare E1 A/B né il default pseudo-random come sostituti paper-faithful senza registrare una deviazione diagnostica esplicita.
+
+
+## Rettifica della verifica fonti — distinzione journal/preprint (18 dicembre 2026)
+
+La nota precedente che attribuiva direttamente al §4.4.1 del journal 2026 il fingerprint SCZ `6054f328…a6289c30` e la cardinalità ~50.000 è **da considerare non verificata** sulla base delle fonti direttamente consultabili in questo audit. La versione arXiv v1 del 28/09/2024 riporta esplicitamente entrambi i dettagli in §IV-C1 (SCZ); la scheda ufficiale ScienceDirect accessibile qui espone invece i metadati, l'abstract e la dichiarazione di disponibilità dati, non il testo del §4.4.1. La pagina journal conferma il rilascio del framework e la rigenerazione delle varianti attaccate, ma non permette in questa verifica di certificare il fingerprint o il conteggio della versione journal.
+
+Fonte preprint: https://arxiv.org/html/2409.19310v1 (IV-C1). Fonte journal: https://www.sciencedirect.com/science/article/pii/S221421262600147X (Data availability). Vedere `docs/wp1-journal-preprint-version-reconciliation-2026-12-18.md`.
+
+Conseguenza: non equiparare automaticamente il preprint 2024 al journal 2026. La discrepanza resta: preprint ~50.000, guida upstream ~5.000, candidato locale 4.693. Richiesta di chiarimento agli autori preparata; non inviata. WP1 resta aperto, WP2 bloccato; nessun training.
