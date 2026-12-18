@@ -662,6 +662,12 @@ The user's attempt to run `consolidate_exp1_fsl_pilot.py` stopped with `Output g
 Next execution gate: use a 10-repeat X=23 run only if the user agrees to the added CPU time; otherwise the 5-repeat stress test is enough to justify planning a per-X 30-repeat schedule with process isolation. Before launching the full grid, estimate total wall time using observed per-repeat performance and preserve exact original hyperparameters. Full Exp 1 and E0-B/C/Exp2/2.5 remain pending; MLS permutation-only experiments remain deferred.
 
 
+## WP1 scope reassessment — 18 dicembre 2026
+
+**SUPERSEDES the selective-reference closure note below/previously recorded.** Dopo aver riletto il piano sperimentale approvato, WP1 resta aperto: il criterio originale richiede E0-A X-LSB→X-LSB, E0-B X-LSB→MaleficNet ed E0-C confronto con le baseline del paper. Il run 690-righe è una prova tecnica sul runner corrente, ma metriche e payload non sono direttamente comparabili con gli artefatti storici.
+
+Il successo non richiede uguaglianza al decimale: richiede un recupero qualitativo dei risultati e del vantaggio rispetto alle baseline, con indagine delle discrepanze grandi. Fino al completamento di questo go/no-go non si avvia WP2. Per il piano aggiornato, vedere `docs/wp1-scope-reassessment-2026-12-18.md`.
+
 ## WP1 selective-reference closure — 18 dicembre 2026
 
 **Decisione di scope:** WP1 viene chiuso come riferimento selettivo con limitazioni esplicite. Non dichiariamo una replica paper-equivalente o integrale di Model X-Ray.

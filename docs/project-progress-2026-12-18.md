@@ -6,15 +6,15 @@ Upstream fissato: `danigil/ModelXRay`, commit `a880e332f556fc71faf8d3753931005d5
 
 ## Avanzamento complessivo
 
-**Stima gestionale aggiornata: circa 35% completato, circa 65% rimanente.**
+**Stima gestionale aggiornata: circa 19% completato, circa 81% rimanente.**
 
-È una stima orientativa ponderata per work package, non una metrica sperimentale. Pesi: WP0 10%, WP1 25%, WP2 15%, WP3 10%, WP4 15%, WP5 20%, WP6 5%. WP0 e WP1 sono chiusi nel perimetro selettivo concordato: WP1 è chiuso con limitazioni esplicite, senza dichiarare una replica paper-equivalente. Calcolo orientativo: 10% + 25% = 35%. È una stima gestionale del perimetro di progetto, non una metrica sperimentale.
+È una stima orientativa ponderata per work package, non una metrica sperimentale. Pesi: WP0 10%, WP1 25%, WP2 15%, WP3 10%, WP4 15%, WP5 20%, WP6 5%. WP0 è completato; WP1 è in corso (stima gestionale interna ~35% del WP), perché il run FSL UB corrente è tecnicamente completo ma non ancora comparabile al protocollo storico e mancano E0-B/E0-C. Calcolo orientativo: 10% + (25% × 35%) = 18,75%, arrotondato a circa 19%. Non è una metrica scientifica.
 
 | Work package | Peso progetto | Stato | Completamento stimato |
 |---|---:|---|---:|
 | WP0 — setup, provenienza e audit | 10% | COMPLETATO | 100% |
-| WP1 — riferimento selettivo Model X-Ray | 25% | CHIUSO CON LIMITAZIONI | 100% |
-| WP2 — validazione permutation function-preserving | 15% | IN AVVIO (audit architettura) | 0% esperimenti |
+| WP1 — replica controllata Model X-Ray | 25% | IN CORSO — E0 GO/NO-GO NON SUPERATO | ~35% |
+| WP2 — validazione permutation function-preserving | 15% | BLOCCATO IN ATTESA DEL GO WP1 | 0% |
 | WP3 — audit degli ordinamenti nativi | 10% | DA INIZIARE | 0% |
 | WP4 — dataset benign-vs-stego appaiato | 15% | DA INIZIARE | 0% |
 | WP5 — detector, transfer e valutazione ROC/AUPRC/TPR@FPR | 20% | DA INIZIARE | 0% |
@@ -28,19 +28,24 @@ Upstream fissato: `danigil/ModelXRay`, commit `a880e332f556fc71faf8d3753931005d5
 - Dataset GHRP STL10 sottoposto ad audit e ricostruzione D1 candidata costruita/validata.
 - `dataset.pt` candidato e `weights.npy` generati con compiler upstream originale e validati.
 
-### WP1 — riferimento selettivo chiuso con limitazioni
-- Perimetro chiuso il 18 dicembre 2026: audit della sorgente upstream fissata, ricostruzione D1 meglio supportata, esecuzione tecnica FSL UB completa sul candidato, verifica degli output, analisi repeat-level e riconciliazione delle divergenze del protocollo.
-- Dataset D1 di riferimento: `hyp_fix + hyp_rand`, epoch 50, 4.693 vettori `float32` × 2.864; cache e hash validati. La scelta è best-supported, non author-confirmed.
-- FSL UB: 23 severità × 30 repeat = 690 record strutturalmente validati sul D1 candidato. È un run tecnico/descrittivo, **non paper-equivalent**: payload pseudo-casuale, accuratezza combinata benign+attacked e non due accuratezze separate come nel CSV storico.
-- Baseline B1/B3/B4–B7 non lanciate: il budget default richiede 4.000 train + 1.000 test, ma il candidato ha N=4.693 e il runner riduce silenziosamente il test a 693.
-- FamousCNN OOD e MaleficNet non lanciati: non necessari per la research question centrale; potranno essere riaperti solo se emergerà una precisa ipotesi di generalizzazione.
-- Documenti vincolanti: `docs/wp1-reference-closure-2026-12-18.md`, `docs/d1-population-provenance-audit-2026-12-18.md`, `docs/exp1-fsl-protocol-reconciliation-2026-12-18.md`.
-- **Chiusura WP1 non equivale a dichiarare riprodotto integralmente Model X-Ray.** Il progetto conserva un riferimento tecnico selettivo con deviazioni e incertezze dichiarate.
+### WP1 — replica controllata Model X-Ray: IN CORSO
+- Il 18 dicembre è stata registrata una chiusura selettiva; la decisione è stata riesaminata rispetto al documento di progetto originale e **superata**. Il criterio originale richiede E0-A X-LSB→X-LSB, E0-B X-LSB→MaleficNet ed E0-C confronto con le baseline/risultati del paper.
+- D1 candidato: `hyp_fix + hyp_rand`, epoch 50, 4.693 vettori `float32` × 2.864; cache e hash validati. È la ricostruzione pubblica meglio supportata, ma non author-confirmed.
+- E0-A: 23 severità × 30 repeat = 690 record FSL UB verificati sul D1 candidato. **Completamento tecnico, non accettazione scientifica**: il runner corrente produce balanced accuracy aggregata e non le accuratezze class-specific del CSV storico; il payload è pseudo-casuale e RNG/inizializzazione non sono interamente fissati.
+- E0-B: test OOD MaleficNet non ancora eseguito.
+- E0-C: confronto quantitativo completo con baseline/figure/tabelle journal non ancora eseguito.
+- Baseline B1/B3/B4–B7: i default 4.000/1.000 non si adattano direttamente a N=4.693. Serve definire un confronto con budget esplicito, senza presentarlo come identico al paper.
+- Il criterio di successo resta quello del progetto: recupero qualitativo del comportamento/ vantaggio rispetto alle baseline, non uguaglianza al decimale; discrepanze importanti vanno investigate prima di passare al canale permutation-only.
+- Report di riesame: `docs/wp1-scope-reassessment-2026-12-18.md`; gli artefatti tecnici già ottenuti restano validi per ciò che effettivamente misurano.
 
 ## Cosa manca
 
-### WP1 — nessun ulteriore run previsto
-WP1 è chiuso nel perimetro selettivo concordato. Non lanciare altre sweep FSL, baseline o varianti OOD per completezza cosmetica. Riaprire WP1 soltanto se una lacuna concreta impedisce di rispondere alla research question MLS o se arrivano nuove evidenze primarie sul protocollo journal.
+### WP1 — attività necessarie prima del go/no-go
+1. E0-A: predisporre una valutazione compatibile con le metriche/separazioni richieste dagli artefatti storici (almeno class-specific; verificare quali metriche journal siano il riferimento primario) e confrontarla con le curve/risultati pubblicati. Non rilanciare automaticamente la griglia 690×: prima capire se un adapter project-side può separare le due classi/ricostruire le metriche senza rifare il training.
+2. E0-B: identificare e verificare dataset/cache MaleficNet e il protocollo journal; eseguire il test OOD solo quando input, payload e split sono documentati. Non scaricare né eseguire campioni malware sconosciuti.
+3. E0-C: selezionare le baseline rilevanti e definire una strategia di campionamento che espliciti il mismatch N=4.693 vs budget storico 4.000+1.000; confrontare metriche e risultati sullo stesso protocollo quando possibile.
+4. Registrare per ogni condizione differenze di versione (journal 2026 vs preprint 2024), dataset, split, payload, seed, metriche e budget.
+5. Applicare il go/no-go: se la replica recupera qualitativamente i risultati attesi e il vantaggio baseline, chiudere WP1 con deviazioni dichiarate e sbloccare WP2; se non è possibile, documentare cosa impedisce una replica ragionevole e concordare la modifica di scope prima di procedere.
 
 ### WP2–WP6 — contributo originale MLS
 - WP2: validare P1/P2/P3 permutation-only su MLP, CNN sequenziale e (se applicabile) CNN residuale; preservazione funzione/logits, accuratezza, multiset dei parametri e hash/round-trip.
@@ -51,7 +56,7 @@ WP1 è chiuso nel perimetro selettivo concordato. Non lanciare altre sweep FSL, 
 
 ## Vincoli e caveat permanenti
 
-- L'obiettivo del progetto non è replicare ogni esperimento di Model X-Ray: WP1 è chiuso come riferimento selettivo con limitazioni esplicite; non è una replica paper-equivalente.
+- Il progetto prevede esplicitamente una replica controllata di Model X-Ray prima del nuovo canale. Non è richiesta uguaglianza numerica esatta, ma serve un confronto qualitativo credibile con il paper e le baseline prima del go/no-go.
 - Non confondere plot cached, smoke test, pilot di fattibilità, risultati sperimentali originali e risultati MLS.
 - `MODELXRAY_PAYLOAD_FILE` era unset nei run FSL UB: payload pseudo-casuale predefinito, non payload reale. Il preprint 2024 descrive lo stesso payload MalwareBazaar per i modelli SCZ small-CNN; questa evidenza va tenuta separata dalla versione journal 2026. Non scaricare né eseguire malware.
 - Il seed 0 e il driver preservano/verificano le selezioni NumPy train/test; TensorFlow initialization e RNG del payload non sono fissati, quindi non c'è riproducibilità bitwise completa.
@@ -63,11 +68,13 @@ WP1 è chiuso nel perimetro selettivo concordato. Non lanciare altre sweep FSL, 
 
 ## Prossimo gate operativo
 
-**WP1 chiuso con limitazioni il 18 dicembre 2026.** Il prossimo e unico gate operativo è WP2, a partire da un audit read-only di un checkpoint D1 reale:
+**WP1 resta aperto; WP2 è bloccato.** Non lanciare ancora `inspect_d1_checkpoint_architecture.py` né esperimenti permutation-only.
 
-1. Sincronizzare il repository e lanciare `scripts/diagnostics/inspect_d1_checkpoint_architecture.py` sul candidato `dataset.pt`.
-2. Identificare senza supposizioni: classe/modello reale, config di training, nomi/shape delle chiavi state_dict, topologia delle connessioni, layer consumers, flatten, BatchNorm e residual branches.
-3. Solo dopo l'audit implementare P1 (MLP unit test) e P2 (CNN sequenziale D1); P3 residuale è subordinato alla topologia osservata.
-4. Gate di accettazione: logits originali/permutati entro tolleranza pre-registrata, predizioni e task accuracy uguali, multiset globale dei bit-pattern dei parametri invariato, inverse permutation che ricostruisce lo state_dict originale byte-per-byte, nessuna modifica a shape o valori dei parametri oltre alle riordinazioni autorizzate.
+Il prossimo passo è un audit protocollo E0, non un training:
+1. Separare in modo esplicito versione journal 2026 e preprint 2024; identificare per ciascuna le metriche e i risultati da replicare.
+2. Confrontare lo schema del CSV storico (benigno `X=0` e attaccato `X=X_hat`) con il runner attuale. Verificare se si può ottenere una valutazione class-specific con un adapter project-side senza rifare tutti i 690 training.
+3. Mappare l'entry point/cache MaleficNet e i prerequisiti per E0-B.
+4. Definire E0-C: baseline rilevanti, split e budget comparabile e dichiarato.
+5. Solo dopo l'audit stimare il minimo run pilota per E0-A/E0-B/E0-C. Non lanciare sweep lunghe finché il protocollo non è concordato.
 
-WP2 non codifica ancora payload e non addestra detector: dimostra prima la preservazione della funzione. Il benchmark benign-vs-stego appartiene a WP4; detector/transfer a WP5.
+**Go/no-go WP1:** la replica deve recuperare qualitativamente i risultati/il vantaggio rispetto alle baseline; discrepanze grandi vanno investigate. Solo un esito ragionevole sblocca WP2.

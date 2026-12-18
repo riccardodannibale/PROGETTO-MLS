@@ -1,4 +1,6 @@
-# WP1 — chiusura del riferimento selettivo Model X-Ray
+# WP1 — decisione storica di chiusura (SUPERATA)
+
+> **AVVISO — NON È LO STATO CORRENTE.** La decisione di chiusura riportata sotto è stata superata il 18 dicembre 2026 dopo il confronto con il piano sperimentale originale dell'utente. Il piano originale richiede E0-A X-LSB→X-LSB, E0-B X-LSB→MaleficNet ed E0-C confronto con baseline; i 690 record FSL attuali non soddisfano da soli questi criteri. WP1 è riaperto e WP2 resta bloccato. Vedi `docs/wp1-scope-reassessment-2026-12-18.md`. Il testo seguente è conservato soltanto come traccia della decisione precedente.
 
 Data decisione: 18 dicembre 2026  
 Stato: **CLOSED_WITH_LIMITATIONS**  

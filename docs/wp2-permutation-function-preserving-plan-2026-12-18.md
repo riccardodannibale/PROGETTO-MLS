@@ -1,7 +1,7 @@
 # WP2 — validazione di permutazioni function-preserving
 
 Versione piano: v1.0, 18 dicembre 2026  
-Stato: **PLANNED — architecture audit not yet run**  
+Stato: **BLOCKED — pending WP1 E0 go/no-go**  
 Research project: *Beyond Value-Based Neural Weight Steganalysis: Detectability of Permutation-Coded Payloads in Pretrained Checkpoints*
 
 ## 1. Scopo e perimetro
@@ -13,7 +13,7 @@ Domanda:
 
 Il punto non è soltanto che logits e accuracy siano simili: il multiset globale dei bit-pattern dei parametri deve rimanere identico e l'operazione inversa deve ricostruire esattamente lo state_dict originale.
 
-## 2. P0 — audit architettura e checkpoint (prossimo passo)
+## 2. P0 — audit architettura e checkpoint (solo dopo il go WP1)
 
 Prima di implementare la permutazione:
 1. Ispezionare un checkpoint reale D1 all'epoch 50 e il relativo `result.json`.
@@ -22,7 +22,7 @@ Prima di implementare la permutazione:
 4. Verificare che il checkpoint file locale corrisponda alla trial path del candidato GHRP e registrare SHA256.
 5. Identificare se la feature vector list GHRP `[(0,conv2d),(3,conv2d),(6,conv2d),(9,fc),(11,fc)]` è un indice di estrazione, non assumere che gli indici siano direttamente le posizioni dei moduli PyTorch.
 
-P0 è read-only: non scrive checkpoint, non applica trasformazioni, non addestra e non sovrascrive nulla.
+P0 è read-only: non scrive checkpoint, non applica trasformazioni, non addestra e non sovrascrive nulla. **Non eseguirlo prima del go/no-go positivo di WP1**; la sua sola presenza nel repository è preparatoria.
 
 ## 3. Schemi di permutazione
 
