@@ -167,3 +167,15 @@ Interpretazione:
 - E0-B non è pronto: mancano D2 Famous Small e le cache/checkpoint D4 MaleficNet GF50.
 - D3 Famous Large non è richiesto dal runner Exp2.5 MaleficNet base ma rimane assente per eventuali esperimenti Exp2 OOD Famous CNN.
 - L'inventario è read-only e non prova l'assenza di eventuali file altrove: attesta soltanto i path e le variabili controllati dallo script.
+
+## 8. E0-A — verifica dei payload candidati E1 (18 dicembre 2026)
+
+La ricerca nella home aveva trovato `payload_A.bin` e `payload_B.bin` da 358 byte sotto `runs/e1/paper_distinct_full_20261209` e copie nel progetto di consegna. L'utente ha controllato la documentazione E1, gli hash e `cmp`.
+
+Esito documentale: E1 usa soltanto payload sintetici inerti, non malware/codice eseguibile. A è un payload base deterministico; B è una permutazione degli stessi byte. La coppia controlla l'ordine dei byte mantenendo invariati istogramma e conteggi di bit. I file nel progetto di consegna sono identici alle rispettive copie del run:
+- A SHA-256 `247e5e16196b26b75d9e9d2abf1b010c69a417c1b7ec2ccea5dca75cb247d01a`;
+- B SHA-256 `46c68eb28d14546fd7006dc68842eaee70ff937fe5184af283b589e9f357632e`.
+
+**Disambiguazione:** `paper_distinct` indica l'ablation sul support design (3 identità benign + 3 stego distinte), non un payload ottenuto dal paper. A/B non sono quindi il payload originale per E0-A. Possono essere adottati solo come surrogati sintetici per un pilot diagnostico dichiarato, non per rivendicare una replica fedele. I run 690 esistenti usavano invece il default pseudo-random upstream perché `MODELXRAY_PAYLOAD_FILE` era unset.
+
+Conseguenza: il payload gate E0-A è **ancora aperto per la replica paper-faithful**. Non avviare il pilot class-specific come replica del paper con questi file. Se in seguito si sceglie un pilot sintetico, registrarlo come deviazione prima del run. Nessun binario è stato eseguito.
