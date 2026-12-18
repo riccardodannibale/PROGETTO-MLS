@@ -262,3 +262,21 @@ Prima di fissare il protocollo sul support size è stato ispezionato il codice u
 Con K=3 per classe vengono generate 18 triplette; K=10 genera 900; K=20 continua a generare 900 triplette perché ne campiona 10 per classe, ma usa tutti e 20 i riferimenti in centroid/1-NN. Il confronto K=20 va quindi descritto come aumento del reference bank, non come training della rete su 20 per classe. Anche K=3 vs K=10 modifica molto il numero di triplette e quindi il budget di ottimizzazione.
 
 Protocollo bounded preparato: un pool massimo fisso di 20+20 host, supporti nested K=3,10,20, stessi 300 host held-out e stessi X=22,23 in tutte le condizioni; TF seed 0 e 1 (12 job totali). Nessun training ancora lanciato. L'implementazione deve conservare questi caveat nei manifest/report. WP1 resta aperto; WP2 bloccato.
+
+
+## E0-A support-size runner implemented — preflight pending (18 December 2026)
+
+A project-side runner was added at scripts/diagnostics/run_exp1_fsl_support_size_pilot.py. The upstream Model X-Ray checkout remains untouched and pinned to a880e332f556fc71faf8d3753931005d5d019339.
+
+Implementation properties:
+- one NumPy-seeded maximum support pool of 20 benign + 20 attacked identities;
+- nested K=3,10,20 supports and one fixed 300-identity held-out set reused for every job;
+- X=22,23 and TensorFlow seeds 0,1 (12 jobs);
+- strict SHA-256 checks for the audited D1 candidate and inert payload A;
+- per-job manifests with K, X, TF seed, train/test/support-pool hashes and triplet counts;
+- output hashes for split indices, per-job manifests, classwise CSV and balanced-check CSV;
+- process-isolated jobs and fail-closed checks for overlap, nesting, completeness and balanced-accuracy identity.
+
+Triplet-count semantics were clarified against the pinned source: each make_triplets call creates 18 triplets for K=3 or 900 for K=10/20. fit_and_keep_refs creates separate training and validation triplet datasets, so the total generated in both datasets is 36 or 1,800, respectively. For K=20 the model retains all 20 references/class, although only 10/class are sampled in each triplet-generation call.
+
+**Current state: runner committed; preflight not yet run; no new training launched.** Next action is the documented --dry-run. Only after its checks and output are reviewed should the same command be executed without --dry-run. This remains a diagnostic using the local 4,693-row D1 candidate and synthetic inert payload A; it is not a paper-faithful reproduction and does not pass the E0 gate. WP1 remains IN PROGRESS; WP2 remains BLOCKED.
