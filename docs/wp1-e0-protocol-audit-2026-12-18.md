@@ -334,3 +334,17 @@ Ispezionati i file upstream pinned:
 Perciò K=3 dà 18 triplette; K=10 dà 900; K=20 dà ancora 900 (10 selezionati per classe nella fase triplet), ma tutti i 20 esempi per classe vengono codificati per l'inferenza centroid/1-NN. Inoltre K=3 vs K=10 cambia il numero di triplette e il numero di batch/epoca; non è compute-matched. Il protocollo deve dichiarare esattamente questa distinzione. Non modificare upstream.
 
 La sensitivity proposta usa un unico pool massimo 20 benign + 20 attacked, nested K=3,10,20, stesso held-out pool di 300 identità per classe, X=22,23 e TF seed 0,1 (12 training). La scelta di un solo pool è un pilot bounded, non una stima generalizzabile della variabilità fra support pools. Nessun training ancora lanciato. WP1 IN PROGRESS, WP2 BLOCKED.
+
+
+## Support-size sensitivity runner — implementation review (18 December 2026)
+
+The project-side runner scripts/diagnostics/run_exp1_fsl_support_size_pilot.py is committed. It is separate from the pinned upstream tree. The runner hard-checks:
+- D1 candidate weights SHA-256 21f2291bc0a97ff3d2b398984581850effce96d203303d96289217a0be44d43b and shape (4693,2864), float32;
+- inert payload A SHA-256 247e5e16196b26b75d9e9d2abf1b010c69a417c1b7ec2ccea5dca75cb247d01a;
+- disjoint support and held-out identities, nested K prefixes, common test-index hash, complete jobs and balanced-accuracy identity.
+
+The per-job manifest includes K, X, TF seed, NumPy split seed, all relevant identity hashes, triplet cap=10 and triplet counts. The top-level output manifest includes hashes for split_indices.json, every per-job manifest and both CSV outputs.
+
+Clarification from source: train_fsl invokes fit_and_keep_refs with test_data=(X_train,y_train). fit_and_keep_refs calls make_triplets once for training and again for validation, with independent random sampling. Report counts as per generator pass (K3=18; K10=K20=900) and total train+validation generated (K3=36; K10=K20=1,800). At K20, each generator samples 10/class, but the Siamese object retains all 20/class in its reference embeddings for centroid/1-NN.
+
+The documented first command is --dry-run, which verifies the immutable inputs and planned nested split without creating output or launching training. Implementation is committed, but preflight remains pending and no training has been launched. WP1 IN PROGRESS; WP2 BLOCKED.
