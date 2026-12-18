@@ -65,3 +65,22 @@ La ricerca include anche nomi non pertinenti (ad es. `huggingface_hub/_webhooks_
 - Il nome `paper_distinct` è un'etichetta della cartella/run; da solo non prova che i byte coincidano con il payload del paper né che provengano dagli autori.
 - Occorre verificare documentazione E1, manifest, hash e uguaglianza tra copie. L'analisi deve restare read-only: non eseguire i binari, non caricarli come codice e non lanciarli in alcun ambiente.
 - Fino a quando la provenienza e la semantica non sono confermate, non impostare `MODELXRAY_PAYLOAD_FILE` e non avviare il pilot class-specific.
+
+## Verifica provenienza dei candidati A/B — eseguita dall'utente, 18 dicembre 2026
+
+L'utente ha consultato `~/consegna/PROGETTO-MACHINE-LEARNING-SECURITY/docs/PAYLOAD_CORRELATION_EXPERIMENT.md`, calcolato gli SHA-256 dei quattro file e confrontato le copie con `cmp`. La documentazione E1 afferma esplicitamente che l'esperimento usa **solo payload sintetici inerti**, senza malware o codice eseguibile; A è un payload base deterministico di 358 byte e B è una permutazione degli stessi 358 byte. I due file hanno per costruzione identici istogramma di byte e conteggi di bit, ma ordine dei byte differente. La motivazione dei 358 byte è allineare le capacità X-LSB del vettore host E1 da 2.864 parametri (8, 16 o 23 blocchi completi agli anchor X=8,16,23).
+
+Hash verificati:
+- E1 `paper_distinct_full_20261209/payload_A.bin`: `247e5e16196b26b75d9e9d2abf1b010c69a417c1b7ec2ccea5dca75cb247d01a`.
+- E1 `paper_distinct_full_20261209/payload_B.bin`: `46c68eb28d14546fd7006dc68842eaee70ff937fe5184af283b589e9f357632e`.
+- Copia A nel progetto di consegna: hash identico.
+- Copia B nel progetto di consegna: hash identico.
+- `cmp`: A identici; B identici.
+
+La sezione E1 del documento (support-design ablation) chiarisce che `paper_distinct` indica sei identità di supporto distinte (3 benign + 3 stego) per allinearsi alla struttura 3+3 di Model X-Ray Exp1. **Non** qualifica i byte del payload come payload originale del paper. Il documento E1 dichiara i payload sintetici/inerti e definisce il run come ablation esplorativa.
+
+### Esito per E0-A
+
+**I file A/B sono esclusi come payload originale di Model X-Ray.** Possono essere considerati solo come input sintetici inerti per un pilot diagnostico con deviazione esplicita, qualora si decida di farlo. Non risolvono il requisito di replica con payload paper-protocol. I precedenti 690 run usavano invece il default pseudo-random upstream (`MODELXRAY_PAYLOAD_FILE` unset): sono una terza condizione, da non confondere con A/B.
+
+Nessun binario è stato aperto come codice o eseguito. Il file manifest E1 è stato ispezionato solo tramite header e prima riga; i payload non sono stati letti/interpretati. Il gate E0-A per una replica paper-faithful rimane aperto.
