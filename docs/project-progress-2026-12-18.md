@@ -113,3 +113,17 @@ Per non lasciare il progetto fermo in attesa di chiarimenti esterni, è stato re
 **Stato: pianificato, non ancora eseguito.** Questo pilot misura il comportamento del wrapper classwise sul surrogato e sugli anchor scelti; non è replica del payload originale, non produce la curva completa/Weighted Metric e non supera il gate E0. Dopo i risultati si deciderà se completare gli altri 20 anchor con lo stesso surrogate.
 
 WP1 resta in corso; WP2 resta bloccato. Nessuna comunicazione agli autori inviata.
+
+
+## Risultati E0-A classwise boundary diagnostic — 18 dicembre 2026
+
+Il run `E0A-CLASSWISE-20261218T103442Z` è COMPLETATO: 3/3 training (X=1,22,23), 6 righe class-specific, 3 controlli balanced-accuracy superati. Input hash e split sono registrati nel report `reports/e0a-classwise-boundary-pilot-results-2026-12-18.md`.
+
+Balanced accuracy:
+- X=1: centroid 0.4983; 1-NN 0.5000.
+- X=22: centroid 0.6550; 1-NN 0.6183.
+- X=23: centroid 0.6683; 1-NN 0.7833.
+
+L'errore massimo dell'identità `BA=(a0+ai)/2` è 5.55e-17. Lo stesso split NumPy (seed 0) è stato riutilizzato per tutti gli anchor. TensorFlow initialization non seeded; un solo repeat; payload A è sintetico e inerte; D1 è la ricostruzione locale da 4.693 vettori. Si tratta di un pilot diagnostico, non di una replica fedele e non di una conferma del go/no-go.
+
+Decisione: ripetere gli stessi tre anchor con due ulteriori split seed (1 e 2), sei training in totale. Solo se il pattern qualitativo regge valutare la curva completa 23-anchor con lo stesso surrogate. WP1 resta IN CORSO; WP2 BLOCCATO.
