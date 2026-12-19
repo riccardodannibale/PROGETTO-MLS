@@ -137,3 +137,5 @@ Il prossimo run verifica il codec dai tensori trasformati, senza prendere il ran
 Per ogni variante si controllano canonical round-trip byte-exact, schema, multiset bit-pattern float32, logits `allclose` e classi argmax identiche. Il multiset globale è una baseline esattamente permutation-invariant: se la sua hash coincide per benign e stego dello stesso host, qualunque metodo basato solo su questa feature riceve input identici.
 
 Protocollo: docs/wp4c-materialized-pair-validation-protocol-2026-12-19.md. Script: scripts/diagnostics/validate_d1_wp4c_materialized_pairs.py. Gli hash SHA-256 dei CSV WP4B sono fissati nello script per impedire di validare accidentalmente un manifest differente. WP5 resta bloccato fino al risultato di WP4C.
+
+**Limite del controllo benigno WP4B:** benigno è qui definito come permutazione sintetica uniforme del gruppo function-preserving, host-matched al checkpoint canonico. Non è un campione empirico di riordinamenti prodotti da training, esportazione o trasformazioni operative di modelli. La tesi deve delimitare le conclusioni a questo null sintetico; controlli naturali sono un'estensione separata.
