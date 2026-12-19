@@ -97,6 +97,30 @@ Se il preflight stampa WP5C_PREFLIGHT=PASS, lanciare il run completo:
 
 Output atteso: WP5C_TRANSFER=COMPLETED. Nessun risultato è preassegnato.
 
+## Recupero del run parziale X=1
+
+Il 19 dicembre 2026 il primo run utente ha completato X=1 (source validation/test e 8.436 coppie target) ma è terminato durante la scrittura di wp5c_metrics_x1.csv: il writer originario prendeva le colonne solo dalle righe source e rifiutava i campi specifici delle righe target. I CSV dei punteggi source/target e gli artefatti del modello X=1 vengono creati prima della scrittura del CSV metriche.
+
+Lo script aggiornato unisce ora le colonne e introduce --resume, limitato al manifest FAILED prodotto da questo preciso errore. La ripresa verifica provenienza, hash input e artefatti X=1, conteggi/classi delle score rows e bootstrap preregistrato; ricostruisce gli aggregati X=1 dai CSV esistenti, senza ripetere training o inferenza, e continua con X=8 e X=23. Non usare --resume per altri stati/incidenti e non cancellare la directory parziale.
+
+Comando per riprendere il run già iniziato:
+
+    cd "$HOME/PROGETTO-MLS" || exit 1
+    git pull --ff-only
+    PY="$HOME/mlsec-local/venvs/modelxray/bin/python"
+    GHRP_SRC="$HOME/upstream/ModelXRay-a880e33/external_code/ghrp/src/ghrp"
+    UPSTREAM="$HOME/upstream/ModelXRay-a880e33"
+    export CUDA_VISIBLE_DEVICES=""
+    export OMP_NUM_THREADS=2
+    export MKL_NUM_THREADS=2
+    export OPENBLAS_NUM_THREADS=2
+    export TF_NUM_INTRAOP_THREADS=2
+    export TF_NUM_INTEROP_THREADS=2
+    PYTHONPATH="$GHRP_SRC:$UPSTREAM:${PYTHONPATH:+:$PYTHONPATH}" "$PY" -m py_compile scripts/diagnostics/run_d1_wp5c_fsl_transfer.py || exit 1
+    PYTHONPATH="$GHRP_SRC:$UPSTREAM:${PYTHONPATH:+:$PYTHONPATH}" "$PY" scripts/diagnostics/run_d1_wp5c_fsl_transfer.py --resume
+
+Il run è concluso solo se stampa WP5C_TRANSFER=COMPLETED e il manifest riporta tutti e tre i source detector. Il controllo source in-domain resta obbligatorio per interpretare il target: X=1 nel primo run è risultato circa chance; se anche X=8/23 non apprendono il task source, WP5C documenterà un fallimento della famiglia few-shot in questo setting, non una dimostrazione universale di assenza di transfer.
+
 ## Interpretazione
 
 Un target AUROC/AUPRC superiore a 0,5 dimostra trasferimento del readout few-shot value-changing al benchmark di permutazioni sintetiche, sulla coorte D1 candidata e sul target side-information-free. Un risultato vicino a 0,5 indica assenza di trasferimento per questa famiglia source (OSL Siamese), support (3+3), X-LSB sintetico e readout; non esclude altri detector, payload source, severity o side-information. Un source detector che non distingue il proprio task X-LSB in-domain non è un valido caso positivo di transfer: i risultati target vanno comunque riportati, ma non interpretati come prova definitiva contro la trasferibilità in generale.
