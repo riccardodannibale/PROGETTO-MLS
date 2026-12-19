@@ -82,3 +82,8 @@ Questa decisione aggiorna la pianificazione tecnica sulla base della richiesta e
 La validazione estesa è stata eseguita: **12 host × 5 seed × 5 trasformazioni = 300/300 PASS, zero failure**. Per tutti i casi sono passati i controlli su logits (ATOL 1e-5, RTOL 1e-4), argmax, schema, multiset dei bit-pattern float32 e round-trip byte-exact. Errore assoluto massimo riportato 2.3841858e-6. Dettagli in `reports/d1-expanded-function-preserving-validation-results-2026-12-19.md`.
 
 Questo risultato chiude il gate dell'operatore per la CNN small D1 candidata sul campione stratificato selezionato; non equivale a testare tutti i 4.693 host né dimostra rilevabilità steganografica. WP3/H1 è il prossimo esperimento.
+
+
+## WP3/H1 — protocollo registrato (19 dicembre 2026)
+
+Il protocollo non usa la distribuzione della permutazione residua dopo un canonicalizer basato sugli stessi pesi. Testa direttamente se la posizione nativa è predicibile cross-host da firme content-only (pesi entranti e uscenti ordinati + bias), con split GHRP host-disjoint. Probe lineare e non lineare; test primario top-1 position accuracy, null Monte Carlo da permutazione delle etichette dentro ciascun host, bootstrap cluster per host e correzione Holm. Script: scripts/diagnostics/audit_d1_native_order_content_prediction.py. Protocollo: docs/wp3-native-order-content-prediction-protocol-2026-12-19.md. Un risultato negativo vale soltanto per questa famiglia di firme/probe e non dimostra uniformità assoluta.
