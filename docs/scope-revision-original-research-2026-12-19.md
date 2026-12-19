@@ -34,7 +34,7 @@ Si concentra la tesi su una coorte primaria e una domanda falsificabile: disting
 | WP2 — permutazioni function-preserving | ATTIVO, scope D1 CNN | operatori CNN verificati su host multipli; MLP/ResNet rinviati |
 | WP3 — ordinamenti nativi | COMPLETATO — H1 positivo | audit contenuto-posizione host-held-out; 8/8 test sopra chance e null |
 | WP4 — benchmark benign-vs-stego | COMPLETATO — WP4A/WP4B/WP4C PASS | decoding, preservazione funzione, baseline e controlli anti-leakage |
-| WP5 — detection/transfer | ATTIVO — WP5A PASS, WP5B learned baseline COMPLETATO; WP5C prossimo | oracle, detector position-sensitive e trasferimento value-changing |
+| WP5 — detection/transfer | ATTIVO — WP5A PASS, WP5B completato; WP5C parziale (solo X=1, controllo source circa chance; X=8/23 da completare) | oracle, detector position-sensitive e trasferimento value-changing |
 | WP6 — teoria e scrittura | IN PARALLELO | support gap, limiti e relazione |
 
 ### Restrizione architetturale
@@ -199,3 +199,11 @@ Protocollo: `docs/wp5c-fsl-to-permutation-transfer-protocol-2026-12-19.md`. Scri
 ### WP5C — esito preflight (19 dicembre 2026)
 
 Preflight read-only eseguito dall'utente: `py_compile` PASS e `WP5C_PREFLIGHT=PASS`. Lo script ha ispezionato 4.693/4.693 host; verifiche hash D1, weights.npy, payload E1-A, manifest e CSV WP4B/WP4C, concordanza di canonical hash e split, multiset dei vettori flattenati, 703 host test e 8.436 coppie target tutte superate. Nessun detector addestrato e nessuna output directory di training creata. Stato WP5C: **preflight superato, run few-shot da avviare**.
+
+### WP5C — primo run parziale (19 dicembre 2026)
+
+L'esecuzione utente ha completato X=1 e inferito 8.436/8.436 coppie target. Il controllo source in-domain è vicino al caso: validation AUROC centroid/1-NN 0,5000/0,5000; test 0,5000/0,5001. Target AUROC centroid/1-NN: 16 bit 0,5024/0,4937; 32 bit 0,5050/0,5077; 64 bit 0,4963/0,5044; 90 bit 0,5003/0,5038. AUPRC anch'esse circa 0,5.
+
+Il run si è fermato mentre scriveva il CSV combinato delle metriche: csv.DictWriter aveva inferito i fieldnames solo dalle righe source e ha rifiutato i campi presenti nelle righe target. Le score CSV source/target e i pesi/support del modello X=1 risultano precedenti al punto di crash nel flusso dello script; X=8/23 non sono stati addestrati. Quindi non è un risultato conclusivo di transfer e WP5C resta aperto.
+
+Lo script è stato aggiornato con writer a unione dei campi e ripresa controllata --resume: accetta solo un manifest FAILED con la firma di questo errore, esattamente il solo modello X=1, score CSV completi, provenienza e hash degli artefatti validi; ricalcola gli aggregati X=1 dai punteggi salvati e continua con X=8/23 senza ripetere l'inferenza X=1. Fix registrato nel commit 6fad2a541a351db1b3f41eb254fe20f8605d39d4ddf148ce2a70cd23ae93ca6a; la correzione deve ancora superare il py_compile e il comando --resume nell'ambiente utente.
