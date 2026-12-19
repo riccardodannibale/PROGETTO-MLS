@@ -14,7 +14,7 @@ La replica Model X-Ray è archiviata come riferimento metodologico con limitazio
 - **WP1 — Model X-Ray:** CHIUSO CON LIMITAZIONI. E0-A/B/C non certificano una replica paper-faithful con gli artefatti correnti; nessuna nuova sweep Model X-Ray è prevista.
 - **WP2 — permutazioni function-preserving:** GATE OPERATORE SUPERATO, 300/300 controlli su 12 host e 5 seed, nessun training.
 - **WP3 — ordinamenti nativi:** COMPLETATO, H1 positivo su 8/8 test (4 layer × 2 probe), host-held-out; report dei risultati registrato.
-- **WP4 — benchmark benign-vs-stego:** WP4A PASS su 4.693/4.693 host e 23.465/23.465 permutazioni; WP4B generazione del manifest host-matched è il prossimo gate.
+- **WP4 — benchmark benign-vs-stego:** WP4A PASS su 4.693/4.693 host e 23.465/23.465 permutazioni; protocollo e script WP4B del manifest host-matched pronti per l'esecuzione.
 - **WP5 — detector e trasferimento:** dopo WP4; metriche primarie AUROC, AUPRC, TPR@FPR 1% e 0,1%, con bootstrap per host.
 - **WP6 — limite teorico e scrittura:** in parallelo.
 
@@ -22,7 +22,9 @@ La replica Model X-Ray è archiviata come riferimento metodologico con limitazio
 
 **H1 (WP3):** nel test host-held-out, top-1 = 20,43–37,48% nei layer convoluzionali e 8,96–19,63% in fc1, contro chance 5–25%; tutti gli otto test hanno p empirico 0,000999. Il segnale indica predicibilità cross-host della posizione dalla firma content-only, non rilevamento steganografico. Report: reports/wp3-h1-native-order-content-prediction-results-2026-12-19.md.
 
-**Prossimo test:** WP4A verifica unicità ed equivarianza del canonicalizer su tutti i 4.693 host × 5 permutazioni (23.465 controlli attesi). Protocollo WP4A: docs/wp4-canonicalizer-preflight-protocol-2026-12-19.md. WP4B sarà registrato in docs/wp4b-paired-permutation-manifest-protocol-2026-12-19.md.
+**WP4A:** PASS su 4.693 host e 23.465 permutazioni; zero firme duplicate e zero errori. Report: reports/wp4a-canonicalizer-equivalence-results-2026-12-19.md.
+
+**Prossimo test:** eseguire WP4B per generare il manifest compatto delle coppie matched (10 repliche per host e capacità 16/32/64/90 bit). Protocollo: docs/wp4b-paired-permutation-manifest-protocol-2026-12-19.md. Script: scripts/diagnostics/build_d1_paired_permutation_manifest.py.
 
 **Regola operativa:** nessun altro training di replica Model X-Ray; nessun detector prima del benchmark benign-vs-stego appaiato e dei controlli anti-leakage.
 ## Aggiornamento verifiche D1 e trasformazioni (19 dicembre 2026)
@@ -33,7 +35,7 @@ La ricostruzione candidata locale hyp_fix + hyp_rand / epoch 50 è stata riconci
 - tutti i 4.693 state_dict hanno una firma parametrica uniforme: indici [0,3,6,9,11], 2.864 parametri.
 - quattro rappresentanti × cinque trasformazioni hidden-unit hanno superato 20/20 test di equivalenza in eval() su input sintetici; errore assoluto massimo 9.54e-7.
 
-Queste sono verifiche di provenienza locale e correttezza dell'operatore, non risultati di rilevabilità steganografica e non una replica esatta del dataset author-side. In base alla revisione dello scope del 19 dicembre, WP1 è chiuso con limitazioni e WP2 procede sulla sola CNN D1 candidata. Il controllo esteso su 12 host è stato superato (300/300). Il prossimo gate è l'audit H1 di WP3. Dettagli in docs/scope-revision-original-research-2026-12-19.md e reports/d1-expanded-function-preserving-validation-results-2026-12-19.md.
+Queste sono verifiche di provenienza locale e correttezza dell'operatore, non risultati di rilevabilità steganografica e non una replica esatta del dataset author-side. In base alla revisione dello scope del 19 dicembre, WP1 è chiuso con limitazioni e WP2 procede sulla sola CNN D1 candidata. Gli esiti successivi sono registrati nei report WP2, WP3/H1 e WP4A: WP2 ha superato 300/300 controlli, WP3/H1 ha dato risultato positivo su 8/8 test, WP4A ha superato 23.465/23.465 controlli. Il prossimo gate è la generazione del manifest WP4B. Dettagli in docs/scope-revision-original-research-2026-12-19.md e reports/d1-expanded-function-preserving-validation-results-2026-12-19.md.
 
 ## Fonti e codice upstream
 
