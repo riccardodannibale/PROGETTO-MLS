@@ -145,8 +145,11 @@ def read_csv(path: Path) -> list[dict[str, str]]:
 def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
     if not rows:
         raise RuntimeError("Refusing to write an empty CSV: " + str(path))
+    # Some diagnostic CSVs combine heterogeneous row types. Preserve the union
+    # of keys in first-seen order rather than rejecting later-only fields.
+    fieldnames = list(dict.fromkeys(key for row in rows for key in row.keys()))
     with path.open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0].keys()))
+        writer = csv.DictWriter(stream, fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(rows)
 
@@ -711,6 +714,147 @@ def evaluate_target_permutations(
     return results
 
 
+def summarize_saved_x1_scores(
+    source_rows: list[dict[str, str]],
+    target_rows: list[dict[str, str]],
+    context: dict[str, Any],
+    args: argparse.Namespace,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Rebuild X=1 aggregates from score CSVs after an interrupted run."""
+    source_x = 1
+    expected_source_rows = 2 * (len(context["validation_ids"]) + len(context["test_ids"]))
+    if len(source_rows) != expected_source_rows:
+        raise RuntimeError(
+            "Saved X=1 source-score CSV has {} rows; expected {}".format(
+                len(source_rows), expected_source_rows
+            )
+        )
+    if any(int(row["source_x"]) != source_x for row in source_rows):
+        raise RuntimeError("Saved source-score CSV contains a different X level")
+
+    source_metrics: list[dict[str, Any]] = []
+    for split, expected_hosts in (
+        ("validation", len(context["validation_ids"])),
+        ("test", len(context["test_ids"])),
+    ):
+        subset = [row for row in source_rows if row["split"] == split]
+        if len(subset) != 2 * expected_hosts:
+            raise RuntimeError("Saved source-score row count mismatch for " + split)
+        labels = np.asarray([int(row["label"]) for row in subset], dtype=np.int8)
+        if Counter(labels.tolist()) != Counter({0: expected_hosts, 1: expected_hosts}):
+            raise RuntimeError("Saved source-score class balance mismatch for " + split)
+        for method, score_key in (
+            ("centroid", "centroid_score"),
+            ("one_nn", "one_nn_score"),
+        ):
+            scores = np.asarray(
+                [float(row[score_key]) for row in subset], dtype=np.float64
+            )
+            metrics = metric_values(labels, scores)
+            source_metrics.append({
+                "source_x": source_x,
+                "split": split,
+                "method": method,
+                "n_hosts": expected_hosts,
+                "n_examples_per_class": expected_hosts,
+                "auroc": metrics["auroc"],
+                "auprc": metrics["auprc"],
+                "tpr_at_fpr_1pct": metrics["tpr_at_fpr_1pct"],
+                "tpr_at_fpr_0_1pct": metrics["tpr_at_fpr_0_1pct"],
+                "accuracy_at_zero_score": metrics["accuracy_at_zero_score"],
+            })
+            print(
+                "  recovered source {} X=1 {} AUROC={:.4f} AUPRC={:.4f}".format(
+                    split, method, metrics["auroc"], metrics["auprc"]
+                ),
+                flush=True,
+            )
+
+    expected_target_rows = 2 * len(context["target_pairs"])
+    if len(target_rows) != expected_target_rows:
+        raise RuntimeError(
+            "Saved X=1 target-score CSV has {} rows; expected {}".format(
+                len(target_rows), expected_target_rows
+            )
+        )
+    if any(int(row["source_x"]) != source_x for row in target_rows):
+        raise RuntimeError("Saved target-score CSV contains a different X level")
+
+    target_metrics: list[dict[str, Any]] = []
+    for bits in PAYLOAD_BITS:
+        subset = [row for row in target_rows if int(row["payload_bits"]) == bits]
+        expected_pairs = len(context["test_ids"]) * len(TARGET_REPLICATES)
+        if len(subset) != 2 * expected_pairs:
+            raise RuntimeError(
+                "Saved target-score row count mismatch at {} bits".format(bits)
+            )
+        pair_ids = {row["pair_id"] for row in subset}
+        host_ids_unique = {row["host_id"] for row in subset}
+        labels = np.asarray([int(row["label"]) for row in subset], dtype=np.int8)
+        if (
+            len(pair_ids) != expected_pairs
+            or len(host_ids_unique) != len(context["test_ids"])
+            or Counter(labels.tolist()) != Counter({0: expected_pairs, 1: expected_pairs})
+        ):
+            raise RuntimeError(
+                "Saved target-score identity/class checks failed at {} bits".format(bits)
+            )
+        hosts = [row["host_id"] for row in subset]
+        for method_index, (method, score_key) in enumerate((
+            ("centroid", "centroid_score"),
+            ("one_nn", "one_nn_score"),
+        )):
+            scores = np.asarray(
+                [float(row[score_key]) for row in subset], dtype=np.float64
+            )
+            metrics = metric_values(labels, scores)
+            ci = host_cluster_bootstrap(
+                labels,
+                scores,
+                hosts,
+                args.bootstrap_repeats,
+                args.seed + source_x * 10000 + bits * 10 + method_index,
+            )
+            q = (2 ** bits) / GROUP_ORDER
+            target_metrics.append({
+                "source_x": source_x,
+                "target_payload_bits": bits,
+                "method": method,
+                "n_test_hosts": len(context["test_ids"]),
+                "n_pairs": expected_pairs,
+                "n_examples_per_class": expected_pairs,
+                "q_public_support": q,
+                "test_auroc": metrics["auroc"],
+                "test_auroc_ci95_low": ci["auroc"][0],
+                "test_auroc_ci95_high": ci["auroc"][1],
+                "test_auprc": metrics["auprc"],
+                "test_auprc_ci95_low": ci["auprc"][0],
+                "test_auprc_ci95_high": ci["auprc"][1],
+                "test_tpr_at_fpr_1pct": metrics["tpr_at_fpr_1pct"],
+                "test_tpr_1pct_ci95_low": ci["tpr_at_fpr_1pct"][0],
+                "test_tpr_1pct_ci95_high": ci["tpr_at_fpr_1pct"][1],
+                "test_tpr_at_fpr_0_1pct": metrics["tpr_at_fpr_0_1pct"],
+                "test_tpr_0_1pct_ci95_low": ci["tpr_at_fpr_0_1pct"][0],
+                "test_tpr_0_1pct_ci95_high": ci["tpr_at_fpr_0_1pct"][1],
+                "invariant_baseline_auroc": 0.5,
+                "invariant_baseline_auprc": 0.5,
+                "public_oracle_tpr_at_fpr_1pct": min(1.0, 0.01 / q),
+                "public_oracle_tpr_at_fpr_0_1pct": min(1.0, 0.001 / q),
+                "accuracy_at_zero_score": metrics["accuracy_at_zero_score"],
+            })
+        centroid = target_metrics[-2]
+        one_nn = target_metrics[-1]
+        print(
+            "  recovered transfer X=1 -> b={} centroid AUROC={:.4f} AUPRC={:.4f}; "
+            "1NN AUROC={:.4f} AUPRC={:.4f}".format(
+                bits, centroid["test_auroc"], centroid["test_auprc"],
+                one_nn["test_auroc"], one_nn["test_auprc"],
+            ),
+            flush=True,
+        )
+    return source_metrics, target_metrics
+
+
 def save_source_model(
     model,
     support_embeddings: np.ndarray,
@@ -755,6 +899,11 @@ def main() -> int:
     parser.add_argument("--embed-batch", type=int, default=DEFAULT_EMBED_BATCH)
     parser.add_argument("--bootstrap-repeats", type=int, default=DEFAULT_BOOTSTRAP)
     parser.add_argument("--preflight-only", action="store_true")
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Resume from the validated X=1 score CSVs in an existing failed run directory.",
+    )
     args = parser.parse_args()
     if (
         args.batch_pairs < 1
@@ -790,11 +939,65 @@ def main() -> int:
         return 0
 
     out_dir = args.out_dir.expanduser().resolve()
+    resume_manifest: dict[str, Any] | None = None
     if out_dir.exists():
-        raise FileExistsError("Refusing to overwrite WP5C output: " + str(out_dir))
-    out_dir.mkdir(parents=True)
+        if not args.resume:
+            raise FileExistsError(
+                "Refusing to overwrite WP5C output; use --resume only for a validated partial run: "
+                + str(out_dir)
+            )
+        manifest_path = out_dir / "manifest.json"
+        if not manifest_path.is_file():
+            raise RuntimeError("--resume requires an existing manifest.json")
+        resume_manifest = read_json(manifest_path)
+        if resume_manifest.get("status") not in {"FAILED", "RUNNING"}:
+            raise RuntimeError(
+                "--resume only accepts a FAILED/RUNNING WP5C directory; found "
+                + repr(resume_manifest.get("status"))
+            )
+        expected_resume_fields = {
+            "experiment_id": "WP5C-FSL-XLSB-TO-PERMUTATION-TRANSFER-001",
+            "candidate_dataset_sha256": context["candidate_sha256"],
+            "weights_cache_sha256": context["weights_sha256"],
+            "wp4b_hosts_csv_sha256": context["hosts_sha256"],
+            "wp4b_pairs_csv_sha256": context["pairs_sha256"],
+            "source_payload_sha256": context["payload_sha256"],
+            "source_x_levels": list(SOURCE_X_LEVELS),
+            "target_payload_bits": list(PAYLOAD_BITS),
+            "target_replicates": list(TARGET_REPLICATES),
+        }
+        for field, expected in expected_resume_fields.items():
+            if resume_manifest.get(field) != expected:
+                raise RuntimeError(
+                    "--resume provenance mismatch for {}: {!r}".format(
+                        field, resume_manifest.get(field)
+                    )
+                )
+        if resume_manifest.get("support", {}).get("source_host_ids") != context["support_ids"]:
+            raise RuntimeError("--resume support-host identities differ from this protocol")
+        source_models_saved = resume_manifest.get("source_models", {})
+        if "1" not in source_models_saved:
+            raise RuntimeError("--resume cannot find the saved X=1 model artifact record")
+        for path_key, hash_key in (
+            ("embedding_weights", "embedding_weights_sha256"),
+            ("normalization", "normalization_sha256"),
+            ("support", "support_sha256"),
+        ):
+            artifact_path = Path(source_models_saved["1"][path_key])
+            if not artifact_path.is_file() or sha256_file(artifact_path) != source_models_saved["1"][hash_key]:
+                raise RuntimeError(
+                    "--resume X=1 model artifact missing or hash mismatch: " + str(artifact_path)
+                )
+        source_csv = out_dir / "wp5c_source_scores_x1.csv"
+        target_csv = out_dir / "wp5c_target_scores_x1.csv"
+        if not source_csv.is_file() or not target_csv.is_file():
+            raise RuntimeError("--resume requires both X=1 source and target score CSVs")
+    else:
+        if args.resume:
+            raise FileNotFoundError("--resume requested but output directory does not exist: " + str(out_dir))
+        out_dir.mkdir(parents=True)
 
-    manifest: dict[str, Any] = {
+    manifest: dict[str, Any] = resume_manifest if resume_manifest is not None else {
         "experiment_id": "WP5C-FSL-XLSB-TO-PERMUTATION-TRANSFER-001",
         "status": "RUNNING",
         "created_utc": datetime.now(timezone.utc).isoformat(),
@@ -814,6 +1017,8 @@ def main() -> int:
         "source_x_levels": list(SOURCE_X_LEVELS),
         "target_payload_bits": list(PAYLOAD_BITS),
         "target_replicates": list(TARGET_REPLICATES),
+        "seed": args.seed,
+        "bootstrap_repeats": args.bootstrap_repeats,
         "target_host_count": len(context["test_ids"]),
         "target_pairs": len(context["target_pairs"]),
         "target_pairs_per_capacity": {
@@ -867,6 +1072,37 @@ def main() -> int:
     model_artifacts: dict[str, Any] = {}
     per_x_outputs: dict[str, Any] = {}
 
+    if resume_manifest is not None:
+        source_rows_x1 = read_csv(out_dir / "wp5c_source_scores_x1.csv")
+        target_rows_x1 = read_csv(out_dir / "wp5c_target_scores_x1.csv")
+        source_metrics_x1, target_metrics_x1 = summarize_saved_x1_scores(
+            source_rows_x1, target_rows_x1, context, args
+        )
+        metrics_x1_path = out_dir / "wp5c_metrics_x1.csv"
+        write_csv(metrics_x1_path, source_metrics_x1 + target_metrics_x1)
+        source_rows_all.extend(source_rows_x1)
+        target_rows_all.extend(target_rows_x1)
+        source_metric_rows.extend(source_metrics_x1)
+        target_metric_rows.extend(target_metrics_x1)
+        model_artifacts.update(resume_manifest.get("source_models", {}))
+        per_x_outputs["1"] = {
+            "source_scores_csv_sha256": sha256_file(out_dir / "wp5c_source_scores_x1.csv"),
+            "target_scores_csv_sha256": sha256_file(out_dir / "wp5c_target_scores_x1.csv"),
+            "metrics_csv_sha256": sha256_file(metrics_x1_path),
+        }
+        manifest["status"] = "RUNNING"
+        manifest.pop("failure", None)
+        manifest["completed_source_x"] = [1]
+        manifest["source_models"] = model_artifacts
+        manifest["per_x_outputs"] = per_x_outputs
+        manifest["resume_used"] = True
+        manifest["resume_timestamp_utc"] = datetime.now(timezone.utc).isoformat()
+        write_json(out_dir / "manifest.json", manifest)
+        print(
+            "RESUME: recovered X=1 from existing score CSVs; no X=1 retraining/inference.",
+            flush=True,
+        )
+
     try:
         import tensorflow as tf
 
@@ -876,6 +1112,8 @@ def main() -> int:
             pass
 
         for source_x in SOURCE_X_LEVELS:
+            if resume_manifest is not None and source_x == 1:
+                continue
             print("\nTRAIN SOURCE DETECTOR X={}".format(source_x), flush=True)
             model_seed = args.seed + 100 * source_x
             random.seed(model_seed)
