@@ -196,3 +196,6 @@ Target: 703 host test × quattro capacità 16/32/64/90 bit × WP4B repliche 0/4/
 Metriche target: AUROC/AUPRC principali, TPR punti della ROC test solo descrittivi e bootstrap cluster per host (500 repliche). TPR@FPR non sono soglie calibrate su validation. La conclusione, qualunque sia il risultato, resta circoscritta a OSL Siamese, support 3+3, E1-A source, D1 candidato e null benign uniforme sintetico.
 
 Protocollo: `docs/wp5c-fsl-to-permutation-transfer-protocol-2026-12-19.md`. Script: `scripts/diagnostics/run_d1_wp5c_fsl_transfer.py`. Prima del training si richiede py_compile e preflight read-only `--preflight-only`; nessun training inizia se `WP5C_PREFLIGHT=PASS` non è stampato.
+### WP5C — esito preflight (19 dicembre 2026)
+
+Preflight read-only eseguito dall'utente: `py_compile` PASS e `WP5C_PREFLIGHT=PASS`. Lo script ha ispezionato 4.693/4.693 host; verifiche hash D1, weights.npy, payload E1-A, manifest e CSV WP4B/WP4C, concordanza di canonical hash e split, multiset dei vettori flattenati, 703 host test e 8.436 coppie target tutte superate. Nessun detector addestrato e nessuna output directory di training creata. Stato WP5C: **preflight superato, run few-shot da avviare**.
