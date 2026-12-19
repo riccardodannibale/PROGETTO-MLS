@@ -350,3 +350,19 @@ Full per-X comparison: `reports/data/e0a-local-690-vs-cached-classbalanced-per-x
 Do not interpret this as an error in the paper or a definitive cause. The local 690 run used unseeded pseudo-random payload bytes, a candidate D1 population of 4,693 models, and different/unpaired run randomness; historical cache payload/data/runtime provenance is not fully established. The K=3/10/20 diagnostic also used a different deterministic inert payload A. This is now a material open E0-A reproduction gap, not a reason to run more synthetic training.
 
 Decision: freeze further surrogate/payload support tests. Next WP1 work is read-only provenance reconciliation of D1 builder inputs/counts, local artifact manifests and reproduction-guide assumptions; E0-B remains unavailable because D2/D4 are absent. E0-C is audited descriptively with the metric mismatch recorded. WP1 IN PROGRESS; WP2 BLOCKED.
+
+
+## D1 loader source audit — where the 4,693-row count comes from (19 December 2026)
+
+A read-only check of the pinned D1 builder narrowed the population-provenance question:
+- `scripts/data_creation/01_create_scz_stl10.py` calls `compile_mz_weights("stl10")` and writes the returned matrix to `stl10/weights.npy`.
+- `model_xray/data/ghrp_zoos.py::compile_mz_weights` loads `stl10/dataset.pt` and concatenates the GHRP `trainset`, `testset`, and optional `valset` weights.
+- The Model X-Ray loader does not perform an epoch filter, `hyp_fix/hyp_rand` selection, or 50k→5k downsampling. Those choices, if present, must already be encoded in the GHRP `dataset.pt` that was supplied.
+
+Pinned source blob IDs:
+- `01_create_scz_stl10.py`: `8b260899f854bea68349bd0ab290be08a7a6634b`;
+- `ghrp_zoos.py`: `488a7b944a3e0274940170b9762a1e759470a3d5`.
+
+The local `weights.npy` shape (4693,2864) therefore reflects the concatenated contents of the particular local `dataset.pt`; it does not by itself tell us how many rows were in each source split or which upstream GHRP archive/revision created that object.
+
+Next read-only check: inventory `stl10/dataset.pt` and any other local GHRP `dataset.pt` candidates by path, size, mtime and SHA-256, without calling `torch.load` or unpickling. Then compare those file identities with local build logs/manifests. This is the next D1 provenance task; no training or file modification.
