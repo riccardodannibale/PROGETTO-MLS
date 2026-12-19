@@ -422,3 +422,14 @@ The gap is small near X=1–6, but large from X=8 onwards. Key points:
 Full table with per-anchor means, sample SDs and signed deltas: `reports/data/e0a-local-690-vs-cached-classbalanced-per-x-2026-12-19.csv`; interpretation: `reports/e0a-local-690-vs-cached-classbalanced-discrepancy-2026-12-19.md`.
 
 This is not a matched replication comparison. The local grid used the local 4,693-row D1 candidate and unseeded pseudo-random payload, while cached payload, population provenance and generation environment are not fully established. Run randomness is unpaired. The support-size experiment on synthetic inert payload A is another diagnostic condition, not a substitute. Do not spend more compute on surrogate grids before resolving D1/payload provenance. WP1 remains IN PROGRESS — E0 GO/NO-GO NOT PASSED; WP2 BLOCKED.
+
+
+## D1 loader source audit — compiler does not filter checkpoints (19 December 2026)
+
+Pinned source files inspected read-only:
+- `scripts/data_creation/01_create_scz_stl10.py`, blob `8b260899f854bea68349bd0ab290be08a7a6634b`;
+- `model_xray/data/ghrp_zoos.py`, blob `488a7b944a3e0274940170b9762a1e759470a3d5`.
+
+The script calls `compile_mz_weights("stl10")`. That function loads `$MODELXRAY_GHRP_DIR/stl10/dataset.pt`, concatenates `trainset` and `testset` weights, and appends `valset` if present. No epoch selection, `hyp_fix/hyp_rand` filtering or population downsampling is performed in the pinned Model X-Ray compiler.
+
+Thus the local 4,693-row matrix reflects the content of the specific GHRP `dataset.pt` supplied to the compiler. To reconcile local 4,693 with the guide's ~5,000 and the journal-version population statement, inspect the dataset.pt identity (path, byte size, mtime, SHA-256) and any other local GHRP dataset.pt candidates/build logs. Do this read-only and do not unpickle/torch.load arbitrary artifacts. No training.
