@@ -155,3 +155,12 @@ WP5A valuta sul manifest completo l'oracle di support-membership nel regime pubb
 Il controllo permutation-invariant usa il multiset globale dei bit-pattern float32. Essendo identico per benign e stego dentro ogni coppia appaiata, il baseline ha AUROC=AUPRC=0,5 e non è un detector addestrato.
 
 Protocollo e script: docs/wp5a-oracle-and-invariant-baseline-protocol-2026-12-19.md e scripts/diagnostics/evaluate_d1_wp5a_oracle_baselines.py. Nessun detector viene addestrato in WP5A; WP5B/WP5C seguiranno dopo la sua esecuzione.
+## WP5A — risultati dell'oracolo pubblico e baseline invariant (19 dicembre 2026)
+
+WP5A è stato eseguito sull'intero manifest WP4B: 187.720/187.720 verifiche benign e 187.720/187.720 decodifiche stego. Testset host-held-out: 703 host e 7.030 coppie per capacità. Le metriche per 16/32/64/90 bit sono riportate nel report `reports/wp5a-oracle-and-invariant-baseline-results-2026-12-19.md`.
+
+Risultati testset: 16 bit q=3.86625996e-23, AUROC/AUPRC=1/1, FPR empirico=0; 32 bit q=2.53379213e-18, AUROC/AUPRC=1/1, FPR=0; 64 bit q=1.08825543e-08, AUROC/AUPRC=1/1, FPR=0; 90 bit q=0.730315859, support FPR=0.737269, AUROC=0.631366, AUPRC=0.575616. Il limite randomized oracle a 90 bit è TPR=0.013693 a FPR 1% e TPR=0.001369 a FPR 0,1%. FPR=0 a 16/32/64 bit è empirico sul campione finito, mentre q teorico resta positivo.
+
+Il baseline basato soltanto sul multiset globale dei bit-pattern float32 è identico per i due membri di ogni coppia host-matched: AUROC=AUPRC=0,5, con TPR attesa alpha soltanto tramite randomizzazione dei pareggi. Nessun detector è stato addestrato.
+
+WP5B è il prossimo esperimento: detector position-sensitive da tensori raw in ordine nativo, con divieto di usare rank/payload/host ID/pair ID/seed/path/split o altri metadati di generazione come feature. Il test di 703 host resta sigillato fino alla valutazione finale. Si mantiene il limite del null benign sintetico uniforme e della coorte D1 candidata non author-confirmed.
