@@ -15,7 +15,9 @@ La replica Model X-Ray è archiviata come riferimento metodologico con limitazio
 - **WP2 — permutazioni function-preserving:** GATE OPERATORE SUPERATO, 300/300 controlli su 12 host e 5 seed, nessun training.
 - **WP3 — ordinamenti nativi:** COMPLETATO, H1 positivo su 8/8 test (4 layer × 2 probe), host-held-out; report dei risultati registrato.
 - **WP4 — benchmark benign-vs-stego:** WP4A/WP4B completati; WP4C PASS su 288/288 varianti materializzate; prossimo WP5A oracle pubblico e baseline invariant.
-- **WP5 — detector e trasferimento:** dopo WP4; metriche primarie AUROC, AUPRC, TPR@FPR 1% e 0,1%, con bootstrap per host.
+- **WP5A — oracle pubblico e baseline invariant:** COMPLETATO. 187.720/187.720 verifiche benign e 187.720/187.720 decoding stego; risultati del test per 16/32/64/90 bit registrati.
+- **WP5B — detector position-sensitive:** PROSSIMO. Feature dai soli tensori ordinati; host-disjoint train/validation/test e nessun rank/payload/metadata.
+- **WP5C — transfer value-changing:** DOPO WP5B.
 - **WP6 — limite teorico e scrittura:** in parallelo.
 
 **Perimetro consegnabile:** una sola famiglia primaria, la CNN small GHRP STL10 (4.693 checkpoint candidati, 2.864 parametri). MLP/ResNet e ulteriori dataset sono estensioni, non prerequisiti.
@@ -28,7 +30,9 @@ La replica Model X-Ray è archiviata come riferimento metodologico con limitazio
 
 **WP4C:** PASS su 288/288 varianti; recupero rango/payload, round-trip canonico, schema, multiset bit-pattern, logits e classi tutti superati. Report: reports/wp4c-materialized-pair-validation-results-2026-12-19.md.
 
-**Prossimo:** WP5A quantifica l'oracle di supporto pubblico e il baseline permutation-invariant, senza training. Protocollo: docs/wp5a-oracle-and-invariant-baseline-protocol-2026-12-19.md. Script: scripts/diagnostics/evaluate_d1_wp5a_oracle_baselines.py. Poi si passa ai detector learned host-held-out.
+**WP5A:** PASS. L'oracolo sul testset ottiene AUROC/AUPRC=1/1 a 16/32/64 bit (FPR empirico 0 sul campione); a 90 bit FPR=0,737269, AUROC=0,631366, AUPRC=0,575616 e TPR oracle a FPR 0,1%=0,001369. La baseline permutation-invariant è esattamente AUROC=AUPRC=0,5. Report: reports/wp5a-oracle-and-invariant-baseline-results-2026-12-19.md.
+
+**Prossimo:** WP5B detector position-sensitive su tensori in ordine nativo, senza rank, payload, host ID o metadata. Protocollo e script saranno tracciati separatamente; il testset di 703 host resta bloccato fino alla valutazione finale.
 
 **Regola operativa:** nessun altro training di replica Model X-Ray; nessun detector prima del benchmark benign-vs-stego appaiato e dei controlli anti-leakage.
 ## Aggiornamento verifiche D1 e trasformazioni (19 dicembre 2026)
