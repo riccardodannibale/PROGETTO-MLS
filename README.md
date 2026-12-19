@@ -17,7 +17,7 @@ La replica Model X-Ray è archiviata come riferimento metodologico con limitazio
 - **WP4 — benchmark benign-vs-stego:** WP4A/WP4B/WP4C COMPLETATI; 4.693 host canonicalizzati, 187.720 coppie, 288/288 varianti campionate validate.
 - **WP5A — oracle pubblico e baseline invariant:** COMPLETATO. 187.720/187.720 verifiche benign e 187.720/187.720 decoding stego; risultati del test per 16/32/64/90 bit registrati.
 - **WP5B — detector position-sensitive:** COMPLETATO. AUROC test 0,7815 (16 bit), 0,7278 (32 bit), circa 0,5 (64/90 bit); report registrato.
-- **WP5C — transfer value-changing:** PROTOCOLLO PREREGISTRATO; PREFLIGHT PASS (19/12/2026). Source OSL Siamese few-shot su X-LSB E1-A sintetico inerte (X=1/8/23), target WP4B permutation-only senza side-information. Training pronto da avviare.
+- **WP5C — transfer value-changing:** RUN PARZIALE. X=1 completato su 8.436 coppie target; source in-domain circa chance. Arresto durante il CSV aggregato per bug del writer; punteggi source/target salvati. Fix con modalità --resume pubblicato; X=8/23 ancora da eseguire.
 - **WP6 — limite teorico e scrittura:** in parallelo.
 
 **Perimetro consegnabile:** una sola famiglia primaria, la CNN small GHRP STL10 (4.693 checkpoint candidati, 2.864 parametri). MLP/ResNet e ulteriori dataset sono estensioni, non prerequisiti.
@@ -34,7 +34,7 @@ La replica Model X-Ray è archiviata come riferimento metodologico con limitazio
 
 **WP5B:** primo detector learned completato. Sul test host-held-out, AUROC/AUPRC = 0,7815/0,7782 a 16 bit; 0,7278/0,7274 a 32 bit; circa 0,5 a 64/90 bit. I punti TPR@FPR sono descrittivi della ROC test, non soglie calibrate su validation. Report: reports/wp5b-position-sensitive-detector-results-2026-12-19.md.
 
-**WP5C preregistrato:** tre detector OSL Siamese source (X-LSB a 1/8/23 bit), supporto 3+3 host dal solo train; trasferimento su 8.436 coppie target host-matched del test (703 host × 4 capacità × repliche 0/4/9), usando solo le immagini GF dei checkpoint permutati. Source E1-A è sintetico e inerte, non il payload del paper. Protocollo: docs/wp5c-fsl-to-permutation-transfer-protocol-2026-12-19.md; script: scripts/diagnostics/run_d1_wp5c_fsl_transfer.py.
+**WP5C preregistrato:** tre detector OSL Siamese source (X-LSB a 1/8/23), supporto 3+3 host dal solo train; target su 8.436 coppie host-matched per detector. Source E1-A è sintetico e inerte, non il payload del paper. Nel primo run X=1 è arrivato a tutti gli 8.436 pair, ma source validation/test e target sono risultati circa chance; l'aggregazione si è interrotta per un bug CSV. I punteggi grezzi sono stati salvati e il fix --resume consente di riprendere da X=8 senza ricalcolare X=1. WP5C non è concluso. Protocollo: docs/wp5c-fsl-to-permutation-transfer-protocol-2026-12-19.md; script: scripts/diagnostics/run_d1_wp5c_fsl_transfer.py.
 
 **Regola operativa:** nessun altro training di replica Model X-Ray; nessun detector prima del benchmark benign-vs-stego appaiato e dei controlli anti-leakage.
 ## Aggiornamento verifiche D1 e trasformazioni (19 dicembre 2026)
