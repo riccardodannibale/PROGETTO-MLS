@@ -406,3 +406,19 @@ Exact upstream blob SHAs and 23-anchor means are recorded in `reports/e0c-cached
 Metric-alignment finding: in pinned `scripts/plots/exp1_id_oml.py`, FSL aggregation filters `X_hat == X`, retaining only the attacked-side row for each training anchor. Its y-axis label says “Test Accuracy (Benign + Malicious)”. B1's pinned runner explicitly creates an equal-sized benign + attacked dataset and stratifies the split, recording mixed-set accuracy. Thus the FSL curve as plotted and B1 curve do not have identical metric definitions. Since the FSL cache contains both benign-only and attacked-only rows, compute a separate harmonized FSL class-balanced value (a0+ai)/2; both attacked-only and derived class-balanced means/SD are stored in the summary data CSV.
 
 Repeat counts are non-paired: FSL 30, B1 3, B3 10, B4–B7 10. Do not treat confidence intervals as if they were paired or based on the same host split. The cached data audit does not resolve payload provenance or prove the cache's data-generating environment. No baseline training launched. E0-C is advanced but not fully closed; WP1 stays open, WP2 blocked.
+
+
+## E0-A local 690 vs pinned cached FSL — discrepancy quantified (19 December 2026)
+
+A read-only comparison now aligns metric form between the local 690-row run and the pinned 1,380-row FSL cache:
+- local metric: combined balanced benign+attacked accuracy;
+- cached metric: derived class-balanced accuracy ((a_0+a_i)/2) from the benign-only and attacked-only cache rows.
+
+The gap is small near X=1–6, but large from X=8 onwards. Key points:
+- X=8 centroid: local 0.4988 vs cached 0.9854; 1-NN: 0.5001 vs 0.9814.
+- X=22 centroid: local 0.5023 vs cached 0.9844; 1-NN: local 0.5094 vs cached 0.9514.
+- X=23 centroid: local 0.5547 vs cached 0.9931; 1-NN: local 0.6446 vs cached 0.9798.
+
+Full table with per-anchor means, sample SDs and signed deltas: `reports/data/e0a-local-690-vs-cached-classbalanced-per-x-2026-12-19.csv`; interpretation: `reports/e0a-local-690-vs-cached-classbalanced-discrepancy-2026-12-19.md`.
+
+This is not a matched replication comparison. The local grid used the local 4,693-row D1 candidate and unseeded pseudo-random payload, while cached payload, population provenance and generation environment are not fully established. Run randomness is unpaired. The support-size experiment on synthetic inert payload A is another diagnostic condition, not a substitute. Do not spend more compute on surrogate grids before resolving D1/payload provenance. WP1 remains IN PROGRESS — E0 GO/NO-GO NOT PASSED; WP2 BLOCKED.
