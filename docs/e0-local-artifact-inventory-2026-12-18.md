@@ -148,3 +148,17 @@ La nota precedente che attribuiva direttamente al §4.4.1 del journal 2026 il fi
 Fonte preprint: https://arxiv.org/html/2409.19310v1 (IV-C1). Fonte journal: https://www.sciencedirect.com/science/article/pii/S221421262600147X (Data availability). Vedere `docs/wp1-journal-preprint-version-reconciliation-2026-12-18.md`.
 
 Conseguenza: non equiparare automaticamente il preprint 2024 al journal 2026. La discrepanza resta: preprint ~50.000, guida upstream ~5.000, candidato locale 4.693. Richiesta di chiarimento agli autori preparata; non inviata. WP1 resta aperto, WP2 bloccato; nessun training.
+
+
+## Follow-up — D1 dataset file identity (19 December 2026)
+
+The user later inventoried all local `dataset.pt` and `weights.npy` files under the GHRP zoo root, including byte sizes, mtimes and SHA-256. The active D1 inputs are:
+- `stl10/dataset.pt`: 140,732,850 bytes; mtime 2026-12-15 10:49:43.651819845; SHA-256 `3f0905ad6f9bb7348bea2abe9a09fcae324e0976f99006c5ef9c8b5256f9c0b5`.
+- `stl10/weights.npy`: 53,763,136 bytes; SHA-256 `21f2291bc0a97ff3d2b398984581850effce96d203303d96289217a0be44d43b`.
+
+Three older GHRP source-side `dataset.pt` candidates also exist:
+- `tune_zoo_stl_small_hyperparameter_10_fixed_seeds/dataset.pt`: 122,409,051 bytes, mtime 2021-09-20 11:19:27.
+- `tune_zoo_stl_small_hyperparameter_10_random_seeds/dataset.pt`: 122,409,051 bytes, mtime 2021-09-20 11:17:02.
+- `tune_zoo_stl_small_uniform/dataset.pt`: 122,409,879 bytes, mtime 2021-09-27 09:47:57.
+
+The active D1 `dataset.pt` and derived `weights.npy` mtimes are roughly four minutes apart. This is suggestive only; no source selection, train/test/validation cardinality or epoch inclusion can be inferred from timestamps. No pickle deserialization or training was performed.
