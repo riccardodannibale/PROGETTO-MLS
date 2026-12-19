@@ -1,7 +1,7 @@
 # WP2 — protocollo di validazione estesa delle permutazioni D1 CNN
 
 Data: 19 dicembre 2026  
-Stato: **PRONTO PER ESECUZIONE — nessun training**
+Stato: **ESEGUITO — PASS 300/300, zero training**
 
 ## Domanda
 
@@ -49,3 +49,9 @@ Lo script rifiuta di sovrascrivere una directory esistente. Per un'esecuzione se
 ## Limiti
 
 Il test valida soltanto la geometria parametrica della CNN small D1 osservata. Non certifica la funzione dei 4.693 host individualmente, tutte le permutazioni possibili, input reali STL10, training mode, MLP o ResNet. Non misura alcuna rilevabilità steganografica.
+
+## Esito esecuzione (19 dicembre 2026)
+
+PASS: `hosts=12; checks=300; expected=300; failures=0`. Tutte le 300 trasformazioni hanno passato logits allclose, classi identiche, schema invariato, multiset globale bitwise invariato e inverse round-trip byte-exact. Errore assoluto massimo riportato `2.3841858e-06`. SHA-256 CSV `990d9876f71f535de12c3d9018aa33cd6a1ac31b485d412d2c5f7f845ef49fb9`.
+
+Il campione era deterministico (primo path ordinato per root × split × dropout), non casuale; le attivazioni osservate sono tanh, ReLU e GELU. Interpretazione limitata alla coorte CNN candidata e ai 12 host scelti. Report: `reports/d1-expanded-function-preserving-validation-results-2026-12-19.md`.
