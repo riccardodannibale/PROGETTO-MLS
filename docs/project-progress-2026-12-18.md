@@ -10,19 +10,21 @@ Data aggiornamento: 19 dicembre 2026
 |---|---|
 | WP0 — setup e provenienza | COMPLETATO |
 | WP1 — replica Model X-Ray | CHIUSO CON LIMITAZIONI (NO-GO per replica esatta) |
-| WP2 — permutazioni function-preserving | ATTIVO — CNN small GHRP D1 |
-| WP3 — audit ordinamenti nativi | PROSSIMO |
-| WP4 — benchmark benign-vs-stego | DOPO WP2/WP3 |
+| WP2 — permutazioni function-preserving | OPERATOR GATE PASS: 300/300 su 12 host D1 small CNN |
+| WP3 — audit ordinamenti nativi | PROSSIMO — H1 |
+| WP4 — benchmark benign-vs-stego | DOPO WP3 |
 | WP5 — detector e trasferimento | DOPO WP4 |
 | WP6 — limite teorico e scrittura | IN PARALLELO |
 
-### Stato sperimentale corrente
+### Ultimo risultato sperimentale
 
-- D1 è la coorte candidata locale di 4.693 checkpoint, internamente verificata ma non author-confirmed.
-- Il test iniziale dell'operatore CNN ha superato 20/20 controlli esatti su quattro host.
-- È disponibile il test esteso deterministico: 12 host (2 root x 3 split x 2 dropout), 5 seed e 5 trasformazioni = 300 controlli; esecuzione non ancora ricevuta.
-- Il prossimo risultato scientifico, dopo il gate tecnico WP2, è WP3: verificare se il contenuto dei neuroni predice la loro posizione nativa rispetto al null uniforme.
-- Nessun training detector o replica Model X-Ray è pianificato ora.
+Il 19 dicembre 2026 l'utente ha completato la validazione estesa WP2: 12 host (2 root x 3 split x 2 dropout) x 5 seed x 5 trasformazioni = 300/300 PASS, zero failure. Per tutti i casi sono passati logits allclose, classi argmax identiche, schema invariato, multiset globale dei bit-pattern float32 invariato e inverse round-trip byte-exact. Errore assoluto massimo riportato: 2.3841858e-6 (ATOL=1e-5, RTOL=1e-4). Host selection deterministica, non casuale; attivazioni presenti nel campione: tanh, ReLU e GELU.
+
+Report: reports/d1-expanded-function-preserving-validation-results-2026-12-19.md. CSV e manifest grezzi restano locali, con CSV SHA256 990d9876f71f535de12c3d9018aa33cd6a1ac31b485d412d2c5f7f845ef49fb9.
+
+### Prossimo esperimento
+
+WP3/H1: audit non circolare del legame tra descrittori del contenuto di un neurone (input e output weights/bias, con statistiche invarianti all'ordinamento dei canali vicini) e la sua posizione nativa. Un canonicalizer basato sul contenuto non deve essere valutato testando la sola uniformità della permutazione residua che esso stesso induce. La valutazione deve essere host-held-out, con null da permutazione interna a ciascun host e baseline casuale; nessuna variante dello stesso host va in train e test. Nessun detector steganografico o training FSL in questa fase.
 
 Perimetro e motivazione: docs/scope-revision-original-research-2026-12-19.md. Il testo storico seguente conserva gli audit precedenti; in caso di conflitto prevale questa decisione.
 
