@@ -422,14 +422,10 @@ Il probe con payload E1 A è stato validato integralmente: manifest complete 2/2
 - 20/20 confronti delle logits in eval mode su input sintetici sono passati; errore assoluto massimo 9.53674316e-7, con ATOL 1e-5 e RTOL 1e-4.
 - Questo è un test implementativo preliminare, non un esperimento di rilevabilità e non un test su tutta la coorte.
 
-### Controlli esatti aggiunti, ancora da eseguire
-La prima versione del test verificava le logits ma non gli invarianti esatti richiesti dal piano WP2. Lo script è stato aggiornato per verificare anche:
-1. schema identico (chiavi, shape, dtype e numero elementi);
-2. multinsieme globale dei bit-pattern float32 invariato;
-3. applicazione delle permutazioni inverse con ricostruzione byte-per-byte dello state_dict originale;
-4. classi argmax identiche oltre a logits allclose.
+### Controlli esatti — PASS (19 dicembre 2026)
+La seconda esecuzione dell'utente ha verificato tutti gli invarianti aggiunti allo script: per ciascuna delle 20 trasformazioni, logits allclose, classi argmax identiche, schema invariato (chiavi/shape/dtype/numero elementi), multinsieme globale dei bit-pattern float32 invariato e ricostruzione dello state_dict originale byte-per-byte applicando le permutazioni inverse.
 
-Nuovo commit script: 28b6214c97078b47b3b8089e7caef9d450b791ea50818b392d0dbccc320e6f6f. Protocollo dei controlli esatti: reports/d1-function-preserving-exact-invariants-protocol-2026-12-19.md.
+Esito: 20/20 controlli, zero fallimenti; errore assoluto massimo delle logits 9.53674316e-7 (ATOL 1e-5, RTOL 1e-4). Il risultato resta limitato a quattro checkpoint rappresentativi e input sintetici in eval mode; non dimostra l'equivalenza sull'intera coorte o la rilevabilità di payload. Script con controlli esatti: commit 28b6214c97078b47b3b8089e7caef9d450b791ea50818b392d0dbccc320e6f6f; esecuzione registrata dal commit 83ec093ce16b2b09daf33f1be1345c58495ec650d819a5495e3c06b1ab90e5f4. Protocollo: reports/d1-function-preserving-exact-invariants-protocol-2026-12-19.md; output: reports/d1-function-preserving-permutation-validation-results-2026-12-19.md.
 
 ### Gate e decisione
 Il test operator 20/20 non chiude E0 e non sostituisce il go/no-go. In base allo scope reassessment approvato:
