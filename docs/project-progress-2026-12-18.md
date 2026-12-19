@@ -4,7 +4,7 @@ Data aggiornamento: 19 dicembre 2026
 
 ## Revisione dello scope adottata
 
-**WP1 Model X-Ray: CHIUSO CON LIMITAZIONI. WP2 superato sul gate operatore. WP3/H1 COMPLETATO CON RISULTATO POSITIVO. WP4 è il prossimo gate.** Non si dichiara una replica paper-faithful e non si prevedono altre sweep Model X-Ray con gli artefatti correnti.
+**WP1 Model X-Ray: CHIUSO CON LIMITAZIONI. WP2 superato sul gate operatore. WP3/H1 COMPLETATO CON RISULTATO POSITIVO. WP4A canonicalizer PASS sull'intera coorte; WP4B è il prossimo gate.**
 
 | WP | Stato corrente |
 |---|---|
@@ -12,30 +12,24 @@ Data aggiornamento: 19 dicembre 2026
 | WP1 — replica Model X-Ray | CHIUSO CON LIMITAZIONI (NO-GO per replica esatta) |
 | WP2 — permutazioni function-preserving | OPERATOR GATE PASS: 300/300 su 12 host D1 small CNN |
 | WP3 — audit ordinamenti nativi | COMPLETATO — H1 positivo su 8/8 test primari |
-| WP4 — benchmark benign-vs-stego | ATTIVO — WP4A canonicalizer preflight full-cohort, poi costruzione appaiata |
-| WP5 — detector e trasferimento | DOPO WP4 e dopo i controlli del benchmark |
+| WP4A — canonicalizer pubblico | COMPLETATO — 4.693/4.693 host, 23.465/23.465 controlli |
+| WP4B — dataset benign-vs-stego appaiato | PROSSIMO — generazione del manifest di ranghi |
+| WP5 — detector e trasferimento | DOPO WP4B e validazioni successive |
 | WP6 — limite teorico e scrittura | IN PARALLELO |
 
-### Ultimo risultato sperimentale — WP3/H1
+### Ultimo risultato sperimentale — WP4A
 
-Il 19 dicembre 2026 è stato eseguito l'audit contenuto-posizione su D1 candidata small CNN STL10. Fit su 3.286 host train, validation descrittiva su 704, test primario su 703 host; split host-disjoint verificati. La firma di ogni neurone contiene valori entranti ordinati, valori uscenti del consumer ordinati e bias; non contiene posizione né ID host. Sono stati usati LogisticRegression e HistGradientBoosting su conv1, conv2, conv3 e fc1.
+Il 19 dicembre 2026 il canonicalizer content-only è stato verificato sull'intera coorte D1 candidata. Tutti i 4.693 host sono passati; non sono state trovate firme duplicate (0 host con tie, 0 tie totali). Cinque permutazioni di gruppo per host hanno prodotto 23.465/23.465 controlli di equivarianza superati, zero fallimenti. Sono stati verificati mapping inverso, rappresentante canonico byte-exact, schema dei tensori e multiset dei bit-pattern float32.
 
-| Layer | Probe lineare top-1 | Probe non lineare top-1 | Chance |
-|---|---:|---:|---:|
-| conv1 | 20,43% | 26,21% | 12,50% |
-| conv2 | 24,77% | 28,88% | 16,67% |
-| conv3 | 34,99% | 37,48% | 25,00% |
-| fc1 | 8,96% | 19,63% | 5,00% |
+Report: reports/wp4a-canonicalizer-equivalence-results-2026-12-19.md. CSV host locale SHA256 364bbad598680ebb4751607ea3a50be60c7b62709f7419099af0e408882da21b.
 
-Tutti gli otto test hanno p empirico 0,000999 su 1.000 null permutation; gli IC bootstrap cluster per host (2.000 repliche) sono sopra chance. Il limite conservativo familiare 8 × p = 0,007992 mantiene significatività a 0,05. La conclusione è circoscritta: la posizione nativa è predicibile cross-host dalla firma content-only scelta; non è ancora una prova di rilevamento di payload steganografici.
+### Prossimo gate — WP4B
 
-Report: reports/wp3-h1-native-order-content-prediction-results-2026-12-19.md. Metriche CSV locali SHA256 68d4e3c013a04d5481e555096131335c588931a0b02d0f8123a735bd9b14a68e; CSV host e manifest restano nella directory locale dell'esecuzione.
+Generare un manifest compatto, ricostruibile, di coppie host-matched. Per ogni host, capacità b=16/32/64/90 e 10 repliche indipendenti, il manifest conterrà un rango benign uniforme in [0,N) e un rango stego ottenuto da un payload sintetico inerte di b bit tramite una mappa affine pubblica e biunivoca modulo N. Le 187.720 coppie (375.440 varianti) manterranno lo split GHRP del rispettivo host; i checkpoint non verranno duplicati su disco. Payload e ranghi restano audit metadata, mai feature dei detector.
 
-### Prossimo gate — WP4
+Prima di WP5 serviranno test di rank/unrank, codifica/decodifica, materializzazione e preservazione della funzione, split host-disjoint, baseline permutation-invariant al caso e controlli anti-leakage. Nessun detector prima del completamento di questi gate.
 
-Primo gate WP4A: audit del canonicalizer pubblico sull'intera coorte D1 (4.693 host × 5 permutazioni casuali = 23.465 controlli attesi), con firme uniche, recupero dell'inversa, identità byte-exact del rappresentante canonico e invarianti. Protocollo e script: docs/wp4-canonicalizer-preflight-protocol-2026-12-19.md e scripts/diagnostics/audit_d1_canonicalizer_equivariance.py. Solo dopo PASS WP4B genererà le coppie benign/stego host-matched con payload da 16/32/64/90 bit. Nessun detector prima dei controlli anti-leakage e della baseline permutation-invariant al caso.
-
-Perimetro e motivazione: docs/scope-revision-original-research-2026-12-19.md. Il testo storico seguente conserva gli audit precedenti; in caso di conflitto prevale questa decisione.
+Il perimetro D1 resta una ricostruzione candidata non author-confirmed.
 ---
 
 # Snapshot storico del progetto MLS (18 dicembre 2026; superato dalla decisione seguente)
