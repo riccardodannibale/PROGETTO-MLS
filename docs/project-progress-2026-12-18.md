@@ -17,7 +17,7 @@ Data aggiornamento: 19 dicembre 2026
 | WP4C — decoding e funzione | COMPLETATO — 288/288 varianti, zero errori |
 | WP5A — oracle pubblico e baseline invariant | COMPLETATO — 187.720/187.720 support checks benign e 187.720/187.720 decoding stego; report PASS |
 | WP5B — detector position-sensitive | COMPLETATO — AUROC test 0,7815/0,7278 a 16/32 bit; circa 0,5 a 64/90 bit |
-| WP5C — transfer da embedding value-changing | PROSSIMO — protocollo da finalizzare e run da eseguire |
+| WP5C — transfer da embedding value-changing | PREREGISTRATO — source OSL FSL X-LSB (E1-A inerte), preflight read-only da eseguire |
 | WP6 — limite teorico e scrittura | IN PARALLELO |
 
 ### Ultimo risultato — WP4C
@@ -61,9 +61,20 @@ Nota: le TPR@FPR riportate sono punti della ROC costruita sul test set; sono des
 
 Metrics CSV locale SHA256 `052cbc0c370fbe9a3ab2b149283b4dfbc4d524b5626d2284ce8776c3bda3e619`. Output: `$HOME/mlsec-local/runs/wp5b_position_sensitive_d1_20261219/`. Report: `reports/wp5b-position-sensitive-detector-results-2026-12-19.md`.
 
-### Prossimo gate — WP5C
+### WP5C — trasferimento few-shot preregistrato
 
-Valutare il trasferimento da embedding/detector value-changing verso la classificazione benign-vs-stego permutation-only. Nessun rank/payload/host/pair ID/seed/path/split o metadata generativo può diventare una feature. Mantenere split host-disjoint e test set bloccato fino all'inferenza finale.
+Protocollo: `docs/wp5c-fsl-to-permutation-transfer-protocol-2026-12-19.md`. Script: `scripts/diagnostics/run_d1_wp5c_fsl_transfer.py`.
+
+Source: tre detector OSL Siamese FSL distinti, addestrati con supporto 3 clean + 3 X-LSB-modified host dal solo train GHRP, per X=1/8/23. Il payload source è E1-A sintetico/inerto, SHA-256 `247e5e16196b26b75d9e9d2abf1b010c69a417c1b7ec2ccea5dca75cb247d01a`; non è il payload malware né un risultato paper-faithful di Model X-Ray.
+
+Target: tutti i 703 host test, 4 capacità 16/32/64/90 bit e repliche WP4B 0/4/9, per 8.436 coppie host-matched per detector. Il modello riceve solo la rappresentazione GF raw del checkpoint permutato con x=0. Rango, payload target, canonicalizer, host/pair ID e metadata non entrano nell'embedding/detector. Readout source fissati: centroid e 1-NN, senza inversione post-hoc del segno.
+
+Il protocollo include un controllo source in-domain su validation e test per verificare che ciascun detector abbia imparato X-LSB prima di interpretare il transfer. Il target riporta AUROC/AUPRC, TPR ROC descriptive e bootstrap cluster per host (500 repliche). Null benign resta la permutazione sintetica uniforme, D1 è candidate not author-confirmed.
+
+**Prima fase obbligatoria — preflight read-only:** controllo py_compile e comando `--preflight-only`; deve verificare commit upstream, hash payload/weights/CSV, stati e conteggi dei manifest WP4B/WP4C, equivalenza multiset tra 4.693 vettori flattenati e `weights.npy`, split e copertura del target. Nessun training viene avviato dal preflight.
+
+Comandi WSL completi nel protocollo. Il training parte solo dopo `WP5C_PREFLIGHT=PASS`.
+
 ---
 
 # Snapshot storico del progetto MLS (18 dicembre 2026; superato dalla decisione seguente)
