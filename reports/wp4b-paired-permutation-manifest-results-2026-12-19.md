@@ -72,3 +72,5 @@ La coorte resta la ricostruzione candidata D1 (non author-confirmed). Il codec �
 ## Decisione
 
 WP4B è completato come generazione di manifest. Si procede a WP4C: materializzare in memoria un campione predefinito delle varianti, recuperare rango e payload dal solo checkpoint permutato, verificare preservazione della funzione, invarianti bitwise/schema e baseline permutation-invariant. WP5 resta bloccato fino al PASS di WP4C.
+
+**Precisazione sulla baseline benigna:** nel benchmark WP4B, “benigno” indica una permutazione sintetica campionata uniformemente dal gruppo completo delle trasformazioni function-preserving, applicata allo stesso host canonico. Non rappresenta una distribuzione empirica di riordinamenti osservati durante training, pruning, esportazione o trasformazioni operative di checkpoint. La conclusione primaria va quindi formulata come confronto con permutazioni uniformi function-preserving; controlli provenienti da pipeline reali restano una possibile estensione.
