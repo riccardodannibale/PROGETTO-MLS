@@ -12,7 +12,7 @@ Data aggiornamento: 19 dicembre 2026
 | WP1 — replica Model X-Ray | CHIUSO CON LIMITAZIONI (NO-GO per replica esatta) |
 | WP2 — permutazioni function-preserving | OPERATOR GATE PASS: 300/300 su 12 host D1 small CNN |
 | WP3 — audit ordinamenti nativi | COMPLETATO — H1 positivo su 8/8 test primari |
-| WP4 — benchmark benign-vs-stego | PROSSIMO — costruzione appaiata e controlli anti-leakage |
+| WP4 — benchmark benign-vs-stego | ATTIVO — WP4A canonicalizer preflight full-cohort, poi costruzione appaiata |
 | WP5 — detector e trasferimento | DOPO WP4 e dopo i controlli del benchmark |
 | WP6 — limite teorico e scrittura | IN PARALLELO |
 
@@ -33,7 +33,7 @@ Report: reports/wp3-h1-native-order-content-prediction-results-2026-12-19.md. Me
 
 ### Prossimo gate — WP4
 
-Costruire un benchmark benign-vs-stego appaiato per host, mantenendo tutte le varianti dello stesso checkpoint nello stesso split. Prima di WP5 servono: canonicalizzazione pubblica deterministica con round-trip verificato; campioni benigni e stego generati dallo stesso host; decodifica e integrità del payload verificate; controlli anti-leakage; baseline permutation-invariant al caso. Nessun detector deve essere addestrato prima che questi controlli siano superati.
+Primo gate WP4A: audit del canonicalizer pubblico sull'intera coorte D1 (4.693 host × 5 permutazioni casuali = 23.465 controlli attesi), con firme uniche, recupero dell'inversa, identità byte-exact del rappresentante canonico e invarianti. Protocollo e script: docs/wp4-canonicalizer-preflight-protocol-2026-12-19.md e scripts/diagnostics/audit_d1_canonicalizer_equivariance.py. Solo dopo PASS WP4B genererà le coppie benign/stego host-matched con payload da 16/32/64/90 bit. Nessun detector prima dei controlli anti-leakage e della baseline permutation-invariant al caso.
 
 Perimetro e motivazione: docs/scope-revision-original-research-2026-12-19.md. Il testo storico seguente conserva gli audit precedenti; in caso di conflitto prevale questa decisione.
 ---
