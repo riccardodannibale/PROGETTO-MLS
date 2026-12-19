@@ -306,7 +306,8 @@ def main() -> int:
     if not candidate.is_file():
         raise FileNotFoundError(candidate)
     out_dir = args.out_dir.expanduser().resolve()
-    out_dir.mkdir(parents=True, exist_ok=False)
+    if out_dir.exists():
+        raise FileExistsError("Output directory already exists: {}".format(out_dir))
 
     print("WP4B host-matched benign/stego rank-manifest generation")
     print("Candidate: {}".format(candidate))
@@ -335,8 +336,6 @@ def main() -> int:
     pair_rows: list[dict[str, Any]] = []
     path_ids: set[str] = set()
     canonical_to_splits: dict[str, set[str]] = defaultdict(set)
-    canonical_metadata: dict[str, dict[str, str]] = {}
-    host_id_to_path: dict[str, str] = {}
 
     expected_split_counts = {
         "trainset": 3286,
@@ -363,14 +362,9 @@ def main() -> int:
         if host_id in path_ids:
             raise RuntimeError("Duplicate host path hash: " + host_id)
         path_ids.add(host_id)
-        host_id_to_path[host_id] = path_text
 
         canonical, raw_hash, canonical_hash = canonicalize_host(host)
         canonical_to_splits[canonical_hash].add(host["split"])
-        canonical_metadata.setdefault(canonical_hash, {
-            "split": host["split"],
-            "root": host["root"],
-        })
 
         host_rows.append({
             "host_id": host_id,
@@ -388,10 +382,6 @@ def main() -> int:
         })
 
         for width in bits:
-            seen_payloads: set[int] = set()
-            seen_stego_ranks: set[int] = set()
-            seen_benign_ranks: set[int] = set()
-
             for replicate in range(args.repeats_per_host):
                 pair_id = "{}-b{}-r{:02d}".format(host_id, width, replicate)
                 if pair_id in seen_pair_ids:
@@ -407,23 +397,12 @@ def main() -> int:
                 payload_rng = random.Random(payload_seed)
                 benign_rng = random.Random(benign_seed)
 
+                # Independent sampling is with replacement. Repeated ranks or
+                # an exact benign/stego collision are valid (though negligible)
+                # events under the specified distributions.
                 payload = payload_rng.getrandbits(width)
-                while payload in seen_payloads:
-                    payload = payload_rng.getrandbits(width)
-                seen_payloads.add(payload)
-
                 stego_rank = encode_payload(payload)
-                if stego_rank in seen_stego_ranks:
-                    raise RuntimeError("Duplicate stego rank for host/capacity")
-                seen_stego_ranks.add(stego_rank)
-
                 benign_rank = benign_rng.randrange(GROUP_ORDER)
-                while (
-                    benign_rank in seen_benign_ranks
-                    or benign_rank == stego_rank
-                ):
-                    benign_rank = benign_rng.randrange(GROUP_ORDER)
-                seen_benign_ranks.add(benign_rank)
 
                 # Explicitly test both generated ranks against the product-group
                 # Lehmer codec, and test exact recovery of the inert payload.
@@ -493,9 +472,6 @@ def main() -> int:
         )
     if len(seen_pair_ids) != len(pair_rows):
         raise RuntimeError("Pair IDs are not unique")
-    if any(not row["pair_ranks_distinct"] for row in pair_rows):
-        raise RuntimeError("At least one benign/stego pair has identical ranks")
-
     expected_by_split = {
         name: count * len(bits) * args.repeats_per_host
         for name, count in expected_split_counts.items()
@@ -530,6 +506,7 @@ def main() -> int:
         "benign_rank_inside_stego_support", "pair_ranks_distinct",
     ]
 
+    out_dir.mkdir(parents=True, exist_ok=False)
     host_csv = out_dir / "wp4b_hosts.csv"
     pair_csv = out_dir / "wp4b_matched_pairs.csv"
     write_csv(host_csv, host_rows, host_fields)
