@@ -127,3 +127,10 @@ python scripts/diagnostics/run_exp1_fsl_support_size_pilot.py \
 The dry run verifies both input hashes, the D1 shape/dtype, disjoint support/test identities, nested supports and the planned job grid. It must print `DRY RUN OK`; it creates no output directory and launches no training. Only after inspecting that output should the same command be rerun **without** `--dry-run` to launch the 12 jobs. The actual run refuses an existing output directory.
 
 Implementation status at registration: **RUNNER ADDED — PREFLIGHT NOT YET EXECUTED — NO TRAINING LAUNCHED**.
+
+
+## 9. Interpretation caveat after execution (19 December 2026)
+
+For K=20, the triplet generator samples 10 identities/class from the 20 available using Python's random sampling. This sampled subset is not guaranteed to match the K=10 condition's full 10 identities, and the train/validation generator calls sample independently. Therefore K=10 vs K=20 changes both (a) the examples that supply the triplet-training/validation datasets and (b) the full reference bank retained for centroid/1-NN inference. Do not characterize K=10 vs K=20 as a pure reference-bank-size comparison.
+
+The 12-job pilot completed and passed raw artifact validation. Exact results and interpretation are in `reports/e0a-support-size-sensitivity-results-2026-12-19.md`. Freeze this bounded diagnostic; do not extend to an X=1…23 sweep. Resume WP1's original E0 reproduction and data/payload provenance work. WP1 remains IN PROGRESS; WP2 remains BLOCKED.
