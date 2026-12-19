@@ -1,7 +1,7 @@
 # WP4A — preflight del canonicalizer pubblico e del gruppo di permutazioni
 
 Data: 19 dicembre 2026  
-Stato: **PRONTO PER ESECUZIONE — solo audit di canonicalizzazione, nessun payload e nessun detector**
+Stato: **COMPLETATO — PASS su 4.693 host e 23.465 permutazioni**
 
 ## Scopo del gate
 
@@ -90,3 +90,10 @@ Lo script rifiuta di sovrascrivere una directory esistente. Per un run diagnosti
 - **FAIL senza collisioni**: si corregge l'operatore/canonicalizer prima di generare le etichette.
 
 Un PASS dimostra solo che il canonicalizer è una mappa stabile per la coorte candidata e per il gruppo di permutazioni definito. Non dimostra ancora steganalisi.
+## Risultato dell'esecuzione — 19 dicembre 2026
+
+PASS: hosts=4693, passed=4693, tie_hosts=0, total_ties=0; equivariance_checks=23465, expected=23465, failures=0. L'utente ha riportato output `CANONICALIZER_PREFLIGHT=PASS`. Ogni host ha superato i controlli di canonicalizzazione univoca, mapping inverso, rappresentante canonico byte-exact, multiset bit-pattern e schema.
+
+CSV host SHA256: 364bbad598680ebb4751607ea3a50be60c7b62709f7419099af0e408882da21b. Output locale: `$HOME/mlsec-local/runs/wp4_canonicalizer_preflight_20261219/`.
+
+WP4A è chiuso e WP4B è sbloccato. Il risultato resta limitato alla coorte candidata D1 e non dimostra rilevabilità steganografica.
