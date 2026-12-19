@@ -433,3 +433,21 @@ Pinned source files inspected read-only:
 The script calls `compile_mz_weights("stl10")`. That function loads `$MODELXRAY_GHRP_DIR/stl10/dataset.pt`, concatenates `trainset` and `testset` weights, and appends `valset` if present. No epoch selection, `hyp_fix/hyp_rand` filtering or population downsampling is performed in the pinned Model X-Ray compiler.
 
 Thus the local 4,693-row matrix reflects the content of the specific GHRP `dataset.pt` supplied to the compiler. To reconcile local 4,693 with the guide's ~5,000 and the journal-version population statement, inspect the dataset.pt identity (path, byte size, mtime, SHA-256) and any other local GHRP dataset.pt candidates/build logs. Do this read-only and do not unpickle/torch.load arbitrary artifacts. No training.
+
+
+## Local D1 dataset.pt — filesystem identity recorded (19 December 2026)
+
+User performed a read-only `find` and SHA-256 inventory under `$HOME/data/modelxray/ghrp_zoos`:
+
+| File | Bytes | Local mtime |
+|---|---:|---|
+| `stl10/dataset.pt` | 140,732,850 | 2026-12-15 10:49:43.651819845 |
+| `tune_zoo_stl_small_hyperparameter_10_fixed_seeds/dataset.pt` | 122,409,051 | 2021-09-20 11:19:27 |
+| `tune_zoo_stl_small_hyperparameter_10_random_seeds/dataset.pt` | 122,409,051 | 2021-09-20 11:17:02 |
+| `tune_zoo_stl_small_uniform/dataset.pt` | 122,409,879 | 2021-09-27 09:47:57 |
+
+Hashes:
+- `stl10/dataset.pt`: `3f0905ad6f9bb7348bea2abe9a09fcae324e0976f99006c5ef9c8b5256f9c0b5`.
+- `stl10/weights.npy`: `21f2291bc0a97ff3d2b398984581850effce96d203303d96289217a0be44d43b`.
+
+The two D1 files have mtimes about four minutes apart. This is consistent with nearby processing but does not establish which command built the dataset, which GHRP sources/splits it contains, or why there are 4,693 retained vectors. No dataset was deserialized, no `torch.load` or unpickle was performed, and no training was launched. Next provenance action remains read-only inspection of existing build logs/manifests/metadata. WP1 open; WP2 blocked.
