@@ -144,3 +144,35 @@ This does **not** by itself prove that the local weights are incorrect: a derive
 Do not download all multi-gigabyte official files blindly. First establish from the pinned GHRP loader/builder and paper version exactly which small-CNN populations (seed, hyperparameter-fixed, hyperparameter-random) belong in D1, whether the epoch selection is the final checkpoint only or all saved epochs, and how the official train/test/validation splits are expected to be combined. Then retrieve only the required official assets and verify their provenance before compiling `weights.npy`.
 
 WP1 remains **OPEN / IN PROGRESS**; E0-A **NOT PASSED**; WP2 **BLOCKED**.
+
+## Interpretation refinement — non-identical Zenodo hashes do not by themselves invalidate the local candidate
+
+The MD5 and byte-size comparison above establishes only that the local files are not byte-for-byte copies of the three separately published Zenodo `.pt` files. It does **not** establish that the local candidate contains incorrect model weights. The local artifact has a different construction: it merges two roots and retains the epoch-50 checkpoint population; the official preprocessed files are named and distributed separately by source zoo. A merged/filtered/re-serialized derivative is expected to have a different hash.
+
+The upstream GHRP repository's public `code/load_dataset.ipynb` clarifies the data model:
+- A preprocessed dataset is a dictionary with `trainset`, `valset`, and `testset`.
+- The notebook shows creating this dictionary from one raw zoo root with `ModelDatasetBase`.
+- `ModelDatasetBase` supports a list of roots, selects an `epoch_lst`, shuffles model directories with Python's seed 42, then applies the requested 70/15/15 split.
+- The notebook's usage example sets `epoch_lst = [5, 15, 50]` (and comments that all epochs 0–50 can also be selected). This is an example, not proof of the precise epoch list used to generate each Zenodo `.pt` file.
+- The Model X-Ray loader simply concatenates `trainset`, `testset`, and `valset` weights from one dictionary. It does not merge the three separate GHRP per-zoo Zenodo files itself.
+
+This helps explain the public packaging gap: the D1 preprocessed Zenodo files are split by source zoo (`seed`, `hyp_fix`, `hyp_rand`), while the current Model X-Ray loader expects one file at `stl10/dataset.pt`. The current public code does not document the exact merge/epoch-selection operation that creates that one-file D1 input.
+
+## Version/count reconciliation: candidate explanation, not yet proven
+
+The current journal-era Model X-Ray README/reproduction guide describes D1 SCZ as approximately 5,000 models. The 2024 arXiv preprint's SCZ subsection says approximately 50,000 models. The project user's local raw-zoo audit separately found a seed zoo with 1,000 trial directories and 51 epoch snapshots per trial (51,000 snapshots). This is a plausible clue that the 50k/5k difference may reflect different counting units or experiment versions (e.g. epoch snapshots versus one selected final checkpoint per trial), but it does not prove which exact population was used in either paper version.
+
+The local candidate has:
+- 5,120 source trial directories from `hyp_fix + hyp_rand`;
+- epoch-50 selection only;
+- 4,693 retained checkpoint rows after filtering;
+- `weights.npy` shape `(4693, 2864)`.
+
+That count is compatible in scale with the current journal-era repo's "≈5000" description, but compatibility of scale is not confirmation of exact source population or split. The preprint's MalwareBazaar hash and approximately 50k description must remain associated with the preprint unless journal-specific evidence confirms both details.
+
+### Revised project decision
+
+- Do **not** call the local 4,693-row D1 wrong solely because its MD5 differs from the per-zoo Zenodo `.pt` files.
+- Keep it labelled **candidate journal-era D1 reconstruction**, not exact-author-confirmed.
+- The next high-value action is to compare the documented GHRP generation parameters (source roots, selected epochs, directory ordering, split and filtering) with the actual candidate manifest and the journal-era D1 protocol. Do not fetch the multi-gigabyte preprocessed files until it is clear which exact file/epoch population is required.
+- WP1 remains **OPEN / IN PROGRESS**; E0-A **NOT PASSED**; WP2 **BLOCKED**.
