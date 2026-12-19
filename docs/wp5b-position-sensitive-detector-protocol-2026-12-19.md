@@ -55,7 +55,7 @@ La baseline permutation-invariant resta AUROC=AUPRC=0,5. L'oracolo WP5A viene ri
 
 ## Integrità e output
 
-Lo script controlla gli hash SHA-256 attesi dei due CSV WP4B e del D1 candidate dataset.pt; verifica 4.693 host, gli split, la corrispondenza state_dict/canonical hash e 10 coppie per host/capacità. Tutte le varianti vengono materializzate soltanto in memoria.
+Lo script controlla gli hash SHA-256 attesi dei due CSV WP4B e confronta l'hash corrente del D1 candidate dataset.pt con i digest registrati indipendentemente nei manifest WP4B e WP4C. Richiede WP4B=MANIFEST_READY e WP4C=PASS; verifica anche conteggi e corrispondenza state_dict/canonical hash, oltre a 10 coppie per host/capacità. Tutte le varianti vengono materializzate soltanto in memoria.
 
 Output locale previsto:
 $HOME/mlsec-local/runs/wp5b_position_sensitive_d1_20261219/
