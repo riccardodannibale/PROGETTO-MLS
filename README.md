@@ -28,7 +28,7 @@ La replica Model X-Ray è archiviata come riferimento metodologico con limitazio
 
 **WP4C:** PASS su 288/288 varianti; recupero rango/payload, round-trip canonico, schema, multiset bit-pattern, logits e classi tutti superati. Report: reports/wp4c-materialized-pair-validation-results-2026-12-19.md.
 
-**Prossimo:** WP5A quantifica l'oracle di supporto pubblico e registra il controllo permutation-invariant esatto; poi si passa ai detector learned host-held-out.
+**Prossimo:** WP5A quantifica l'oracle di supporto pubblico e il baseline permutation-invariant, senza training. Protocollo: docs/wp5a-oracle-and-invariant-baseline-protocol-2026-12-19.md. Script: scripts/diagnostics/evaluate_d1_wp5a_oracle_baselines.py. Poi si passa ai detector learned host-held-out.
 
 **Regola operativa:** nessun altro training di replica Model X-Ray; nessun detector prima del benchmark benign-vs-stego appaiato e dei controlli anti-leakage.
 ## Aggiornamento verifiche D1 e trasformazioni (19 dicembre 2026)
