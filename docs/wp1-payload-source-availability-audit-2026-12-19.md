@@ -54,3 +54,43 @@ The fixed synthetic-payload diagnostic was completed and raw-artifact validated 
 - The remaining useful route is to document exact journal-version payload provenance through a legitimate non-execution source, or, if that cannot be established, seek an explicit project-scope decision before treating any surrogate study as a substitute.
 
 No malware was downloaded, executed, or opened. No new training was launched during this source audit.
+
+## MalwareBazaar GET_INFO result — 19 December 2026
+
+A metadata-only query was run by the project user against the official MalwareBazaar API using `query=get_info` and the preprint SHA-256. The request authenticated successfully and returned `query_status: ok` with exactly one record whose `sha256_hash` matches the queried fingerprint:
+
+`6054f328f8d54d0a54f5e3b90cff020e139105eb5aa5a3be52c29dbea6289c30`
+
+### Metadata returned by the service
+
+| Field | Returned value |
+|---|---|
+| First seen | 2023-07-18 14:05:57 UTC |
+| Last seen | 2023-07-18 18:21:43 UTC |
+| File name | `tUUPQygorhzFkIcHuB.bat` |
+| File size | 12,584 bytes |
+| File type / MIME | `bat` / `text/plain` |
+| Signature | `NetSupport` |
+| Reporter | `JAMESWT_WT` |
+| Tags | `1 BAT STARTER`, `bat`, `HANEYMANEY`, `netsupport`, `ponraj-com`, `rat` |
+| YARA rule | `MALWARE_BAT_KoadicBAT` |
+| YARA description | Koadic post-exploitation framework BAT payload |
+
+Additional vendor intelligence in the response associated the record with NetSupport / NetSupportManager RAT and KoadicBAT classifications (including CAPE and Triage). The response also included an ANY.RUN result with "No threats detected", so vendor verdicts are not perfectly uniform. The file-type identification and metadata should be reported as service-provided labels, not as the result of our own static or dynamic analysis.
+
+### What this establishes — and what it does not
+
+1. **Established:** the preprint's exact SHA-256 resolves in MalwareBazaar to a metadata record for a 12,584-byte Windows batch file, recorded under a NetSupport signature and with KoadicBAT-related YARA/intelligence labels.
+2. **Not established:** the API metadata does not independently prove that the paper authors embedded those exact bytes in a particular journal-version experiment. The paper's own statement plus the exact hash match supports the preprint provenance; the journal-version fingerprint remains unconfirmed from the accessible journal page.
+3. **Not obtained:** this was only a `get_info` request. No sample bytes were downloaded, opened, or executed. The API metadata cannot be substituted for the exact binary payload required by `MODELXRAY_PAYLOAD_FILE`.
+
+### Consequence for WP1 / E0-A
+
+This resolves the **metadata lookup** portion of the payload-source audit, but it does not make the reproduction paper-faithful. The exact sample bytes remain unavailable in the recorded local workspace, and the previous synthetic/random payload experiments remain surrogate conditions. Therefore:
+
+- WP1 remains **OPEN / IN PROGRESS**.
+- E0-A remains **NOT PASSED**; the original go/no-go is not satisfied.
+- WP2 remains **BLOCKED**.
+- No additional surrogate training is justified by this metadata result alone.
+
+Safety/provenance handling: do not download or execute this batch sample as part of the project workflow. The Auth Key was entered interactively and was not committed or recorded in this repository. No API key value is included in this report.
