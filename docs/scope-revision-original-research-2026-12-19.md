@@ -99,3 +99,12 @@ Conclusione: H1 riceve supporto positivo per la famiglia di firme/probe pre-regi
 Report completo: reports/wp3-h1-native-order-content-prediction-results-2026-12-19.md. Metriche CSV SHA256 68d4e3c013a04d5481e555096131335c588931a0b02d0f8123a735bd9b14a68e. Le analisi per sottogruppo root/dropout/attivazione e l'estrazione delle top-3 dal CSV restano da esaminare.
 
 **Decisione:** WP3 è chiuso; WP4 è il prossimo gate. Nessun detector viene addestrato prima della costruzione e validazione del benchmark appaiato benign-vs-stego.
+## WP4A — preflight canonicalizer pubblico registrato
+
+Prima della generazione del benchmark benign-vs-stego, si verifica che il canonicalizer basato sulla stessa firma content-only di WP3 (pesi entranti ordinati + pesi uscenti del consumer ordinati + bias) produca un rappresentante unico e indipendente dall'ordine corrente. Le firme duplicate bloccano l'host: non si usa l'indice nativo come spareggio.
+
+Il controllo copre tutti i 4.693 host D1 e cinque permutazioni casuali per host (23.465 controlli attesi). Per ciascuno si richiedono mapping inverso esatto, canonical state_dict byte-exact, schema invariato e multiset bitwise invariato. Nessun payload viene codificato e nessun detector è addestrato.
+
+Spazio di permutazione: S8 × S6 × S4 × S20, ordine N=1.695.074.842.996.107.116.544.000.000, log2(N)=90,4534. Le capacità WP4B iniziali sono 16/32/64/90 bit, con q=2^b/N. Protocollo e script: docs/wp4-canonicalizer-preflight-protocol-2026-12-19.md e scripts/diagnostics/audit_d1_canonicalizer_equivariance.py.
+
+WP4B è subordinato al PASS di WP4A. Il rango e il payload verranno mantenuti nei metadati di audit, non nelle feature dei detector. La condizione pubblica con canonicalizer noto sarà distinta dalle condizioni con chiave o side-information nascosta.
