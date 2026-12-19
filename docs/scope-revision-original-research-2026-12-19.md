@@ -33,8 +33,8 @@ Si concentra la tesi su una coorte primaria e una domanda falsificabile: disting
 | WP1 — Model X-Ray | CHIUSO CON LIMITAZIONI | report dei limiti e dei risultati diagnostici, nessuna pretesa di replica |
 | WP2 — permutazioni function-preserving | ATTIVO, scope D1 CNN | operatori CNN verificati su host multipli; MLP/ResNet rinviati |
 | WP3 — ordinamenti nativi | COMPLETATO — H1 positivo | audit contenuto-posizione host-held-out; 8/8 test sopra chance e null |
-| WP4 — benchmark benign-vs-stego | ATTIVO — WP4A/WP4B completati, WP4C prossimo | decoding, preservazione funzione, baseline e controlli anti-leakage |
-| WP5 — detection/transfer | DOPO WP4 | baseline, detector e ROC/AUPRC/TPR@FPR |
+| WP4 — benchmark benign-vs-stego | COMPLETATO — WP4A/WP4B/WP4C PASS | decoding, preservazione funzione, baseline e controlli anti-leakage |
+| WP5 — detection/transfer | ATTIVO — WP5A PASS; WP5B prossimo; WP5C dopo | baseline, detector e ROC/AUPRC/TPR@FPR |
 | WP6 — teoria e scrittura | IN PARALLELO | support gap, limiti e relazione |
 
 ### Restrizione architetturale
