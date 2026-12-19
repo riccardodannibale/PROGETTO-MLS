@@ -1,8 +1,11 @@
 # WP1 — riesame dello scope e go/no-go della replica Model X-Ray
 
+> **Nota di stato (19 dicembre 2026):** questo documento conserva il ragionamento e i criteri del protocollo E0 originale. La decisione corrente è aggiornata in [docs/scope-revision-original-research-2026-12-19.md](scope-revision-original-research-2026-12-19.md): WP1 è chiuso con limitazioni, non si proseguono altre repliche Model X-Ray e WP2 è attivo sulla CNN D1 candidata. Le indicazioni storiche di blocco WP2 riportate più sotto sono superate.
+
+
 Data: 18 dicembre 2026  
-Stato corrente: **IN CORSO — WP1 NON CHIUSO**  
-WP2: **BLOCCATO FINO AL GO WP1**  
+Stato del riesame al 18 dicembre: **DOCUMENTO STORICO — SUPERATO IL 19 DICEMBRE 2026**  
+WP2: **ATTIVATO DALLA REVISIONE DELLO SCOPE DEL 19 DICEMBRE — CNN D1 SMALL**  
 Upstream pinned: `danigil/ModelXRay@a880e332f556fc71faf8d3753931005d5d019339`
 
 ## 1. Perché la chiusura precedente viene revocata
