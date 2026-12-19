@@ -1,4 +1,34 @@
-# Stato complessivo del progetto MLS
+# Stato progetto MLS — decisione corrente
+
+Data aggiornamento: 19 dicembre 2026
+
+## Revisione dello scope adottata
+
+**WP1 Model X-Ray: CHIUSO CON LIMITAZIONI. WP2-WP6: ricerca originale permutation-only ATTIVA.** Non si dichiara una replica paper-faithful e non si prevedono altre sweep Model X-Ray con gli artefatti correnti.
+
+| WP | Stato corrente |
+|---|---|
+| WP0 — setup e provenienza | COMPLETATO |
+| WP1 — replica Model X-Ray | CHIUSO CON LIMITAZIONI (NO-GO per replica esatta) |
+| WP2 — permutazioni function-preserving | ATTIVO — CNN small GHRP D1 |
+| WP3 — audit ordinamenti nativi | PROSSIMO |
+| WP4 — benchmark benign-vs-stego | DOPO WP2/WP3 |
+| WP5 — detector e trasferimento | DOPO WP4 |
+| WP6 — limite teorico e scrittura | IN PARALLELO |
+
+### Stato sperimentale corrente
+
+- D1 è la coorte candidata locale di 4.693 checkpoint, internamente verificata ma non author-confirmed.
+- Il test iniziale dell'operatore CNN ha superato 20/20 controlli esatti su quattro host.
+- È disponibile il test esteso deterministico: 12 host (2 root x 3 split x 2 dropout), 5 seed e 5 trasformazioni = 300 controlli; esecuzione non ancora ricevuta.
+- Il prossimo risultato scientifico, dopo il gate tecnico WP2, è WP3: verificare se il contenuto dei neuroni predice la loro posizione nativa rispetto al null uniforme.
+- Nessun training detector o replica Model X-Ray è pianificato ora.
+
+Perimetro e motivazione: docs/scope-revision-original-research-2026-12-19.md. Il testo storico seguente conserva gli audit precedenti; in caso di conflitto prevale questa decisione.
+
+---
+
+# Snapshot storico del progetto MLS (18 dicembre 2026; superato dalla decisione seguente)
 
 Data aggiornamento: 18 dicembre 2026  
 Repository: `riccardodannibale/PROGETTO-MLS`  
