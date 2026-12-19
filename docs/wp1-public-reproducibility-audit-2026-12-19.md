@@ -109,3 +109,38 @@ Compare only the file names, sizes and checksums advertised by Zenodo record 663
 The local workspace does contain the expected family of GHRP preprocessed `.pt` files. The open question is no longer whether any `.pt` exists; it is **which published preprocessed record/version the four files correspond to, and whether the combined `stl10/dataset.pt` is the canonical population required by the intended Model X-Ray paper version**.
 
 WP1 remains **OPEN / IN PROGRESS**; E0-A **NOT PASSED**; WP2 **BLOCKED**.
+
+## Exact local-vs-Zenodo preprocessed file comparison — 19 December 2026
+
+The user queried Zenodo record 6634138 through its public API and compared the listed preprocessed assets with local MD5 hashes. The remote record title is **Model Zoo: A Dataset of Diverse Populations of Neural Network Models - STL10 - Preprocessed Datasets**.
+
+Relevant official remote files:
+
+| Official Zenodo file | Size (bytes) | Zenodo MD5 |
+|---|---:|---|
+| `dataset_stl_small_seed.pt` | 1,555,241,577 | `afd64c690e8888a10d31dfed4eadda78` |
+| `dataset_stl_small_hyp_fix.pt` | 3,535,202,681 | `af9a4803bda3e88b2bec2bbfa1353240` |
+| `dataset_stl_small_hyp_rand.pt` | 3,548,233,321 | `c2bd869abc6a3276ba95d4ade44b5809` |
+
+The official record also contains corresponding large-CNN datasets, which are not the D1 small-CNN inputs.
+
+Local files reported by the user:
+
+| Local file | Size (bytes) | Local MD5 |
+|---|---:|---|
+| `tune_zoo_stl_small_hyperparameter_10_fixed_seeds/dataset.pt` | 122,409,051 | `2e6287bd0dc3918f4ad774237ad88957` |
+| `tune_zoo_stl_small_hyperparameter_10_random_seeds/dataset.pt` | 122,409,051 | `f326bb2beb163ee4b369c06568f16ec9` |
+| `tune_zoo_stl_small_uniform/dataset.pt` | 122,409,879 | `ab54d30ad596044afd6fe1f8156de410` |
+| `stl10/dataset.pt` | 140,732,850 | `e229ce62ea48a0a7e3f9384285608e89` |
+
+### Result
+
+None of the four local files is byte-identical to any of the three official small-CNN preprocessed files (sizes and MD5 values differ). The local `stl10/dataset.pt` is therefore not the official Zenodo `dataset_stl_small_*.pt` artifact under a renamed filename. It remains a locally built candidate dataset.
+
+This does **not** by itself prove that the local weights are incorrect: a derived, filtered, re-serialized, or merged dataset can have a different file hash. It does mean that exact artifact identity has not been established, and the transformations from the official per-zoo datasets to the local combined/epoch-filtered population must be documented and checked before E0-A can be considered paper-faithful.
+
+### Practical consequence
+
+Do not download all multi-gigabyte official files blindly. First establish from the pinned GHRP loader/builder and paper version exactly which small-CNN populations (seed, hyperparameter-fixed, hyperparameter-random) belong in D1, whether the epoch selection is the final checkpoint only or all saved epochs, and how the official train/test/validation splits are expected to be combined. Then retrieve only the required official assets and verify their provenance before compiling `weights.npy`.
+
+WP1 remains **OPEN / IN PROGRESS**; E0-A **NOT PASSED**; WP2 **BLOCKED**.
