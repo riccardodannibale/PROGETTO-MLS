@@ -78,3 +78,10 @@ Il D1 candidate è stato ulteriormente verificato:
 Questo risultato valida l'implementazione dell'operatore per i quattro checkpoint rappresentativi e supporta la scelta dei tensori parametrici della coorte. Non valuta la rilevabilità di payload, non sostituisce E0-A/E0-B/E0-C e non costituisce da solo un go WP1.
 
 **Stato formale invariato in base alla regola di sezione 4:** WP1 è ancora IN CORSO e WP2 resta BLOCCATO fino al go/no-go E0 o a una revisione esplicita dello scope. La prova 20/20 è registrata come controllo tecnico preparatorio in experiments/registry.csv e nel report reports/d1-function-preserving-permutation-validation-results-2026-12-19.md.
+
+
+## 7. Esito della seconda validazione function-preserving — 19 dicembre 2026
+
+La seconda esecuzione aggiornata del test, dopo l'aggiunta degli invarianti esatti, ha superato 20/20 casi (quattro checkpoint rappresentativi × cinque permutazioni). Per tutti i casi: `logits_allclose=True`, `classes_identical=True`, `schema_unchanged=True`, `bitpattern_multiset_unchanged=True`, `inverse_roundtrip_byte_exact=True`. Errore assoluto massimo delle logits: `9.53674316e-07` con ATOL `1e-5` e RTOL `1e-4`.
+
+Il test rafforza la validazione implementativa dell'operatore, ma non testa la rilevabilità steganografica, non copre tutti i 4.693 checkpoint e non soddisfa i requisiti E0. **La decisione formale non cambia: WP1 IN CORSO, WP2 BLOCCATO** fino al go/no-go E0 o a una revisione esplicita e concordata dello scope. Nessun training è stato lanciato.
