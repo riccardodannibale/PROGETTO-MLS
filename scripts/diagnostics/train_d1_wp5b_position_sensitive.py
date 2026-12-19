@@ -42,6 +42,7 @@ from build_d1_paired_permutation_manifest import (
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PAIR_DIR = Path.home() / "mlsec-local" / "runs" / "wp4b_pair_manifest_20261219"
+WP4C_DIR = Path.home() / "mlsec-local" / "runs" / "wp4c_materialized_validation_20261219"
 DEFAULT_OUT_DIR = (
     Path.home() / "mlsec-local" / "runs" / "wp5b_position_sensitive_d1_20261219"
 )
@@ -49,10 +50,7 @@ EXPECTED_PAIR_CSV_SHA256 = (
     "8e9566ea1d0532d96126ced594259947d95d5a866c5c93d04feb87bf968dcfdf"
 )
 EXPECTED_HOST_CSV_SHA256 = (
-    "545a3a159c11ac8cff3860746615ab6f9a5c6c12460d3477949af0e408882da21b"
-)
-EXPECTED_CANDIDATE_SHA256 = (
-    "3f0905ad6f9bb7348bea2abe9a09fcae324e0976f99006c5ef9c8b5259f0c5"
+    "545a3a159c11ac8cff3860746615ab6f9a5c6c12460d347794b35d597642902c"
 )
 EXPECTED_HOSTS = {"trainset": 3286, "valset": 704, "testset": 703}
 EXPECTED_REPEATS = 10
@@ -101,6 +99,14 @@ def project_head() -> str | None:
 def read_csv(path: Path) -> list[dict[str, str]]:
     with path.open("r", newline="", encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
+
+
+def read_json(path: Path) -> dict[str, Any]:
+    with path.open("r", encoding="utf-8") as stream:
+        value = json.load(stream)
+    if not isinstance(value, dict):
+        raise TypeError("Expected JSON object in " + str(path))
+    return value
 
 
 def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
@@ -305,22 +311,72 @@ def main() -> int:
     candidate = CANDIDATE.expanduser().resolve()
     hosts_csv = PAIR_DIR / "wp4b_hosts.csv"
     pairs_csv = PAIR_DIR / "wp4b_matched_pairs.csv"
+    wp4b_manifest_path = PAIR_DIR / "manifest.json"
+    wp4c_manifest_path = WP4C_DIR / "manifest.json"
     out_dir = args.out_dir.expanduser().resolve()
     if out_dir.exists():
         raise FileExistsError("Output directory already exists: " + str(out_dir))
-    if not candidate.is_file() or not hosts_csv.is_file() or not pairs_csv.is_file():
-        raise FileNotFoundError("D1 candidate and WP4B CSV inputs must exist")
+    required_inputs = (
+        candidate, hosts_csv, pairs_csv, wp4b_manifest_path, wp4c_manifest_path
+    )
+    missing = [str(path) for path in required_inputs if not path.is_file()]
+    if missing:
+        raise FileNotFoundError("Missing audited WP4 inputs: " + ", ".join(missing))
+
     candidate_hash = sha256_file(candidate)
     hosts_hash = sha256_file(hosts_csv)
     pairs_hash = sha256_file(pairs_csv)
-    if candidate_hash != EXPECTED_CANDIDATE_SHA256:
-        raise RuntimeError("D1 candidate SHA256 mismatch")
     if hosts_hash != EXPECTED_HOST_CSV_SHA256 or pairs_hash != EXPECTED_PAIR_CSV_SHA256:
-        raise RuntimeError("WP4B manifest CSV hash mismatch")
+        raise RuntimeError(
+            "WP4B CSV hash mismatch: hosts={}, pairs={}".format(hosts_hash, pairs_hash)
+        )
+
+    # Bind D1 to both independently produced WP4B/WP4C execution manifests.
+    wp4b_manifest = read_json(wp4b_manifest_path)
+    wp4c_manifest = read_json(wp4c_manifest_path)
+    if wp4b_manifest.get("status") != "MANIFEST_READY":
+        raise RuntimeError("WP4B manifest is not MANIFEST_READY")
+    if wp4c_manifest.get("status") != "PASS":
+        raise RuntimeError("WP4C manifest is not PASS")
+    wp4b_outputs = wp4b_manifest.get("outputs", {})
+    wp4b_counts = wp4b_manifest.get("counts", {})
+    wp4c_checks = wp4c_manifest.get("checks", {})
+    wp4c_sample = wp4c_manifest.get("sample", {})
+    candidate_hashes = (
+        wp4b_manifest.get("candidate_dataset_sha256"),
+        wp4c_manifest.get("candidate_dataset_sha256"),
+    )
+    if any(not isinstance(value, str) or len(value) != 64 for value in candidate_hashes):
+        raise RuntimeError("WP4B/WP4C manifest lacks a valid 64-character D1 SHA256")
+    if candidate_hashes[0] != candidate_hashes[1] or candidate_hash != candidate_hashes[0]:
+        raise RuntimeError(
+            "D1 candidate SHA256 does not match both WP4B/WP4C manifests: "
+            "current={}, WP4B={}, WP4C={}".format(
+                candidate_hash, candidate_hashes[0], candidate_hashes[1]
+            )
+        )
+    if (
+        wp4b_outputs.get("hosts_csv_sha256") != hosts_hash
+        or wp4b_outputs.get("pairs_csv_sha256") != pairs_hash
+        or wp4c_manifest.get("host_csv_sha256") != hosts_hash
+        or wp4c_manifest.get("pair_csv_sha256") != pairs_hash
+    ):
+        raise RuntimeError("WP4B/WP4C manifest CSV digest cross-check failed")
+    if (
+        wp4b_counts.get("hosts") != 4693
+        or wp4b_counts.get("pairs") != 187720
+        or wp4c_sample.get("hosts") != 12
+        or wp4c_sample.get("matched_pairs") != 144
+        or wp4c_sample.get("variants") != 288
+        or wp4c_checks.get("failures") != 0
+    ):
+        raise RuntimeError("WP4B/WP4C manifest counts or validation status unexpected")
 
     out_dir.mkdir(parents=True)
     print("WP5B host-held-out position-sensitive detector")
     print("Candidate: {}".format(candidate))
+    print("Candidate SHA256: {}".format(candidate_hash))
+    print("WP4B and WP4C manifests: cross-checked PASS")
     print("Feature: raw ordered float32 values, {} coordinates".format(FEATURE_DIM))
     print("Forbidden model inputs: rank, payload, IDs, seed, path, split, metadata")
     print("Detector: standardized SGD logistic; alpha={}; epochs={}".format(
@@ -552,6 +608,10 @@ def main() -> int:
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "candidate_dataset": str(candidate),
         "candidate_dataset_sha256": candidate_hash,
+        "wp4b_manifest_candidate_sha256": candidate_hashes[0],
+        "wp4c_manifest_candidate_sha256": candidate_hashes[1],
+        "wp4b_manifest_path": str(wp4b_manifest_path),
+        "wp4c_manifest_path": str(wp4c_manifest_path),
         "wp4b_hosts_csv_sha256": hosts_hash,
         "wp4b_pairs_csv_sha256": pairs_hash,
         "project_commit": project_head(),
