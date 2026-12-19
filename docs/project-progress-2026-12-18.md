@@ -294,3 +294,27 @@ Input:
 The exact 12-job matrix K=3/10/20 × X=22/23 × TF seed=0/1 was emitted. No output directory, manifest or training run was created by the dry-run. Next action: launch the 12 jobs using the same interpreter, inputs and output root, then audit all manifests/CSV hashes and classwise metrics.
 
 Project focus reminder: this diagnostic does not replace the main objective. WP1 is still the controlled reproduction/verification of original Model X-Ray and its E0 go/no-go; only after that gate can WP2 permutation-preserving transformations proceed, followed by benign/stego dataset construction and detector/transfer evaluation (WP3–WP5), then theoretical limits and writing (WP6). WP1 IN PROGRESS; WP2 BLOCKED.
+
+
+## E0-A nested support-size sensitivity pilot — completato e validato (19 dicembre 2026)
+
+L'utente ha completato il pilot `e0a_support_size_nested_20261218`: **12/12 training**, 24 righe classwise e 12 controlli di balanced accuracy. La validazione raw ha superato:
+- manifest top-level `complete`, 12/12 job;
+- input D1 e payload A SHA-256 corretti;
+- pool benign/attacked e test-index hash conformi al preflight;
+- 12 manifest per-job verificati, con K/X/TF seed e metadati di triplette coerenti;
+- hash dei due CSV corrispondenti al manifest, 24 + 12 righe, copertura completa senza duplicati;
+- identità BA combinata = media delle due metriche classwise per centroid e 1-NN, errore massimo ammesso 1e-8.
+
+Report dettagliato e tabella BA esatta: `reports/e0a-support-size-sensitivity-results-2026-12-19.md`.
+
+BA (centroid / 1-NN):
+- K=3: media descrittiva sulle quattro condizioni X×TF 0.5000 / 0.5200; tutte le centroid BA sono 0.5. Le metriche classwise sono fortemente sbilanciate verso benigno.
+- K=10: media descrittiva 0.7671 / 0.7988.
+- K=20: media descrittiva 0.8029 / 0.8279.
+
+Le medie sono descrittive su un unico support/test pool e due seed, non stime inferenziali. Il vantaggio di K10/K20 su K3 è chiaro in questo pool, ma K20 non domina K10 a ogni anchor: mediando sui seed, K10 è migliore a X=22 e K20 a X=23.
+
+Caveat aggiuntivo: il confronto K10/K20 non è una pura ablation del reference bank. Per K20, `make_triplets` campiona casualmente 10 identità da 20 per classe ad ogni generatore pass, e il trainer genera train e validation triplets con campionamenti separati. La composizione dei triplets e il numero di riferimenti disponibili in centroid/1-NN cambiano entrambi.
+
+Decisione: congelare il pilot; non fare sweep X=1…23 o altre varianti support-size adesso. Tornare ai gate WP1 E0 originali: provenienza della popolazione/payload, replica X-LSB e confronto con condizioni di riferimento disponibili. Non scaricare né eseguire malware. Questo risultato diagnostico non è paper-faithful e non supera E0. WP1 IN PROGRESS; WP2 BLOCKED.
