@@ -1,7 +1,7 @@
 # WP3 / H1 — audit non circolare della dipendenza contenuto-posizione
 
 Data: 19 dicembre 2026  
-Stato: **PRONTO PER ESECUZIONE — probe statistici, nessun detector steganografico**
+Stato: **COMPLETATO — esito positivo su tutti gli otto test primari; nessun detector steganografico**
 
 ## Domanda
 
@@ -66,3 +66,28 @@ Lo script rifiuta di sovrascrivere una directory esistente. Per un nuovo run spe
 ## Limiti
 
 La firma usa distribuzioni dei pesi in entrata/uscita, non coordinate grezze. Questo riduce confondimento da permutazioni di layer vicini ma può perdere segnali dipendenti dalla corrispondenza tra singole connessioni. Un risultato negativo è quindi circoscritto alla famiglia di feature e ai probe pre-registrati. La coorte è la ricostruzione locale candidata, non la popolazione journal author-confirmed.
+
+## Risultati dell'esecuzione — 19 dicembre 2026
+
+| Layer | Probe | Validation top-1 | Test top-1 | Chance | Bootstrap 95% CI | Null 95% | p empirico |
+|---|---|---:|---:|---:|---:|---:|---:|
+| conv1 | Logistic | 0,2145 | 0,2043 | 0,1250 | [0,1876; 0,2216] | 0,1318 | 0,000999 |
+| conv1 | HistGradientBoosting | 0,2601 | 0,2621 | 0,1250 | [0,2425; 0,2831] | 0,1323 | 0,000999 |
+| conv2 | Logistic | 0,2427 | 0,2477 | 0,1667 | [0,2319; 0,2646] | 0,1752 | 0,000999 |
+| conv2 | HistGradientBoosting | 0,3007 | 0,2888 | 0,1667 | [0,2700; 0,3094] | 0,1766 | 0,000999 |
+| conv3 | Logistic | 0,3402 | 0,3499 | 0,2500 | [0,3307; 0,3684] | 0,2632 | 0,000999 |
+| conv3 | HistGradientBoosting | 0,3540 | 0,3748 | 0,2500 | [0,3524; 0,3962] | 0,2632 | 0,000999 |
+| fc1 | Logistic | 0,0915 | 0,0896 | 0,0500 | [0,0828; 0,0967] | 0,0531 | 0,000999 |
+| fc1 | HistGradientBoosting | 0,2094 | 0,1963 | 0,0500 | [0,1762; 0,2159] | 0,0531 | 0,000999 |
+
+Tutti gli otto p empirici sono al minimo risolvibile con 1.000 null permutation. Il limite conservativo per otto test è 8 × 0,000999 = 0,007992, quindi tutti restano significativi a α = 0,05 anche dopo correzione familiare. Il CSV completo contiene i p-value Holm; il log condiviso non espone la colonna aggiustata.
+
+**Esito:** posizione nativa predicibile cross-host per tutti e quattro i layer e per entrambi i probe, rispetto alla firma content-only pre-registrata. H1 è supportata nel cohort D1 candidato.
+
+Il log console non riporta le top-3 benché siano registrate nel CSV; non vengono riportate qui. Il CSV per-host e il manifest sono locali e non sono ancora stati esaminati per eterogeneità root/dropout/attivazione. La coorte resta una ricostruzione candidata non author-confirmed.
+
+Report: reports/wp3-h1-native-order-content-prediction-results-2026-12-19.md. Metriche CSV locali SHA256: 68d4e3c013a04d5481e555096131335c588931a0b02d0f8123a735bd9b14a68e.
+
+## Decisione
+
+WP3 è completato. WP4 è il prossimo gate: costruire e verificare il benchmark benign-vs-stego appaiato per host. Non addestrare detector prima dei controlli anti-leakage e della baseline permutation-invariant.
