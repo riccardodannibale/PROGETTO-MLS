@@ -4,7 +4,7 @@ Data aggiornamento: 19 dicembre 2026
 
 ## Revisione dello scope adottata
 
-**WP1 Model X-Ray: CHIUSO CON LIMITAZIONI. WP2 superato. WP3/H1 positivo. WP4A/WP4B/WP4C completati. WP5A PASS; WP5B primo detector learned completato; WP5C transfer è il prossimo gate.**
+**WP1 Model X-Ray: CHIUSO CON LIMITAZIONI. WP2 superato. WP3/H1 positivo. WP4A/WP4B/WP4C completati. WP5A PASS; WP5B completato; WP5C run parziale X=1, ripresa tecnica pronta; WP6 in parallelo.**
 
 | WP | Stato corrente |
 |---|---|
@@ -17,7 +17,7 @@ Data aggiornamento: 19 dicembre 2026
 | WP4C — decoding e funzione | COMPLETATO — 288/288 varianti, zero errori |
 | WP5A — oracle pubblico e baseline invariant | COMPLETATO — 187.720/187.720 support checks benign e 187.720/187.720 decoding stego; report PASS |
 | WP5B — detector position-sensitive | COMPLETATO — AUROC test 0,7815/0,7278 a 16/32 bit; circa 0,5 a 64/90 bit |
-| WP5C — transfer da embedding value-changing | PREFLIGHT PASS — source OSL FSL X-LSB (E1-A inerte); training pronto, non ancora avviato |
+| WP5C — transfer da embedding value-changing | PARZIALE — X=1 valutato su 8.436 coppie; source in-domain circa chance; errore writer CSV dopo salvataggio score; fix --resume pubblicato; X=8/23 mancanti |
 | WP6 — limite teorico e scrittura | IN PARALLELO |
 
 ### Ultimo risultato — WP4C
@@ -75,6 +75,19 @@ Il protocollo include un controllo source in-domain su validation e test per ver
 **Prima fase obbligatoria — preflight read-only:** controllo py_compile e comando `--preflight-only`; deve verificare commit upstream, hash payload/weights/CSV, stati e conteggi dei manifest WP4B/WP4C, equivalenza multiset tra 4.693 vettori flattenati e `weights.npy`, split e copertura del target. Nessun training viene avviato dal preflight.
 
 Comandi WSL completi nel protocollo. Il training parte solo dopo `WP5C_PREFLIGHT=PASS`.
+
+### WP5C — primo run parziale e diagnosi (19 dicembre 2026)
+
+Il run effettivo ha superato i controlli di input e ha completato il source detector X=1: source validation/test su 704/703 host e target su tutte le 8.436 coppie (703 host × 4 capacità × 3 repliche). Non sono stati avviati X=8 e X=23.
+
+Source X=1: validation centroid AUROC/AUPRC 0,5000/0,5020; 1-NN 0,5000/0,5009. Test centroid 0,5000/0,5007; 1-NN 0,5001/0,5013. Il controllo source in-domain è quindi circa chance e non supporta l'affermazione che il detector X=1 abbia appreso il task X-LSB.
+
+Target X=1 (AUROC/AUPRC): 16 bit centroid 0,5024/0,5033 e 1-NN 0,4937/0,4966; 32 bit 0,5050/0,5042 e 0,5077/0,5019; 64 bit 0,4963/0,4984 e 0,5044/0,5023; 90 bit 0,5003/0,5019 e 0,5038/0,5066. Nessun segnale di transfer evidente. TPR e IC bootstrap non sono stati emessi nel log perché il crash è avvenuto durante l'aggregazione finale del primo blocco.
+
+Il crash è un bug di schema CSV: il writer derivava le colonne dalla prima riga source e poi incontrava colonne specifiche delle righe target. I file wp5c_source_scores_x1.csv, wp5c_target_scores_x1.csv e gli artefatti del modello X=1 erano già stati scritti prima dell'errore. WP5C resta INCOMPLETO; non dichiarare il transfer negativo in generale, perché gli altri livelli source X=8/23 non sono stati testati e X=1 non ha superato il proprio controllo in-domain.
+
+Fix pubblicato nello script: unione stabile delle colonne CSV e opzione --resume, limitata al caso esatto di questo errore; verifica manifest, hash D1/WP4B/WP4C/payload, support host, hash dei tre artefatti source e conteggio/classi delle score rows; ricostruisce le metriche X=1 senza rifare training/inferenza e prosegue con X=8/23. Commit di fix: 6fad2a541a351db1b3f41eb254fe20f8605d39d4ddf148ce2a70cd23ae93ca6a. La nuova versione non è ancora stata verificata dall'utente con py_compile/--resume.
+
 
 ---
 
