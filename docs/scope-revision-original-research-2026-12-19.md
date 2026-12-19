@@ -32,8 +32,8 @@ Si concentra la tesi su una coorte primaria e una domanda falsificabile: disting
 | WP0 — ambiente e provenance | COMPLETATO | repository, ambiente e manifest |
 | WP1 — Model X-Ray | CHIUSO CON LIMITAZIONI | report dei limiti e dei risultati diagnostici, nessuna pretesa di replica |
 | WP2 — permutazioni function-preserving | ATTIVO, scope D1 CNN | operatori CNN verificati su host multipli; MLP/ResNet rinviati |
-| WP3 — ordinamenti nativi | PROSSIMO | audit contenuto-posizione e test contro il null uniforme |
-| WP4 — benchmark benign-vs-stego | DOPO WP2/WP3 | dataset host-matched, varianti benign/stego e controlli anti-leakage |
+| WP3 — ordinamenti nativi | COMPLETATO — H1 positivo | audit contenuto-posizione host-held-out; 8/8 test sopra chance e null |
+| WP4 — benchmark benign-vs-stego | PROSSIMO | dataset host-matched, varianti benign/stego e controlli anti-leakage |
 | WP5 — detection/transfer | DOPO WP4 | baseline, detector e ROC/AUPRC/TPR@FPR |
 | WP6 — teoria e scrittura | IN PARALLELO | support gap, limiti e relazione |
 
@@ -87,3 +87,15 @@ Questo risultato chiude il gate dell'operatore per la CNN small D1 candidata sul
 ## WP3/H1 — protocollo registrato (19 dicembre 2026)
 
 Il protocollo non usa la distribuzione della permutazione residua dopo un canonicalizer basato sugli stessi pesi. Testa direttamente se la posizione nativa è predicibile cross-host da firme content-only (pesi entranti e uscenti ordinati + bias), con split GHRP host-disjoint. Probe lineare e non lineare; test primario top-1 position accuracy, null Monte Carlo da permutazione delle etichette dentro ciascun host, bootstrap cluster per host e correzione Holm. Script: scripts/diagnostics/audit_d1_native_order_content_prediction.py. Protocollo: docs/wp3-native-order-content-prediction-protocol-2026-12-19.md. Un risultato negativo vale soltanto per questa famiglia di firme/probe e non dimostra uniformità assoluta.
+
+## Esito WP3/H1 — 19 dicembre 2026
+
+L'audit pre-registrato è stato eseguito sul cohort candidato D1 con split GHRP host-disjoint (3.286 train, 704 validation, 703 test). La predizione della posizione nativa è stata valutata su conv1, conv2, conv3 e fc1, con LogisticRegression e HistGradientBoosting, usando firme di pesi entranti ordinati + pesi uscenti del consumer ordinati + bias.
+
+Nel test set le accuracy top-1 lineari/non lineari sono rispettivamente: conv1 0,2043/0,2621 (chance 0,1250); conv2 0,2477/0,2888 (chance 0,1667); conv3 0,3499/0,3748 (chance 0,2500); fc1 0,0896/0,1963 (chance 0,0500). Tutti gli otto test hanno p empirico 0,000999 su 1.000 permutazioni null; IC bootstrap per host al 95% sopra chance in tutti i casi. Il limite conservativo per otto confronti è 0,007992.
+
+Conclusione: H1 riceve supporto positivo per la famiglia di firme/probe pre-registrata. La posizione nativa è predicibile cross-host da descrittori content-only nella coorte candidata. Ciò non dimostra che tutte le dipendenze siano recuperabili e non equivale a distinguere stego da benigno.
+
+Report completo: reports/wp3-h1-native-order-content-prediction-results-2026-12-19.md. Metriche CSV SHA256 68d4e3c013a04d5481e555096131335c588931a0b02d0f8123a735bd9b14a68e. Le analisi per sottogruppo root/dropout/attivazione e l'estrazione delle top-3 dal CSV restano da esaminare.
+
+**Decisione:** WP3 è chiuso; WP4 è il prossimo gate. Nessun detector viene addestrato prima della costruzione e validazione del benchmark appaiato benign-vs-stego.
