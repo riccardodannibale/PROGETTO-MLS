@@ -67,3 +67,27 @@ The completed K=3/10/20 pilot used the same local D1 candidate but a different d
 - E0-C cache audit is complete as a descriptive source comparison, but metric/split/provenance limitations remain.
 
 **Status: WP1 IN PROGRESS — E0 GO/NO-GO NOT PASSED. WP2 BLOCKED.** The local 690-row run remains a valid technical experiment under its documented deviations, not a paper-faithful Model X-Ray reproduction.
+
+## Source-level explanation of the random-payload deviation
+
+The pinned source makes the 690-run payload deviation more specific:
+
+1. `run_exp1_scz_oml.py::run_fsl` invokes `img_pp_xlsb_attack` separately for the attacked training support and attacked test set at each severity.
+2. `attack_pipeline.py::img_pp_xlsb_attack` maps `payload_filepath=None` to `PayloadType.RANDOM`.
+3. Each call creates a new `MalBytes` object. In `embedding_procs.py::MalBytes.get_bytes`, the unseeded RANDOM branch constructs a fresh `np.random.default_rng()` and samples new bytes.
+
+Therefore, in the local 690-run condition, attacked training and attacked test samples were generated from independently sampled random payload byte streams. This is a confirmed protocol deviation from the real-file condition described by the pinned `REPRODUCING.md`, which states that the end-to-end `*_repro.csv` reruns use a real malware payload supplied through `MODELXRAY_PAYLOAD_FILE`.
+
+This is a plausible mechanism for the loss of a repeated payload-specific pattern between FSL support and test. It is not, by itself, a demonstrated causal explanation of the whole gap. The later one-repeat synthetic fixed-payload probe at X=1/X=8 did not recover the historical values at X=8, and it did not use the paper's sample.
+
+## Additional ambiguity in the public cached plot
+
+The pinned `scripts/plots/exp1_id_oml.py::_fsl_curve` filters `fsl_osl.csv` to `X_hat == X`. In the cached 1,380-row schema, that diagonal selects the attacked-side `X=X_hat` rows, not the separate `X=0` benign-side rows. The plot's y-axis label says "Test Accuracy (Benign + Malicious)", but the code path used for FSL curves selects only the diagonal evaluation rows.
+
+For the comparison in this report, we therefore did **not** compare the local combined balanced accuracy directly to the plot's attacked-only curve. We derived a class-balanced value from the two historical class-specific rows, `(a0 + ai) / 2`, and compared that to the local combined balanced accuracy. This aligns the metric form more closely, but it does not resolve differences in dataset provenance, host split, payload, randomness, or the lineage of the legacy cache.
+
+The pinned reproduction guide also describes end-to-end `*_repro.csv` outputs made with a real payload, but those files are absent from the pinned `results/exp1/` inventory. Thus the public checkout does not provide a directly inspectable, real-payload end-to-end FSL CSV alongside the legacy cache.
+
+## Updated interpretation
+
+The reproduction gap is not reducible to one proven cause. The independently randomized train/test payload streams in the 690-run are a confirmed deviation and a plausible major contributor. The candidate D1 population and historical cache lineage remain unresolved. The fixed synthetic-payload probe shows that simply fixing the payload to an inert surrogate is not enough to recover the cached X=8 result. No causal attribution or faithful replication claim is justified from the current evidence.
