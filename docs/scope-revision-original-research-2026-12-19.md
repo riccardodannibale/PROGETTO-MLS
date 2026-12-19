@@ -34,7 +34,7 @@ Si concentra la tesi su una coorte primaria e una domanda falsificabile: disting
 | WP2 — permutazioni function-preserving | ATTIVO, scope D1 CNN | operatori CNN verificati su host multipli; MLP/ResNet rinviati |
 | WP3 — ordinamenti nativi | COMPLETATO — H1 positivo | audit contenuto-posizione host-held-out; 8/8 test sopra chance e null |
 | WP4 — benchmark benign-vs-stego | COMPLETATO — WP4A/WP4B/WP4C PASS | decoding, preservazione funzione, baseline e controlli anti-leakage |
-| WP5 — detection/transfer | ATTIVO — WP5A PASS, WP5B completato; WP5C parziale (solo X=1, controllo source circa chance; X=8/23 da completare) | oracle, detector position-sensitive e trasferimento value-changing |
+| WP5 — detection/transfer | COMPLETATO sul perimetro D1 — WP5A oracle, WP5B position-sensitive, WP5C few-shot senza segnale target | oracle, detector position-sensitive e trasferimento value-changing |
 | WP6 — teoria e scrittura | IN PARALLELO | support gap, limiti e relazione |
 
 ### Restrizione architetturale
@@ -207,3 +207,13 @@ L'esecuzione utente ha completato X=1 e inferito 8.436/8.436 coppie target. Il c
 Il run si è fermato mentre scriveva il CSV combinato delle metriche: csv.DictWriter aveva inferito i fieldnames solo dalle righe source e ha rifiutato i campi presenti nelle righe target. Le score CSV source/target e i pesi/support del modello X=1 risultano precedenti al punto di crash nel flusso dello script; X=8/23 non sono stati addestrati. Quindi non è un risultato conclusivo di transfer e WP5C resta aperto.
 
 Lo script è stato aggiornato con writer a unione dei campi e ripresa controllata --resume: accetta solo un manifest FAILED con la firma di questo errore, esattamente il solo modello X=1, score CSV completi, provenienza e hash degli artefatti validi; ricalcola gli aggregati X=1 dai punteggi salvati e continua con X=8/23 senza ripetere l'inferenza X=1. Fix registrato nel commit 6fad2a541a351db1b3f41eb254fe20f8605d39d4ddf148ce2a70cd23ae93ca6a; la correzione deve ancora superare il py_compile e il comando --resume nell'ambiente utente.
+
+### WP5C — completamento del run (19 dicembre 2026)
+
+L'utente ha verificato la versione corretta con `py_compile` e ha eseguito `--resume`. X=1 è stato recuperato dai punteggi esistenti; X=8 e X=23 sono stati poi addestrati e valutati. Il run ha prodotto tre modelli, 8.436 coppie target per modello e termina con `WP5C_TRANSFER=COMPLETED`.
+
+Il controllo source è positivo per X=8 (test AUROC centroid/1-NN 0,8643/0,9240) e X=23 (0,9453/0,9464); X=1 è al caso (0,5000/0,5001). Tuttavia tutti i risultati target AUROC/AUPRC sono prossimi a 0,5 nelle capacità 16/32/64/90 bit e con entrambi i readout. Range AUROC target 0,4870–0,5082; range AUPRC 0,4817–0,5091.
+
+Conclusione: il detector few-shot OSL Siamese addestrato su segnali value-changing X-LSB non si trasferisce in modo utile al task permutation-only, anche quando il controllo sorgente X=8/23 è forte. È un risultato negativo circoscritto alla famiglia, support 3+3, E1-A sintetico/inerto, D1 candidata e null benign uniforme; non è una dimostrazione universale. Il payload sorgente non è quello malware del paper e WP5C non è una replica paper-faithful.
+
+Report: `reports/wp5c-fsl-to-permutation-transfer-results-2026-12-19.md`. SHA-256 CSV target `8e8c98066dd7cd74bcc7417f3cedbd25fa87e6d55b79b5e57f296a0471b8d473`. WP5C è chiuso secondo protocollo; il progetto passa a WP6 — derivazione teorica e scrittura della relazione.
