@@ -86,3 +86,26 @@ I risultati già ottenuti restano validi per le condizioni effettivamente docume
 4. Tenere WP1 **OPEN / IN PROGRESS**, E0-A **NOT PASSED** e WP2 **BLOCKED**.
 
 Nessun malware è stato scaricato, aperto o eseguito. Nessun nuovo training è stato lanciato per questo audit.
+
+## Local D1 `.pt` inventory received — 19 December 2026
+
+The project user checked the local GHRP workspace and reported four PyTorch dataset files:
+
+| Local path relative to `$HOME/data/modelxray/ghrp_zoos` | Size |
+|---|---:|
+| `tune_zoo_stl_small_hyperparameter_10_fixed_seeds/dataset.pt` | 122,409,051 bytes |
+| `tune_zoo_stl_small_hyperparameter_10_random_seeds/dataset.pt` | 122,409,051 bytes |
+| `tune_zoo_stl_small_uniform/dataset.pt` | 122,409,879 bytes |
+| `stl10/dataset.pt` | 140,732,850 bytes |
+
+The project audit previously identified `stl10/dataset.pt` as the **candidate merged D1 reconstruction** based on the `hyp_fix` and `hyp_rand` roots; it is not yet demonstrated to be byte-identical to the separately published GHRP preprocessed STL10 artifact (Zenodo record 6634138). The three root-specific files are already available locally, so there is no reason to re-download the large raw archives merely to inspect the local sources.
+
+### Narrow next check
+
+Compare only the file names, sizes and checksums advertised by Zenodo record 6634138 with the local three root-specific `.pt` files and the merged candidate. Do not deserialize or rebuild these files until the public artifact identity is established. This check is metadata-only and should produce a short output.
+
+### Updated interpretation
+
+The local workspace does contain the expected family of GHRP preprocessed `.pt` files. The open question is no longer whether any `.pt` exists; it is **which published preprocessed record/version the four files correspond to, and whether the combined `stl10/dataset.pt` is the canonical population required by the intended Model X-Ray paper version**.
+
+WP1 remains **OPEN / IN PROGRESS**; E0-A **NOT PASSED**; WP2 **BLOCKED**.
