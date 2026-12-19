@@ -395,3 +395,7 @@ Stato interpretativo: abbiamo ora l'identità byte-level del file sorgente local
 - **Prossima attività circoscritta:** non ripetere il 690-run. Eseguire il probe di due job con payload E1 A inerte e deterministico, X=1 e X=8, split seed 0 e TF seed 0, per verificare se la stabilità del payload condiviso è sufficiente a spiegare una parte del gap. È un surrogate diagnostic, non una replica paper-faithful e non supera E0-A.
 - **Decisione:** WP1 resta IN CORSO; E0-A non superato; WP2 BLOCCATO. Nessun malware scaricato/eseguito. Nessun nuovo training durante gli audit di provenienza/payload del 19 dicembre.
 
+## E0-A fixed-payload surrogate diagnostic (19 dicembre 2026)
+
+Il run `e0a_fixed_payload_x1_x8_20261219` è stato completato a livello console: 2/2 job (X=1,8), un repeat, NumPy split seed 0, TF seed 0, payload sintetico inerte E1 A esplicito, OSL UB, 3+3 support e 300 test per classe. Risultati console-transcritti: X1 centroid a0/ai .823/.177 (BA .5000), 1-NN .293/.700 (BA .4965); X8 centroid .823/.190 (BA .5065), 1-NN .243/.940 (BA .5915). Il segnale 1-NN a X8 è modesto e una singola ripetizione non consente inferenza. Il probe non recupera le alte prestazioni della cache storica e non usa il payload originale; non passa E0-A. Audit degli hash manifest/CSV ancora da completare. Report: `reports/e0a-fixed-payload-x1-x8-diagnostic-2026-12-19.md`. WP1 resta IN CORSO, WP2 BLOCCATO.
+
