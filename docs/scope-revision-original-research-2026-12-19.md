@@ -130,3 +130,10 @@ Self-test: 1.003 rank/unrank e 1.011 payload encode/decode; `gcd(A,N)=1`. I beni
 Il deliverable è un manifest compatto e ricostruibile, non 375.440 file modello. Nessun detector o checkpoint permutato è stato scritto. Report: reports/wp4b-paired-permutation-manifest-results-2026-12-19.md.
 
 **Decisione:** WP4B completato come generazione manifest; WP4C deve verificare mapping ranghi dai checkpoint trasformati, decoding esatto, preservazione della funzione, invarianti e baseline permutation-invariant prima di sbloccare WP5.
+## WP4C — validazione di varianti materializzate registrata
+
+Il prossimo run verifica il codec dai tensori trasformati, senza prendere il rango del manifest come risultato: canonicalizza la variante, inverte l'ordine osservato, ricostruisce il group rank e decodifica il payload. Il campione predefinito è 12 host stratificati × 4 capacità × 3 repliche × 2 classi = 288 varianti in memoria.
+
+Per ogni variante si controllano canonical round-trip byte-exact, schema, multiset bit-pattern float32, logits `allclose` e classi argmax identiche. Il multiset globale è una baseline esattamente permutation-invariant: se la sua hash coincide per benign e stego dello stesso host, qualunque metodo basato solo su questa feature riceve input identici.
+
+Protocollo: docs/wp4c-materialized-pair-validation-protocol-2026-12-19.md. Script: scripts/diagnostics/validate_d1_wp4c_materialized_pairs.py. Gli hash SHA-256 dei CSV WP4B sono fissati nello script per impedire di validare accidentalmente un manifest differente. WP5 resta bloccato fino al risultato di WP4C.
