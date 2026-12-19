@@ -1,7 +1,7 @@
 # WP5B — detector position-sensitive sui tensori raw
 
 Data protocollo: 19 dicembre 2026  
-Stato: **PRONTO PER ESECUZIONE — WP5A completato; WP5C non avviato**
+Stato: **COMPLETATO — primo detector learned position-sensitive eseguito; WP5C prossimo**
 
 ## Domanda
 
@@ -48,7 +48,7 @@ Questa è una baseline learned position-sensitive semplice e riproducibile, non 
 Per ogni capacità si riportano sul test set:
 
 - AUROC e AUPRC;
-- TPR ai vincoli empirici FPR 1% e 0,1%, scelti dal ROC test senza tarare il modello sul test;
+- TPR@FPR 1% e 0,1% come punti descrittivi della ROC empirica sul test. Non sono soglie calibrate su validation e poi fissate sul test; per un operating point deployment-ready occorrerà una calibrazione validation-only separata;
 - intervalli al 95% da bootstrap cluster per host (500 repliche).
 
 La baseline permutation-invariant resta AUROC=AUPRC=0,5. L'oracolo WP5A viene riportato come riferimento superiore e non è una feature del detector.
@@ -91,3 +91,20 @@ Il null benign rimane una permutazione sintetica uniforme sul gruppo function-pr
 ### Nota di correzione del preflight
 
 La prima versione dello script conteneva due stringhe di hash copiate in modo errato (l'hash host aveva 66 caratteri e quello D1 62, quindi non erano digest SHA-256 validi). Il run si è fermato prima di caricare i checkpoint o addestrare. La versione corretta mantiene i digest CSV verificati e lega il digest D1 ai valori concordi nei manifest WP4B e WP4C, evitando una nuova trascrizione manuale.
+
+## Esito dell'esecuzione — 19 dicembre 2026
+
+Il run è terminato con `WP5B_POSITION_SENSITIVE=COMPLETED`. I quattro detector SGD logistic hanno usato solo il vettore raw di 2.864 float32, con scaler train-only e split host-held-out 3.286/704/703.
+
+| Payload | AUROC validation | AUPRC validation | AUROC test | AUPRC test | TPR ROC @ FPR 1% | TPR ROC @ FPR 0,1% |
+|---:|---:|---:|---:|---:|---:|---:|
+| 16 bit | 0,7832 | 0,7724 | 0,7815 | 0,7782 | 0,0962 | 0,0477 |
+| 32 bit | 0,7359 | 0,7259 | 0,7278 | 0,7274 | 0,0856 | 0,0410 |
+| 64 bit | 0,4997 | 0,5010 | 0,4960 | 0,4971 | 0,0073 | 0,0006 |
+| 90 bit | 0,4965 | 0,4970 | 0,4967 | 0,4985 | 0,0100 | 0,0014 |
+
+Le TPR@FPR sono punti della ROC del test e non stime a soglia fissata a priori. AUROC/AUPRC costituiscono i confronti threshold-free primari. IC bootstrap cluster per host (500 repliche) sono calcolati e salvati nel metrics CSV locale; il log condiviso non stampa i valori.
+
+Metrics CSV locale SHA256 `052cbc0c370fbe9a3ab2b149283b4dfbc4d524b5626d2284ce8776c3bda3e619`; output directory `$HOME/mlsec-local/runs/wp5b_position_sensitive_d1_20261219/`. Report: `reports/wp5b-position-sensitive-detector-results-2026-12-19.md`.
+
+Conclusione: baseline learned positiva a 16/32 bit, circa casuale a 64/90 bit. Nessuna pretesa di detection operativa a soglia calibrata. WP5B completato; WP5C transfer è il prossimo passo.
