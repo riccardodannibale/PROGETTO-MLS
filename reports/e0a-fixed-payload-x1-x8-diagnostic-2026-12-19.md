@@ -2,7 +2,7 @@
 
 Date: 2026-12-19  
 Run directory: `$HOME/mlsec-local/runs/e0a_fixed_payload_x1_x8_20261219`  
-Status from console: **2/2 jobs complete; raw manifest/CSV hash audit pending**
+Status: **2/2 jobs complete; raw manifest/CSV hash audit PASS**
 
 ## Design
 
@@ -29,14 +29,29 @@ Balanced accuracy is calculated as `(a0+ai)/2`; console values are rounded to th
 - This is one repeat on one host split and one TensorFlow seed. No inferential or generalization claim is justified.
 - The test demonstrates a fixed, shared synthetic payload condition, not the paper's original malware payload. It cannot pass E0-A or be labelled a faithful paper reproduction. The previous random-payload 690-run and this two-job fixed-payload diagnostic are separate experimental conditions.
 
-## Validation still required
-
-Before treating these results as artifact-verified, check:
-- `manifest.json` status and completed job count;
-- D1 and payload SHA-256 recorded in the manifest;
-- classwise CSV and balance-check CSV hashes against the manifest;
-- balanced-accuracy identity errors within tolerance.
-
 ## Decision
 
-The fixed-payload surrogate probe does not explain away the E0-A historical gap. Do not repeat the 690-job sweep. Next, complete raw artifact validation; then make a controlled decision about the original paper-payload reproduction route. WP1 remains OPEN; E0-A remains NOT PASSED; WP2 remains BLOCKED.
+The fixed-payload surrogate probe does not explain away the E0-A historical gap. Do not repeat the 690-job sweep. The run is a valid, raw-artifact-verified surrogate diagnostic; it is not a paper-faithful reproduction. WP1 remains OPEN; E0-A remains NOT PASSED; WP2 remains BLOCKED.
+
+
+## Raw artifact validation — PASS (19 December 2026)
+
+The user ran the post-run validator. All assertions passed:
+
+- Manifest status: `complete`.
+- Completed jobs: 2.
+- D1 SHA-256: `21f2291bc0a97ff3d2b398984581850effce96d203303d96289217a0be44d43b`.
+- Payload A SHA-256: `247e5e16196b26b75d9e9d2abf1b010c69a417c1b7ec2ccea5dca75cb247d01a`.
+- `fsl_osl_classwise.csv` SHA-256 matches manifest.
+- `classwise_balance_checks.csv` SHA-256 matches manifest.
+- Four classwise CSV rows and two balanced-accuracy checks.
+- Maximum absolute error in `combined = (a0+ai)/2`: exactly 0.0.
+
+Exact metrics from the validated CSV (not rounded console output):
+
+| X | a0 centroid | ai centroid | centroid BA | a0 1-NN | ai 1-NN | 1-NN BA |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 0.823333 | 0.176667 | 0.500000 | 0.293333 | 0.700000 | 0.496667 |
+| 8 | 0.823333 | 0.190000 | 0.506667 | 0.243333 | 0.940000 | 0.591667 |
+
+The raw artifact audit is now complete. This verifies the diagnostic run's integrity, not a paper-faithful reproduction. One repeat and one split are insufficient for inference. The fixed synthetic payload does not recover the high cached performance; E0-A remains NOT PASSED.
