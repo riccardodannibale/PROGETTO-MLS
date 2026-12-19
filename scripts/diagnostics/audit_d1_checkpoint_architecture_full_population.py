@@ -41,7 +41,7 @@ def path_metadata(path_text: str) -> tuple[str, str]:
 
 def checkpoint_signature(checkpoint: Any):
     if not isinstance(checkpoint, dict):
-        return ("<not-dict>", type(checkpoint).__name__), (), 0, ()
+        return (("<not-dict>", type(checkpoint).__name__), (), 0, ())
 
     entries = []
     indices = set()
@@ -106,13 +106,16 @@ def main() -> None:
     print("Reads state-dict keys and tensor shapes only from dataset.pt.")
     print("No raw checkpoint files, tensor values, forward passes, or training.")
 
+    if not CANDIDATE.is_file():
+        raise FileNotFoundError(CANDIDATE)
+
     obj = torch.load(CANDIDATE, map_location="cpu", weights_only=False)
     if not isinstance(obj, dict):
         raise TypeError(f"Expected dict root, got {type(obj).__name__}")
 
     signature_counts = Counter()
     by_group = defaultdict(Counter)
-    count_by_split_group = defaultdict(Counter)
+    noncanonical_by_group = Counter()
     representative_paths = {}
     total_records = 0
     total_alignment_warnings = 0
@@ -133,37 +136,37 @@ def main() -> None:
         for raw_path, checkpoint in zip(paths, checkpoints):
             path_text = str(raw_path)
             root, dropout = path_metadata(path_text)
-            signature, indices, numel, unexpected = checkpoint_signature(checkpoint)
+            full_signature = checkpoint_signature(checkpoint)
+            entries, indices, numel, unexpected = full_signature
 
             group = (root, dropout)
-            by_group[group][signature] += 1
-            count_by_split_group[(split_name, group)][signature] += 1
-            signature_counts[signature] += 1
+            by_group[group][full_signature] += 1
+            signature_counts[full_signature] += 1
             representative_paths.setdefault(group, Path(path_text))
 
-            # Track whether the fixed vectorization indices expose all expected
-            # parameter tensors and the expected 2864 scalar values.
-            param_keys = {entry[0] for entry in signature if isinstance(entry[0], str)}
+            # Confirm every expected parameter tensor exists and that the
+            # selected five layers contain exactly 2,864 scalar values.
+            param_keys = {entry[0] for entry in entries if isinstance(entry[0], str)}
             present_at_expected = all(
                 f"module_list.{idx}.{field}" in param_keys
                 for idx in EXPECTED_INDICES
                 for field in ("weight", "bias")
             )
             if indices != EXPECTED_INDICES or numel != 2864 or not present_at_expected or unexpected:
-                by_group[group][("<NON_CANONICAL>", indices, numel, unexpected)] += 0
+                noncanonical_by_group[group] += 1
 
     print(f"\nTOTAL_RECORDS {total_records}")
     print(f"PATH_STATE_DICT_ALIGNMENT_WARNINGS {total_alignment_warnings}")
-    print(f"UNIQUE_STATE_DICT_SIGNATURES {len(signature_counts)}")
+    print(f"UNIQUE_FULL_STATE_DICT_SIGNATURES {len(signature_counts)}")
 
     for group in sorted(by_group):
         root, dropout = group
         counts = by_group[group]
-        print(f"\nGROUP root={root}; path_dropout={dropout}; records={sum(counts.values())}")
-        for signature, count in counts.most_common():
-            if signature and signature[0] == "<NON_CANONICAL>":
-                continue
-            entries, indices, numel, unexpected = signature
+        group_records = sum(counts.values())
+        print(f"\nGROUP root={root}; path_dropout={dropout}; records={group_records}")
+        print(f"  noncanonical_records={noncanonical_by_group[group]}")
+        for full_signature, count in counts.most_common():
+            entries, indices, numel, unexpected = full_signature
             print(f"  signature_count={count}")
             print(f"  parameter_indices={indices}; parameter_numel={numel}")
             print(f"  keys_and_shapes={entries}")
@@ -174,12 +177,13 @@ def main() -> None:
         inspect_params_json(rep, f"root={root}; dropout={dropout}; trial={rep.name}")
 
     print("\nGLOBAL_SIGNATURE_COUNTS")
-    for signature, count in signature_counts.most_common():
-        entries, indices, numel, unexpected = signature
+    for full_signature, count in signature_counts.most_common():
+        entries, indices, numel, unexpected = full_signature
         print(f"  count={count}; indices={indices}; numel={numel}; signature={entries}")
         if unexpected:
             print(f"    unexpected_module_list_keys={unexpected}")
 
+    print(f"\nTOTAL_NONCANONICAL_RECORDS {sum(noncanonical_by_group.values())}")
     del obj
     gc.collect()
 
