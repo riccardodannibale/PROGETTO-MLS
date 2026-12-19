@@ -80,7 +80,7 @@ La firma usa distribuzioni dei pesi in entrata/uscita, non coordinate grezze. Qu
 | fc1 | Logistic | 0,0915 | 0,0896 | 0,0500 | [0,0828; 0,0967] | 0,0531 | 0,000999 |
 | fc1 | HistGradientBoosting | 0,2094 | 0,1963 | 0,0500 | [0,1762; 0,2159] | 0,0531 | 0,000999 |
 
-Tutti gli otto p empirici sono al minimo risolvibile con 1.000 null permutation. Il limite conservativo per otto test è 8 × 0,000999 = 0,007992, quindi tutti restano significativi a α = 0,05 anche dopo correzione familiare. Il CSV completo contiene i p-value Holm; il log condiviso non espone la colonna aggiustata.
+Tutti gli otto p empirici sono al minimo risolvibile con 1.000 null permutation. Il limite conservativo per otto test è 8 × 0,000999 = 0,007992, quindi tutti restano significativi a α = 0,05 anche dopo correzione familiare. Il codice applica Holm agli otto p-value; poiché tutti sono al minimo 1/1001, ogni p-value aggiustato è 8/1001 = 0,007992.
 
 **Esito:** posizione nativa predicibile cross-host per tutti e quattro i layer e per entrambi i probe, rispetto alla firma content-only pre-registrata. H1 è supportata nel cohort D1 candidato.
 
