@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
-"""Test channel/neuron permutation invariance on four representative D1 models.
+"""Validate D1 hidden-unit permutations with functional and exact invariants.
 
-Loads stored state_dicts from the trusted preprocessed stl10/dataset.pt file,
-constructs a checkpoint-compatible CNN in eval mode, applies hidden-channel
-permutations with matching downstream reindexing, and compares outputs.
+Loads stored state_dicts from trusted preprocessed stl10/dataset.pt, tests a
+checkpoint-compatible CNN in eval mode on deterministic synthetic inputs,
+checks the global multiset of float32 parameter bit patterns, and verifies
+that applying inverse permutations restores each state_dict byte-for-byte.
 
 No raw checkpoint files are opened, no model is trained, and no data is
-downloaded. Random synthetic inputs are used only for the forward-equivalence
-check. Run only on the trusted local project artifact.
+downloaded. This is an operator unit test, not a steganalysis experiment.
 """
 from __future__ import annotations
 
 import copy
+import hashlib
 import re
 from pathlib import Path
 from typing import Dict
 
+import numpy as np
 import torch
 import torch.nn as nn
 
@@ -115,6 +117,10 @@ def make_permutations(seed: int):
     }
 
 
+def inverse_permutations(perms):
+    return {name: torch.argsort(index) for name, index in perms.items()}
+
+
 def identity_permutations():
     return {
         "conv1": torch.arange(8),
@@ -168,6 +174,44 @@ def permute_state_dict(state_dict: Dict[str, torch.Tensor], perms):
     return result
 
 
+def schema_signature(state_dict):
+    return {
+        key: (tuple(value.shape), value.dtype, value.numel())
+        for key, value in state_dict.items()
+        if torch.is_tensor(value)
+    }
+
+
+def float32_multiset_sha256(state_dict) -> str:
+    """Hash sorted uint32 bit patterns of all float32 entries in the state_dict."""
+    pieces = []
+    for key in sorted(state_dict):
+        value = state_dict[key]
+        if torch.is_tensor(value) and value.dtype == torch.float32:
+            bits = value.detach().cpu().contiguous().numpy().view(np.uint32).reshape(-1)
+            pieces.append(bits)
+    if not pieces:
+        raise RuntimeError("No float32 tensors found in state_dict")
+    merged = np.concatenate(pieces)
+    merged.sort()
+    return hashlib.sha256(merged.tobytes()).hexdigest()
+
+
+def exact_state_dict_bytes_equal(left, right) -> bool:
+    if list(left.keys()) != list(right.keys()):
+        return False
+    for key in left:
+        a, b = left[key], right[key]
+        if torch.is_tensor(a) and torch.is_tensor(b):
+            if a.shape != b.shape or a.dtype != b.dtype:
+                return False
+            if a.detach().cpu().contiguous().numpy().tobytes() != b.detach().cpu().contiguous().numpy().tobytes():
+                return False
+        elif a != b:
+            return False
+    return True
+
+
 def compare_outputs(model, original_state, permuted_state, x):
     model.load_state_dict(original_state, strict=True)
     model.eval()
@@ -182,7 +226,8 @@ def compare_outputs(model, original_state, permuted_state, x):
     diff = (baseline - changed).abs()
     max_abs = float(diff.max().item())
     allclose = bool(torch.allclose(baseline, changed, atol=ATOL, rtol=RTOL))
-    return max_abs, allclose
+    classes_identical = bool(torch.equal(baseline.argmax(dim=1), changed.argmax(dim=1)))
+    return max_abs, allclose, classes_identical
 
 
 def main() -> None:
@@ -208,25 +253,45 @@ def main() -> None:
         print(f"\nMODEL root={root}; dropout={dropout}; nlin={nlin}")
         print(f"  trial={Path(path).name}")
 
-        # The state_dict key audit showed the same parameter indices for every
-        # candidate. Dropout is inactive in eval mode; construct the canonical
-        # checkpoint-key layout and load the saved parameters strictly.
         model = CheckpointCompatibleCNN(nlin=nlin).to(DEVICE).eval()
         model.load_state_dict(original_state, strict=True)
-
+        original_schema = schema_signature(original_state)
+        original_multiset_hash = float32_multiset_sha256(original_state)
         seed = 20261219 + len(root) + int(float(dropout) * 10)
         permutations = make_permutations(seed)
-        cases = make_case_permutations(permutations)
 
-        for case_name, case_perms in cases.items():
+        for case_name, case_perms in make_case_permutations(permutations).items():
             permuted_state = permute_state_dict(original_state, case_perms)
-            max_abs, allclose = compare_outputs(model, original_state, permuted_state, x)
+
+            schema_ok = schema_signature(permuted_state) == original_schema
+            multiset_hash = float32_multiset_sha256(permuted_state)
+            multiset_ok = multiset_hash == original_multiset_hash
+
+            inverse_state = permute_state_dict(
+                permuted_state,
+                inverse_permutations(case_perms),
+            )
+            roundtrip_ok = exact_state_dict_bytes_equal(original_state, inverse_state)
+
+            max_abs, allclose, classes_identical = compare_outputs(
+                model, original_state, permuted_state, x
+            )
+            passed = (
+                schema_ok
+                and multiset_ok
+                and roundtrip_ok
+                and allclose
+                and classes_identical
+            )
             total_checks += 1
-            if not allclose:
+            if not passed:
                 failed_checks += 1
+
             print(
                 f"  case={case_name}; max_abs_error={max_abs:.9g}; "
-                f"allclose={allclose}"
+                f"logits_allclose={allclose}; classes_identical={classes_identical}; "
+                f"schema_unchanged={schema_ok}; bitpattern_multiset_unchanged={multiset_ok}; "
+                f"inverse_roundtrip_byte_exact={roundtrip_ok}"
             )
 
     print(f"\nSUMMARY checks={total_checks}; failures={failed_checks}")
