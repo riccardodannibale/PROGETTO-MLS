@@ -35,7 +35,7 @@ Si concentra la tesi su una coorte primaria e una domanda falsificabile: disting
 | WP3 — ordinamenti nativi | COMPLETATO — H1 positivo | audit contenuto-posizione host-held-out; 8/8 test sopra chance e null |
 | WP4 — benchmark benign-vs-stego | COMPLETATO — WP4A/WP4B/WP4C PASS | decoding, preservazione funzione, baseline e controlli anti-leakage |
 | WP5 — detection/transfer | COMPLETATO sul perimetro D1 — WP5A oracle, WP5B position-sensitive, WP5C few-shot senza segnale target | oracle, detector position-sensitive e trasferimento value-changing |
-| WP6 — teoria e scrittura | IN PARALLELO | support gap, limiti e relazione |
+| WP6 — teoria e scrittura | COMPLETATO | teorema support gap, interpretazione dei risultati e relazione finale in report/final-report.md |
 
 ### Restrizione architetturale
 
@@ -217,3 +217,18 @@ Il controllo source è positivo per X=8 (test AUROC centroid/1-NN 0,8643/0,9240)
 Conclusione: il detector few-shot OSL Siamese addestrato su segnali value-changing X-LSB non si trasferisce in modo utile al task permutation-only, anche quando il controllo sorgente X=8/23 è forte. È un risultato negativo circoscritto alla famiglia, support 3+3, E1-A sintetico/inerto, D1 candidata e null benign uniforme; non è una dimostrazione universale. Il payload sorgente non è quello malware del paper e WP5C non è una replica paper-faithful.
 
 Report: `reports/wp5c-fsl-to-permutation-transfer-results-2026-12-19.md`. SHA-256 CSV target `8e8c98066dd7cd74bcc7417f3cedbd25fa87e6d55b79b5e57f296a0471b8d473`. WP5C è chiuso secondo protocollo; il progetto passa a WP6 — derivazione teorica e scrittura della relazione.
+
+
+## Chiusura del progetto — 19 dicembre 2026
+
+Il progetto sperimentale è chiuso per il perimetro concordato: CNN small GHRP STL10, coorte candidata D1 (4.693 checkpoint, 2.864 parametri), codec affine pubblico e null benign uniforme sintetico. WP2–WP5 sono completati; WP6 ha integrato la derivazione del support gap, il confronto fra oracle, detector position-sensitive e transfer few-shot, la discussione e la relazione finale.
+
+Il teorema centrale stabilisce che, se il benigno è uniforme su uno spazio di cardinalità N e lo stego è uniforme su un supporto pubblico di cardinalità M=2^b, allora q=M/N e il miglior detector di support membership soddisfa TPR_max(alpha)=min(1, alpha/q). La relazione include la dimostrazione e l'estensione condizionale per un supporto segreto uniforme. L'estensione con chiave è teorica e non è stata validata sperimentalmente.
+
+Conclusione empirica: WP5A quantifica l'oracle pubblico; WP5B rileva un segnale learned a 16/32 bit ma non a 64/90; WP5C mostra che i modelli X=8/23 apprendono il task X-LSB sorgente ma non trasferiscono in modo utile al task permutation-only. Questo non dimostra l'impossibilità universale del transfer.
+
+**Limitazioni non negoziabili nella consegna:** D1 è una ricostruzione candidata non author-confirmed; WP1 Model X-Ray è chiuso con limitazioni e non si dichiara una replica paper-faithful; il benign null è sintetico e uniforme, non una raccolta empirica di riordinamenti di pipeline reali; i risultati non si estendono automaticamente ad architetture diverse. WP1 richiede comunicazione trasparente al docente se la replica integrale è un prerequisito formale.
+
+Relazione completa: `report/final-report.md`. Il repository contiene il sorgente Markdown; le versioni Word e PDF sono distribuite come allegati separati.
+
+La chiusura tecnica del progetto non equivale a valutazione o accettazione formale da parte del docente.
