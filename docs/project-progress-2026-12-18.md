@@ -4,7 +4,7 @@ Data aggiornamento: 19 dicembre 2026
 
 ## Revisione dello scope adottata
 
-**WP1 Model X-Ray: CHIUSO CON LIMITAZIONI. WP2 superato. WP3/H1 positivo. WP4A PASS; WP4B manifest completato. WP4C è il prossimo gate.**
+**WP1 Model X-Ray: CHIUSO CON LIMITAZIONI. WP2 superato. WP3/H1 positivo. WP4A PASS, WP4B manifest completato, WP4C PASS su 288 varianti. Si apre WP5A (oracle/invariant baseline), poi detector learned.**
 
 | WP | Stato corrente |
 |---|---|
@@ -14,23 +14,25 @@ Data aggiornamento: 19 dicembre 2026
 | WP3 — audit ordinamenti nativi | COMPLETATO — H1 positivo su 8/8 test primari |
 | WP4A — canonicalizer pubblico | COMPLETATO — 4.693/4.693 host, 23.465/23.465 controlli |
 | WP4B — manifest coppie benign/stego | COMPLETATO — 187.720 coppie, 375.440 varianti ricostruibili |
-| WP4C — decoding e funzione | PROSSIMO — validazione di 288 varianti in memoria su 12 host |
-| WP5 — detector e trasferimento | DOPO WP4C e baseline/leakage checks |
+| WP4C — decoding e funzione | COMPLETATO — 288/288 varianti, zero errori |
+| WP5A — oracle pubblico e baseline invariant | PROSSIMO — riferimento teorico e controllo esatto |
+| WP5B — detector permutation-specific | DOPO WP5A |
+| WP5C — transfer da embedding value-changing | DOPO WP5B |
 | WP6 — limite teorico e scrittura | IN PARALLELO |
 
-### Ultimo risultato — WP4B
+### Ultimo risultato — WP4C
 
-Il 19 dicembre 2026 è stato generato il manifest appaiato sulla coorte D1: 4.693 host, 4.693 gruppi canonici unici, 187.720 coppie e 375.440 varianti ricostruibili (10 repliche per host e per capacità 16/32/64/90 bit). Conteggi per split: train 131.440, validation 28.160, test 28.120; ciascuna capacità ha 46.930 coppie.
+Il test host-stratified ha verificato 12 host, 144 coppie e 288 varianti in memoria (repliche 0/4/9, capacità 16/32/64/90 bit). Il rango applicato è stato recuperato dai tensori del checkpoint 288/288 volte; decoding del payload stego e support check benigno 288/288; canonical round-trip byte-exact, canonical hash, schema, multiset globale dei bit-pattern float32, logits allclose e classi argmax identiche 288/288. Zero failure e zero collisioni esatte benign/stego nel campione.
 
-Self-test del codec: 1.003 rank/unrank del gruppo e 1.011 encode/decode payload; `gcd(A,N)=1`. Il supporto benigno dentro quello stego ha registrato 0/46.930 per 16/32/64 bit e 34.435/46.930 per 90 bit, coerente con q teorico 0,730315859. Nessun checkpoint permutato, payload binario o detector è stato scritto.
+CPU FP32, eval mode, input sintetici deterministici. Nessun checkpoint modificato è stato scritto su disco e nessun detector è stato addestrato. Il risultato è un controllo tecnico su 12 host, non una validazione di tutte le 375.440 varianti né una misura di rilevabilità.
 
-Report: reports/wp4b-paired-permutation-manifest-results-2026-12-19.md. Host CSV SHA256 545a3a159c11ac8cff3860746615ab6f9a5c6c12460d347794b35d597642902c; pair CSV SHA256 8e9566ea1d0532d96126ced594259947d95d5a866c5c93d04feb87bf968dcfdf.
+Report: reports/wp4c-materialized-pair-validation-results-2026-12-19.md. CSV varianti locale SHA256 863e1e2e9dbb313e2e5084922dc773f3d9e5941eccb7b3adec2b13759175ef18.
 
-### Prossimo gate — WP4C
+### Prossimo gate — WP5A
 
-Lo script seleziona 12 host (uno per split × root × dropout), tre repliche (0, 4, 9), quattro capacità e due classi: 288 varianti in memoria. Dal solo checkpoint permutato recupera il mapping inverso, ricostruisce il rango e decodifica il payload stego; confronta inoltre il round-trip canonico byte-exact, schema, multiset bit-pattern, logits e classi. La baseline permutation-invariant è verificata con l'hash esatto del multiset globale: deve coincidere per benigno e stego.
+Quantificare il support-membership oracle nel regime di side-information pubblica e formalizzare il baseline permutation-invariant. Il primo è un riferimento analitico/algoritmico, non un detector appreso; il secondo non può distinguere le classi perché il multiset globale dei bit-pattern è identico per ogni coppia host.
 
-Protocollo: docs/wp4c-materialized-pair-validation-protocol-2026-12-19.md. Script: scripts/diagnostics/validate_d1_wp4c_materialized_pairs.py. WP5 resta bloccato fino al PASS di WP4C e ai controlli anti-leakage.
+Solo dopo WP5A si addestrano detector position-sensitive e si misura il trasferimento da embedding value-changing. Tutte le varianti di un host devono restare nel suo split GHRP; il testset di 703 host resta escluso da training e tuning.
 ---
 
 # Snapshot storico del progetto MLS (18 dicembre 2026; superato dalla decisione seguente)
