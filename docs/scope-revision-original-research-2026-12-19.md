@@ -33,7 +33,7 @@ Si concentra la tesi su una coorte primaria e una domanda falsificabile: disting
 | WP1 — Model X-Ray | CHIUSO CON LIMITAZIONI | report dei limiti e dei risultati diagnostici, nessuna pretesa di replica |
 | WP2 — permutazioni function-preserving | ATTIVO, scope D1 CNN | operatori CNN verificati su host multipli; MLP/ResNet rinviati |
 | WP3 — ordinamenti nativi | COMPLETATO — H1 positivo | audit contenuto-posizione host-held-out; 8/8 test sopra chance e null |
-| WP4 — benchmark benign-vs-stego | ATTIVO — WP4A PASS, WP4B prossimo | dataset host-matched, varianti benign/stego e controlli anti-leakage |
+| WP4 — benchmark benign-vs-stego | ATTIVO — WP4A/WP4B completati, WP4C prossimo | decoding, preservazione funzione, baseline e controlli anti-leakage |
 | WP5 — detection/transfer | DOPO WP4 | baseline, detector e ROC/AUPRC/TPR@FPR |
 | WP6 — teoria e scrittura | IN PARALLELO | support gap, limiti e relazione |
 
@@ -121,3 +121,12 @@ Questo PASS sblocca WP4B ma non costituisce un risultato di steganalisi: non son
 Il prossimo esperimento crea un manifest riproducibile con 10 coppie per host e per capacità b=16/32/64/90 bit: benign rank uniforme in [0,N), stego rank codificato da un payload inerte uniforme tramite una trasformazione affine pubblica e invertibile modulo N. N=8!×6!×4!×20!=1.695.074.842.996.107.116.544.000.000. Le coppie rimangono nel rispettivo split host GHRP; si attendono 187.720 coppie e 375.440 varianti, definite da ranghi e non da checkpoint salvati in duplicato. Il payload e i ranghi non sono feature per i detector.
 
 Protocollo: docs/wp4b-paired-permutation-manifest-protocol-2026-12-19.md; script: scripts/diagnostics/build_d1_paired_permutation_manifest.py. WP5 resta bloccato fino a rank/decoder validation, materializzazione con preservazione della funzione, controllo split, baseline permutation-invariant e anti-leakage.
+## WP4B — esito del manifest appaiato (19 dicembre 2026)
+
+Il generatore ha completato con `PAIR_MANIFEST=MANIFEST_READY`: 4.693 host, 4.693 canonical groups unici, 187.720 coppie e 375.440 varianti ricostruibili. Dieci repliche con reinserimento per host e capacità 16/32/64/90 bit. Coppie per split: train 131.440, validation 28.160, test 28.120; 46.930 per ciascuna capacità.
+
+Self-test: 1.003 rank/unrank e 1.011 payload encode/decode; `gcd(A,N)=1`. I benigni ricadono nel supporto stego in 0/46.930 casi per 16/32/64 bit e 34.435/46.930 per 90 bit (q teorico 0,730315859). CSV host SHA256 545a3a159c11ac8cff3860746615ab6f9a5c6c12460d347794b35d597642902c; pair CSV SHA256 8e9566ea1d0532d96126ced594259947d95d5a866c5c93d04feb87bf968dcfdf.
+
+Il deliverable è un manifest compatto e ricostruibile, non 375.440 file modello. Nessun detector o checkpoint permutato è stato scritto. Report: reports/wp4b-paired-permutation-manifest-results-2026-12-19.md.
+
+**Decisione:** WP4B completato come generazione manifest; WP4C deve verificare mapping ranghi dai checkpoint trasformati, decoding esatto, preservazione della funzione, invarianti e baseline permutation-invariant prima di sbloccare WP5.
