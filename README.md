@@ -14,7 +14,7 @@ La replica Model X-Ray è archiviata come riferimento metodologico con limitazio
 - **WP1 — Model X-Ray:** CHIUSO CON LIMITAZIONI. E0-A/B/C non certificano una replica paper-faithful con gli artefatti correnti; nessuna nuova sweep Model X-Ray è prevista.
 - **WP2 — permutazioni function-preserving:** GATE OPERATORE SUPERATO, 300/300 controlli su 12 host e 5 seed, nessun training.
 - **WP3 — ordinamenti nativi:** COMPLETATO, H1 positivo su 8/8 test (4 layer × 2 probe), host-held-out; report dei risultati registrato.
-- **WP4 — benchmark benign-vs-stego:** WP4A PASS; WP4B MANIFEST_READY con 187.720 coppie/375.440 varianti ricostruibili; script WP4C pronto per validare decoding dai checkpoint permutati e preservazione della funzione.
+- **WP4 — benchmark benign-vs-stego:** WP4A/WP4B completati; WP4C PASS su 288/288 varianti materializzate; prossimo WP5A oracle pubblico e baseline invariant.
 - **WP5 — detector e trasferimento:** dopo WP4; metriche primarie AUROC, AUPRC, TPR@FPR 1% e 0,1%, con bootstrap per host.
 - **WP6 — limite teorico e scrittura:** in parallelo.
 
@@ -26,7 +26,9 @@ La replica Model X-Ray è archiviata come riferimento metodologico con limitazio
 
 **WP4B:** MANIFEST_READY, 4.693 host, 187.720 coppie e 375.440 varianti. Report: reports/wp4b-paired-permutation-manifest-results-2026-12-19.md.
 
-**Prossimo test:** WP4C valida 288 varianti materializzate in memoria: recupero rango e payload dal checkpoint stesso, round-trip canonico, logits, classi e invarianti. Protocollo e script sono in docs/wp4c-materialized-pair-validation-protocol-2026-12-19.md e scripts/diagnostics/validate_d1_wp4c_materialized_pairs.py. Nessun detector ancora.
+**WP4C:** PASS su 288/288 varianti; recupero rango/payload, round-trip canonico, schema, multiset bit-pattern, logits e classi tutti superati. Report: reports/wp4c-materialized-pair-validation-results-2026-12-19.md.
+
+**Prossimo:** WP5A quantifica l'oracle di supporto pubblico e registra il controllo permutation-invariant esatto; poi si passa ai detector learned host-held-out.
 
 **Regola operativa:** nessun altro training di replica Model X-Ray; nessun detector prima del benchmark benign-vs-stego appaiato e dei controlli anti-leakage.
 ## Aggiornamento verifiche D1 e trasformazioni (19 dicembre 2026)
