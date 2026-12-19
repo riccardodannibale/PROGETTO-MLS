@@ -148,3 +148,10 @@ Questo è un controllo tecnico campionario su 12 host con input sintetici CPU FP
 ## WP5 — ordine degli esperimenti
 
 WP5A quantifica il support-membership oracle con canonicalizer/codec pubblici e formalizza il baseline permutation-invariant esatto. WP5B sviluppa detector position-sensitive usando le coordinate native, con split rigoroso per host e testset GHRP bloccato. WP5C valuta il transfer da detector addestrati su embedding value-changing. Nessun ID host, rank, payload, seed, path o metadata di generazione può essere usato come feature del detector.
+## WP5A — oracle e baseline invariant pre-registrati
+
+WP5A valuta sul manifest completo l'oracle di support-membership nel regime pubblico canonicalizer+codec: per ogni rango benign/stego si verifica la membership nel supporto `2^b`, si ricontrollano i flag del manifest e si decodifica il payload stego. Il risultato viene riportato per split e capacità con AUROC/AUPRC della score binaria, FPR/TPR empirici e bootstrap cluster per host del FPR benigno; i limiti randomized TPR@FPR sono calcolati analiticamente da `q=2^b/N`.
+
+Il controllo permutation-invariant usa il multiset globale dei bit-pattern float32. Essendo identico per benign e stego dentro ogni coppia appaiata, il baseline ha AUROC=AUPRC=0,5 e non è un detector addestrato.
+
+Protocollo e script: docs/wp5a-oracle-and-invariant-baseline-protocol-2026-12-19.md e scripts/diagnostics/evaluate_d1_wp5a_oracle_baselines.py. Nessun detector viene addestrato in WP5A; WP5B/WP5C seguiranno dopo la sua esecuzione.
