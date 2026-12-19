@@ -2,6 +2,10 @@
 
 Progetto di ricerca per l'esame *Machine Learning and Security*.
 
+## Consegna finale
+
+**Progetto sperimentale completato sul perimetro dichiarato.** La relazione finale e l'indice delle evidenze sono pubblicati in [report/README.md](report/README.md); il [testo completo](report/final-report.md) è disponibile direttamente su GitHub.
+
 ## Domanda di ricerca
 
 > How detectable are permutation-coded payloads in pretrained neural network checkpoints when compared against host-matched, function-preserving benign permutations, and under which conditions can few-shot white-box detectors trained on value-changing embeddings generalize to this setting?
