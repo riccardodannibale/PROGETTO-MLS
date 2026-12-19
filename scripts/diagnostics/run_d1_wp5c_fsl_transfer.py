@@ -625,7 +625,7 @@ def evaluate_source_split(
                 "class": "value_changed" if label else "clean",
                 "label": label,
                 "centroid_score": float(centroid_score[index]),
-                "nn_score": float(nn_score[index]),
+                "one_nn_score": float(nn_score[index]),
             })
         labels_all.extend(map(int, labels))
         centroid_all.extend(map(float, centroid_score))
@@ -695,7 +695,7 @@ def evaluate_target_permutations(
             results.append({
                 **item,
                 "centroid_score": float(centroid_scores[index]),
-                "nn_score": float(nn_scores[index]),
+                "one_nn_score": float(nn_scores[index]),
             })
 
         processed = min(chunk_index * batch_pairs, total)
