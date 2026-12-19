@@ -126,3 +126,33 @@ Il run è concluso solo se stampa WP5C_TRANSFER=COMPLETED e il manifest riporta 
 Un target AUROC/AUPRC superiore a 0,5 dimostra trasferimento del readout few-shot value-changing al benchmark di permutazioni sintetiche, sulla coorte D1 candidata e sul target side-information-free. Un risultato vicino a 0,5 indica assenza di trasferimento per questa famiglia source (OSL Siamese), support (3+3), X-LSB sintetico e readout; non esclude altri detector, payload source, severity o side-information. Un source detector che non distingue il proprio task X-LSB in-domain non è un valido caso positivo di transfer: i risultati target vanno comunque riportati, ma non interpretati come prova definitiva contro la trasferibilità in generale.
 
 Il null benign rimane una permutazione sintetica uniforme del gruppo function-preserving, non un campione di riordinamenti naturali osservati in pipeline reali. D1 resta una ricostruzione candidata non author-confirmed.
+
+
+## Esito finale WP5C — 19 dicembre 2026
+
+Il run completo è terminato con `WP5C_TRANSFER=COMPLETED`: tre source model; 8.436 coppie target e 16.872 varianti per modello. La ripresa `--resume` ha riutilizzato i punteggi X=1 e completato X=8 e X=23.
+
+Controllo source validation/test (AUROC centroid/1-NN): X=1 0,5000/0,5000 e 0,5000/0,5001; X=8 0,8598/0,9120 e 0,8643/0,9240; X=23 0,9355/0,9362 e 0,9453/0,9464. X=8 e X=23 dimostrano che il detector source ha appreso il segnale X-LSB; X=1 no.
+
+Target test AUROC/AUPRC, centroid e 1-NN:
+
+| X | Capacità | Centroid | 1-NN |
+|---:|---:|---:|---:|
+| 1 | 16 | 0,5024 / 0,5033 | 0,4937 / 0,4966 |
+| 1 | 32 | 0,5050 / 0,5042 | 0,5077 / 0,5019 |
+| 1 | 64 | 0,4963 / 0,4984 | 0,5044 / 0,5023 |
+| 1 | 90 | 0,5003 / 0,5019 | 0,5038 / 0,5066 |
+| 8 | 16 | 0,5052 / 0,5065 | 0,5021 / 0,4995 |
+| 8 | 32 | 0,5040 / 0,5070 | 0,5026 / 0,5055 |
+| 8 | 64 | 0,4984 / 0,4995 | 0,5038 / 0,5072 |
+| 8 | 90 | 0,4992 / 0,4998 | 0,4928 / 0,4974 |
+| 23 | 16 | 0,5056 / 0,5003 | 0,4870 / 0,4817 |
+| 23 | 32 | 0,5082 / 0,5034 | 0,5019 / 0,4975 |
+| 23 | 64 | 0,4982 / 0,4980 | 0,5062 / 0,5091 |
+| 23 | 90 | 0,5000 / 0,4994 | 0,4958 / 0,5027 |
+
+Non emerge trasferimento utile: tutte le metriche target restano circa 0,5 nonostante il controllo source positivo per X=8/23. Questa conclusione è circoscritta a OSL Siamese, support 3+3, E1-A inerte, D1 candidata e permutazioni benigne sintetiche uniformi; non prova l'impossibilità generale del transfer o la rilevabilità rispetto a riordini benigni osservati in pipeline reali.
+
+Il payload E1-A non è il payload malware del paper; WP5C non è quindi una replica paper-faithful di Model X-Ray. I TPR@FPR riportati nel CSV sono punti descrittivi della ROC test, non soglie calibrate su validation; il CSV contiene inoltre gli IC bootstrap per host (500 repliche), da usare per tabelle quantitative complete.
+
+Report: `reports/wp5c-fsl-to-permutation-transfer-results-2026-12-19.md`. CSV metriche target locale SHA-256: `8e8c98066dd7cd74bcc7417f3cedbd25fa87e6d55b79b5e57f296a0471b8d473`. Stato WP5C: **COMPLETATO sul protocollo preregistrato; risultato di mancato transfer per la famiglia valutata**.
