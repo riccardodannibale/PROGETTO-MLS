@@ -436,3 +436,14 @@ Il test operator 20/20 non chiude E0 e non sostituisce il go/no-go. In base allo
 - WP2 resta formalmente BLOCCATO fino al go/no-go WP1 o a revisione esplicita dello scope.
 
 Non è stato lanciato alcun training né scaricato/eseguito malware per questi controlli.
+
+
+## E0-A — recuperabilità classwise del run da 690 righe (19 dicembre 2026)
+
+Audit read-only del runner pinned e degli output locali: le metriche classwise `a0` (benigno) e `ai` (attaccato) **non sono recuperabili** dalle 690 righe già prodotte. Il runner crea `X_test_b` e `X_test_m`, li concatena, effettua una sola `evaluate_model` sul test combinato e salva soltanto `repeat,X_hat,X,centroid,nn` (upstream `run_exp1_scz_oml.py`, righe 70–81). L'evaluator restituisce solo le due accuratezze aggregate centroid/1-NN; non vengono salvati predizioni per esempio, score, embeddings o checkpoint detector.
+
+Poiché il test è bilanciato, `A_combined=(a0+ai)/2`: una misura aggregata non determina i due valori separati. Non eseguire un'altra sweep per tentare di recuperarli.
+
+I pilot classwise già disponibili su X=1,22,23 usano payload sintetico E1 A e split separati; restano evidenza diagnostica autonoma, non possono essere attribuiti retroattivamente alle 690 esecuzioni o confrontati come run appaiati. Report: `reports/e0a-690-classwise-recoverability-audit-2026-12-19.md`.
+
+Decisione invariata: E0-A paper-faithful non superato (payload e D1 non allineati/confermati); E0-B non eseguito per D2/D4 mancanti nell'inventario locale; E0-C descrittivo e non appaiato. WP1 resta IN CORSO; WP2 BLOCCATO. Nessun training nuovo.
