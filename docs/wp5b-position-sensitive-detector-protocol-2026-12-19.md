@@ -86,3 +86,8 @@ Output atteso: WP5B_POSITION_SENSITIVE=COMPLETED. Nessun risultato è pre-assegn
 Se il detector supera la baseline invariant sul test host-held-out, dimostra che le coordinate raw contengono segnale trasferibile tra host per distinguere il null benign sintetico dalle permutazioni stego del codec pubblico. Non dimostra rilevabilità contro riordinamenti naturali reali né generalizzazione ad architetture diverse. Un risultato vicino al caso indica che questa baseline lineare non cattura il segnale; non esclude detector non lineari o side-information diverse.
 
 Il null benign rimane una permutazione sintetica uniforme sul gruppo function-preserving. Non va descritto come campione di permutazioni prodotte da training o deployment reali.
+
+
+### Nota di correzione del preflight
+
+La prima versione dello script conteneva due stringhe di hash copiate in modo errato (l'hash host aveva 66 caratteri e quello D1 62, quindi non erano digest SHA-256 validi). Il run si è fermato prima di caricare i checkpoint o addestrare. La versione corretta mantiene i digest CSV verificati e lega il digest D1 ai valori concordi nei manifest WP4B e WP4C, evitando una nuova trascrizione manuale.
