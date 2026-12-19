@@ -25,7 +25,7 @@ Report: reports/wp4a-canonicalizer-equivalence-results-2026-12-19.md. CSV host l
 
 ### Prossimo gate — WP4B
 
-Generare un manifest compatto, ricostruibile, di coppie host-matched. Per ogni host, capacità b=16/32/64/90 e 10 repliche indipendenti, il manifest conterrà un rango benign uniforme in [0,N) e un rango stego ottenuto da un payload sintetico inerte di b bit tramite una mappa affine pubblica e biunivoca modulo N. Le 187.720 coppie (375.440 varianti) manterranno lo split GHRP del rispettivo host; i checkpoint non verranno duplicati su disco. Payload e ranghi restano audit metadata, mai feature dei detector.
+Generare il manifest WP4B con `scripts/diagnostics/build_d1_paired_permutation_manifest.py` e protocollo `docs/wp4b-paired-permutation-manifest-protocol-2026-12-19.md`. Per ogni host, capacità b=16/32/64/90 e 10 repliche indipendenti con reinserimento, il manifest conterrà un rango benign uniforme in [0,N) e un rango stego ottenuto da un payload sintetico inerte di b bit tramite una mappa affine pubblica e biunivoca modulo N. Le 187.720 coppie (375.440 varianti) manterranno lo split GHRP del rispettivo host; i checkpoint non verranno duplicati su disco. Payload e ranghi restano audit metadata, mai feature dei detector.
 
 Prima di WP5 serviranno test di rank/unrank, codifica/decodifica, materializzazione e preservazione della funzione, split host-disjoint, baseline permutation-invariant al caso e controlli anti-leakage. Nessun detector prima del completamento di questi gate.
 
