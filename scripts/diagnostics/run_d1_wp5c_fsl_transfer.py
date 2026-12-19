@@ -1112,6 +1112,7 @@ def main() -> int:
         manifest["source_models"] = model_artifacts
         manifest["per_x_outputs"] = per_x_outputs
         manifest["resume_used"] = True
+        manifest["resume_project_commit"] = project_head()
         manifest["resume_timestamp_utc"] = datetime.now(timezone.utc).isoformat()
         write_json(out_dir / "manifest.json", manifest)
         print(
