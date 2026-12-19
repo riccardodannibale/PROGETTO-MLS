@@ -17,7 +17,7 @@ La replica Model X-Ray è archiviata come riferimento metodologico con limitazio
 - **WP4 — benchmark benign-vs-stego:** WP4A/WP4B/WP4C COMPLETATI; 4.693 host canonicalizzati, 187.720 coppie, 288/288 varianti campionate validate.
 - **WP5A — oracle pubblico e baseline invariant:** COMPLETATO. 187.720/187.720 verifiche benign e 187.720/187.720 decoding stego; risultati del test per 16/32/64/90 bit registrati.
 - **WP5B — detector position-sensitive:** COMPLETATO. AUROC test 0,7815 (16 bit), 0,7278 (32 bit), circa 0,5 (64/90 bit); report registrato.
-- **WP5C — transfer value-changing:** PROTOCOLLO PREREGISTRATO; source OSL Siamese few-shot su X-LSB E1-A sintetico inerte (X=1/8/23), target WP4B permutation-only senza side-information. Preflight obbligatorio prima del training.
+- **WP5C — transfer value-changing:** PROTOCOLLO PREREGISTRATO; PREFLIGHT PASS (19/12/2026). Source OSL Siamese few-shot su X-LSB E1-A sintetico inerte (X=1/8/23), target WP4B permutation-only senza side-information. Training pronto da avviare.
 - **WP6 — limite teorico e scrittura:** in parallelo.
 
 **Perimetro consegnabile:** una sola famiglia primaria, la CNN small GHRP STL10 (4.693 checkpoint candidati, 2.864 parametri). MLP/ResNet e ulteriori dataset sono estensioni, non prerequisiti.
