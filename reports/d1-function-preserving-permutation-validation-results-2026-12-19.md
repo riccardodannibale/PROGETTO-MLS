@@ -62,3 +62,39 @@ Questo è un test matematico/implementativo delle trasformazioni function-preser
 Il test non cambia lo stato del gate formale WP1: secondo docs/wp1-scope-reassessment-2026-12-18.md, E0-A/E0-B/E0-C richiedono ancora un go/no-go prima di attivare formalmente WP2. Il risultato viene registrato come WP2 operator validation / preparatory check, non come completamento o sblocco di WP2.
 
 Nessun training, malware download o esecuzione è avvenuto.
+
+
+## Seconda esecuzione — invarianti esatti verificati (19 dicembre 2026)
+
+L'utente ha eseguito nuovamente lo script aggiornato al commit di progetto `83ec093ce16b2b09daf33f1be1345c58495ec650d819a5495e3c06b1ab90e5f4`. Questa versione non si limita al confronto delle logits: per ciascuna delle 20 trasformazioni verifica anche schema, multinsieme dei bit-pattern, round-trip inverso byte-exact e classi argmax.
+
+| Gruppo | Caso | Errore assoluto massimo | Logits allclose | Classi identiche | Schema invariato | Multinsieme bit invariato | Round-trip byte-exact |
+|---|---|---:|---|---|---|---|---|
+| hyp_fix, dropout 0, tanh | all_hidden | 9.53674316e-07 | sì | sì | sì | sì | sì |
+| hyp_fix, dropout 0, tanh | conv1_only | 2.38418579e-07 | sì | sì | sì | sì | sì |
+| hyp_fix, dropout 0, tanh | conv2_only | 4.76837158e-07 | sì | sì | sì | sì | sì |
+| hyp_fix, dropout 0, tanh | conv3_only | 4.76837158e-07 | sì | sì | sì | sì | sì |
+| hyp_fix, dropout 0, tanh | fc1_only | 9.53674316e-07 | sì | sì | sì | sì | sì |
+| hyp_fix, dropout 0.5, tanh | all_hidden | 4.76837158e-07 | sì | sì | sì | sì | sì |
+| hyp_fix, dropout 0.5, tanh | conv1_only | 2.38418579e-07 | sì | sì | sì | sì | sì |
+| hyp_fix, dropout 0.5, tanh | conv2_only | 2.38418579e-07 | sì | sì | sì | sì | sì |
+| hyp_fix, dropout 0.5, tanh | conv3_only | 2.38418579e-07 | sì | sì | sì | sì | sì |
+| hyp_fix, dropout 0.5, tanh | fc1_only | 4.76837158e-07 | sì | sì | sì | sì | sì |
+| hyp_rand, dropout 0, relu | all_hidden | 4.88944352e-09 | sì | sì | sì | sì | sì |
+| hyp_rand, dropout 0, relu | conv1_only | 0 | sì | sì | sì | sì | sì |
+| hyp_rand, dropout 0, relu | conv2_only | 0 | sì | sì | sì | sì | sì |
+| hyp_rand, dropout 0, relu | conv3_only | 0 | sì | sì | sì | sì | sì |
+| hyp_rand, dropout 0, relu | fc1_only | 4.88944352e-09 | sì | sì | sì | sì | sì |
+| hyp_rand, dropout 0.5, tanh | all_hidden | 7.15255737e-07 | sì | sì | sì | sì | sì |
+| hyp_rand, dropout 0.5, tanh | conv1_only | 2.38418579e-07 | sì | sì | sì | sì | sì |
+| hyp_rand, dropout 0.5, tanh | conv2_only | 2.38418579e-07 | sì | sì | sì | sì | sì |
+| hyp_rand, dropout 0.5, tanh | conv3_only | 2.38418579e-07 | sì | sì | sì | sì | sì |
+| hyp_rand, dropout 0.5, tanh | fc1_only | 4.76837158e-07 | sì | sì | sì | sì | sì |
+
+Riepilogo: `checks=20; failures=0; FUNCTION_PRESERVING_TEST=PASS`. Errore assoluto massimo globale `9.53674316e-07`, inferiore alla tolleranza assoluta `1e-5`; tutte le verifiche di schema, multinsieme bitwise, round-trip inverso e classi argmax sono passate in tutti i casi.
+
+### Interpretazione aggiornata
+
+Il test ora fornisce evidenza implementativa più forte: le trasformazioni riordinano i parametri senza crearne o perderne, conservano esattamente il multinsieme dei valori float32, sono invertibili byte-per-byte e mantengono le uscite entro la tolleranza dichiarata nei quattro checkpoint rappresentativi. Non è ancora una validazione su tutti i 4.693 checkpoint, su input STL10 reali o su tutte le permutazioni possibili.
+
+Resta un controllo tecnico preparatorio, non un esperimento di rilevabilità e non una replica Model X-Ray. **WP1 resta aperto e WP2 resta formalmente bloccato** secondo il go/no-go di scope; questo risultato non modifica tale decisione. Nessun training è stato eseguito.
