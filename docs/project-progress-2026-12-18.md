@@ -16,7 +16,7 @@ Data aggiornamento: 19 dicembre 2026
 | WP4B — manifest coppie benign/stego | COMPLETATO — 187.720 coppie, 375.440 varianti ricostruibili |
 | WP4C — decoding e funzione | COMPLETATO — 288/288 varianti, zero errori |
 | WP5A — oracle pubblico e baseline invariant | COMPLETATO — 187.720/187.720 support checks benign e 187.720/187.720 decoding stego; report PASS |
-| WP5B — detector position-sensitive | PROSSIMO — solo tensori ordinati, nessuna side-information di rank/payload |
+| WP5B — detector position-sensitive | PRONTO — protocollo preregistrato e script; 2.864 valori raw, nessun metadata feature |
 | WP5C — transfer da embedding value-changing | DOPO WP5B |
 | WP6 — limite teorico e scrittura | IN PARALLELO |
 
@@ -43,6 +43,12 @@ Per 16/32/64 bit il FPR=0 è empirico sul campione finito, non il valore teorico
 
 CSV locale SHA256 `6b797262d6251381bf30e836d49d0e3e7eea8ce8eccff561af5e7c9bb3e7041e`. Nessun checkpoint caricato/materializzato e nessun detector addestrato. Report: reports/wp5a-oracle-and-invariant-baseline-results-2026-12-19.md.
 
+
+### WP5B — prossimo esperimento preregistrato
+
+Protocollo: `docs/wp5b-position-sensitive-detector-protocol-2026-12-19.md`. Script: `scripts/diagnostics/train_d1_wp5b_position_sensitive.py`.
+
+Detector lineare logistico SGD separato per 16/32/64/90 bit sui soli 2.864 valori float32 in ordine osservato; standardizzazione stimata solo su train, tre epoche, host-batch 32. Split: 3.286 train, 704 validation, 703 test. Test metriche AUROC/AUPRC/TPR@FPR 1% e 0,1%, bootstrap 500 repliche cluster per host. Rank/payload/host ID/pair ID/seed/path/split e metadata sono esclusi dalle feature. Il test non viene usato per fit o selezione.
 ### Prossimo gate — WP5B
 
 Valutare detector position-sensitive usando esclusivamente i tensori permutati in ordine nativo. Sono vietati come feature rank, payload, host/pair ID, seed, path, split e metadati di generazione. Fit sul train host-level, selezione sul validation e testset dei 703 host bloccato fino all'inferenza finale; riportare AUROC/AUPRC/TPR@FPR 1% e 0,1%, con bootstrap cluster per host. WP5C valuterà in seguito il transfer da embedding value-changing.
