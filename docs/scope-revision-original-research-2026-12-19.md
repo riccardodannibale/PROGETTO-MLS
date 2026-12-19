@@ -33,7 +33,7 @@ Si concentra la tesi su una coorte primaria e una domanda falsificabile: disting
 | WP1 — Model X-Ray | CHIUSO CON LIMITAZIONI | report dei limiti e dei risultati diagnostici, nessuna pretesa di replica |
 | WP2 — permutazioni function-preserving | ATTIVO, scope D1 CNN | operatori CNN verificati su host multipli; MLP/ResNet rinviati |
 | WP3 — ordinamenti nativi | COMPLETATO — H1 positivo | audit contenuto-posizione host-held-out; 8/8 test sopra chance e null |
-| WP4 — benchmark benign-vs-stego | PROSSIMO | dataset host-matched, varianti benign/stego e controlli anti-leakage |
+| WP4 — benchmark benign-vs-stego | ATTIVO — WP4A PASS, WP4B prossimo | dataset host-matched, varianti benign/stego e controlli anti-leakage |
 | WP5 — detection/transfer | DOPO WP4 | baseline, detector e ROC/AUPRC/TPR@FPR |
 | WP6 — teoria e scrittura | IN PARALLELO | support gap, limiti e relazione |
 
@@ -108,3 +108,16 @@ Il controllo copre tutti i 4.693 host D1 e cinque permutazioni casuali per host 
 Spazio di permutazione: S8 × S6 × S4 × S20, ordine N=1.695.074.842.996.107.116.544.000.000, log2(N)=90,4534. Le capacità WP4B iniziali sono 16/32/64/90 bit, con q=2^b/N. Protocollo e script: docs/wp4-canonicalizer-preflight-protocol-2026-12-19.md e scripts/diagnostics/audit_d1_canonicalizer_equivariance.py.
 
 WP4B è subordinato al PASS di WP4A. Il rango e il payload verranno mantenuti nei metadati di audit, non nelle feature dei detector. La condizione pubblica con canonicalizer noto sarà distinta dalle condizioni con chiave o side-information nascosta.
+## WP4A — esito del canonicalizer preflight (19 dicembre 2026)
+
+Il preflight full-cohort è stato eseguito con PASS: **4.693/4.693 host**, zero firme duplicate, zero tie totali; **23.465/23.465** permutazioni verificate (cinque per host), zero failure. Il test copre recupero dell'inversa, identità byte-exact del rappresentante canonico, schema e multiset dei bit-pattern float32.
+
+Report: reports/wp4a-canonicalizer-equivalence-results-2026-12-19.md. CSV host locale SHA256 364bbad598680ebb4751607ea3a50be60c7b62709f7419099af0e408882da21b.
+
+Questo PASS sblocca WP4B ma non costituisce un risultato di steganalisi: non sono ancora stati creati payload, coppie benign/stego materializzate o detector.
+
+## WP4B — schema di benchmark registrato
+
+Il prossimo esperimento crea un manifest riproducibile con 10 coppie per host e per capacità b=16/32/64/90 bit: benign rank uniforme in [0,N), stego rank codificato da un payload inerte uniforme tramite una trasformazione affine pubblica e invertibile modulo N. N=8!×6!×4!×20!=1.695.074.842.996.107.116.544.000.000. Le coppie rimangono nel rispettivo split host GHRP; si attendono 187.720 coppie e 375.440 varianti, definite da ranghi e non da checkpoint salvati in duplicato. Il payload e i ranghi non sono feature per i detector.
+
+Protocollo: docs/wp4b-paired-permutation-manifest-protocol-2026-12-19.md; script: scripts/diagnostics/build_d1_paired_permutation_manifest.py. WP5 resta bloccato fino a rank/decoder validation, materializzazione con preservazione della funzione, controllo split, baseline permutation-invariant e anti-leakage.
