@@ -64,7 +64,8 @@ def inspect(path: Path) -> None:
             n = len(split)
         except Exception:
             n = "unknown"
-        path_count = len(getattr(split, "paths", []) or [])
+        split_paths = getattr(split, "paths", None)
+        path_count = len(split_paths) if split_paths is not None else 0
         print(
             f"{split_name:8s} n={n}; paths={path_count}; "
             f"epochs=[{epoch_summary(split)}]"
