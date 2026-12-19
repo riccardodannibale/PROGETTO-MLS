@@ -33,7 +33,7 @@ La coorte è la ricostruzione candidata D1 GHRP STL10 (4.693 state_dict), intern
 | fc1 | Logistic | 0,0915 | **0,0896** | 0,0500 | [0,0828; 0,0967] | 0,0531 | 0,000999 |
 | fc1 | HistGradientBoosting | 0,2094 | **0,1963** | 0,0500 | [0,1762; 0,2159] | 0,0531 | 0,000999 |
 
-Tutti gli otto p-value empirici riportati sono 0,000999, il minimo risolvibile con 1.000 permutazioni usando la correzione Monte Carlo (1/(1000+1)). Anche il limite conservativo di Bonferroni per otto test è 8 × 0,000999 = 0,007992; pertanto tutti gli otto risultati restano significativi a α = 0,05 anche dopo una correzione familiare conservativa. Il protocollo richiede Holm; il CSV completo conserva la colonna di p-value aggiustato. Il log terminale ricevuto non mostra tale colonna e il valore corretto non viene ricopiato separatamente in questa tabella.
+Tutti gli otto p-value empirici riportati sono 0,000999, il minimo risolvibile con 1.000 permutazioni usando la correzione Monte Carlo (1/(1000+1)). Anche il limite conservativo di Bonferroni per otto test è 8 × 0,000999 = 0,007992; pertanto tutti gli otto risultati restano significativi a α = 0,05 anche dopo una correzione familiare conservativa. Il codice applica Holm agli otto p-value; poiché tutti sono al minimo 1/1001, ciascun p-value aggiustato è 8/1001 = **0,007992**.
 
 ## Interpretazione
 
