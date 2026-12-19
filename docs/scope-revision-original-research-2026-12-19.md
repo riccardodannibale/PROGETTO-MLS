@@ -164,3 +164,8 @@ Risultati testset: 16 bit q=3.86625996e-23, AUROC/AUPRC=1/1, FPR empirico=0; 32 
 Il baseline basato soltanto sul multiset globale dei bit-pattern float32 è identico per i due membri di ogni coppia host-matched: AUROC=AUPRC=0,5, con TPR attesa alpha soltanto tramite randomizzazione dei pareggi. Nessun detector è stato addestrato.
 
 WP5B è il prossimo esperimento: detector position-sensitive da tensori raw in ordine nativo, con divieto di usare rank/payload/host ID/pair ID/seed/path/split o altri metadati di generazione come feature. Il test di 703 host resta sigillato fino alla valutazione finale. Si mantiene il limite del null benign sintetico uniforme e della coorte D1 candidata non author-confirmed.
+## WP5B — protocollo del detector position-sensitive preregistrato
+
+Il passo successivo è un classificatore logistico lineare SGD sui soli 2.864 valori float32 dei tensori nell'ordine osservato, con standardizzazione train-only e un modello per payload capacity. Lo script genera le varianti dai ranghi manifest ma non passa rango, payload, host/pair ID, seed, path, split o altri metadati all'estimatore. Train/validation/test restano host-disjoint (3.286/704/703). Le metriche primarie sono AUROC, AUPRC, TPR@FPR 1% e 0,1%, con bootstrap cluster per host.
+
+Protocollo: `docs/wp5b-position-sensitive-detector-protocol-2026-12-19.md`. Script: `scripts/diagnostics/train_d1_wp5b_position_sensitive.py`. Questo esperimento misura una baseline learned position-sensitive semplice, non una replica di Model X-Ray né il transfer WP5C.
