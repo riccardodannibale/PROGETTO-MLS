@@ -14,13 +14,15 @@ La replica Model X-Ray è archiviata come riferimento metodologico con limitazio
 - **WP1 — Model X-Ray:** CHIUSO CON LIMITAZIONI. E0-A/B/C non certificano una replica paper-faithful con gli artefatti correnti; nessuna nuova sweep Model X-Ray è prevista.
 - **WP2 — permutazioni function-preserving:** GATE OPERATORE SUPERATO, 300/300 controlli su 12 host e 5 seed, nessun training.
 - **WP3 — ordinamenti nativi:** COMPLETATO, H1 positivo su 8/8 test (4 layer × 2 probe), host-held-out; report dei risultati registrato.
-- **WP4 — benchmark benign-vs-stego:** PROSSIMO GATE, costruzione di coppie host-matched e split per checkpoint; nessun detector prima dei controlli anti-leakage.
+- **WP4 — benchmark benign-vs-stego:** ATTIVO; primo gate WP4A è il preflight full-cohort del canonicalizer pubblico; solo dopo PASS si generano coppie host-matched.
 - **WP5 — detector e trasferimento:** dopo WP4; metriche primarie AUROC, AUPRC, TPR@FPR 1% e 0,1%, con bootstrap per host.
 - **WP6 — limite teorico e scrittura:** in parallelo.
 
 **Perimetro consegnabile:** una sola famiglia primaria, la CNN small GHRP STL10 (4.693 checkpoint candidati, 2.864 parametri). MLP/ResNet e ulteriori dataset sono estensioni, non prerequisiti.
 
 **H1 (WP3):** nel test host-held-out, top-1 = 20,43–37,48% nei layer convoluzionali e 8,96–19,63% in fc1, contro chance 5–25%; tutti gli otto test hanno p empirico 0,000999. Il segnale indica predicibilità cross-host della posizione dalla firma content-only, non rilevamento steganografico. Report: reports/wp3-h1-native-order-content-prediction-results-2026-12-19.md.
+
+**Prossimo test:** WP4A verifica unicità ed equivarianza del canonicalizer su tutti i 4.693 host × 5 permutazioni (23.465 controlli attesi). Protocollo e script sono in docs/wp4-canonicalizer-preflight-protocol-2026-12-19.md e scripts/diagnostics/audit_d1_canonicalizer_equivariance.py.
 
 **Regola operativa:** nessun altro training di replica Model X-Ray; nessun detector prima del benchmark benign-vs-stego appaiato e dei controlli anti-leakage.
 ## Aggiornamento verifiche D1 e trasformazioni (19 dicembre 2026)
