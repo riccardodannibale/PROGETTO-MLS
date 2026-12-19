@@ -360,3 +360,34 @@ Verified hashes from preflight:
 - common test indices: `3f0e30da9e5dbefa610bb4ffc9a29cda809d29360e402c484ed4b4d8b02cee88`.
 
 Next action is execution of those 12 jobs, followed by raw artifact validation. This is a bounded diagnostic on the local D1 reconstruction and inert payload A, not paper-faithful reproduction and not an E0 go decision. WP1 remains IN PROGRESS; WP2 BLOCKED.
+
+
+## E0-A nested support-size pilot — raw audit passed (19 December 2026)
+
+The user ran the full integrity validator on `$HOME/mlsec-local/runs/e0a_support_size_nested_20261218`. All 12 job manifests are complete and validated against their expected K/X/TF combinations, D1 and inert payload-A hashes, shared test-index hash, train counts and upstream triplet-count semantics. The validator confirmed:
+- top-level manifest `complete`, 12/12 jobs;
+- D1 SHA-256 `21f2291bc0a97ff3d2b398984581850effce96d203303d96289217a0be44d43b`;
+- payload A SHA-256 `247e5e16196b26b75d9e9d2abf1b010c69a417c1b7ec2ccea5dca75cb247d01a`;
+- benign pool SHA `0cf02cd4852fef4f5227b1c74e0363a16d748e6638e74196fb47220c0061b77c`;
+- attacked pool SHA `826c8efa82045e0fa36ee281a6fc3a291b08758e9877b3b12e763f1d63c8731e`;
+- shared test SHA `3f0e30da9e5dbefa610bb4ffc9a29cda809d29360e402c484ed4b4d8b02cee88`;
+- classwise CSV hash/24 rows and balance-check CSV hash/12 rows match the top-level manifest;
+- all classwise/combined balanced-accuracy identities pass at tolerance 1e-8.
+
+Exact BA matrix:
+| K | X | TF | Centroid | 1-NN |
+|---:|---:|---:|---:|---:|
+| 3 | 22 | 0 | 0.5000 | 0.5100 |
+| 3 | 22 | 1 | 0.5000 | 0.5017 |
+| 3 | 23 | 0 | 0.5000 | 0.5350 |
+| 3 | 23 | 1 | 0.5000 | 0.5333 |
+| 10 | 22 | 0 | 0.8233 | 0.8733 |
+| 10 | 22 | 1 | 0.7133 | 0.7267 |
+| 10 | 23 | 0 | 0.7967 | 0.8333 |
+| 10 | 23 | 1 | 0.7350 | 0.7617 |
+| 20 | 22 | 0 | 0.7167 | 0.7483 |
+| 20 | 22 | 1 | 0.7583 | 0.7950 |
+| 20 | 23 | 0 | 0.8467 | 0.8783 |
+| 20 | 23 | 1 | 0.8900 | 0.8900 |
+
+Interpretation and limitations are recorded in `reports/e0a-support-size-sensitivity-results-2026-12-19.md`. This remains a single-pool diagnostic with local D1 and synthetic inert payload A; no E0 go/no-go conclusion. Freeze the support-size screen and return to WP1's original reproduction/provenance requirements. WP1 IN PROGRESS; WP2 BLOCKED.
