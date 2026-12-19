@@ -18,9 +18,11 @@ La replica Model X-Ray è archiviata come riferimento metodologico con limitazio
 - **WP5A — oracle pubblico e baseline invariant:** COMPLETATO. 187.720/187.720 verifiche benign e 187.720/187.720 decoding stego; risultati del test per 16/32/64/90 bit registrati.
 - **WP5B — detector position-sensitive:** COMPLETATO. AUROC test 0,7815 (16 bit), 0,7278 (32 bit), circa 0,5 (64/90 bit); report registrato.
 - **WP5C — transfer value-changing:** COMPLETATO. Tre detector OSL Siamese valutati; controlli source positivi per X=8/23 (test AUROC fino a 0,9464), ma target permutation-only circa chance su tutte le capacità (AUROC 0,4870–0,5082). Report completo registrato.
-- **WP6 — limite teorico e scrittura:** in parallelo.
+- **WP6 — limite teorico e relazione finale:** COMPLETATO. Teorema del support gap, discussione integrata e relazione completa in `report/final-report.md`.
 
 **Perimetro consegnabile:** una sola famiglia primaria, la CNN small GHRP STL10 (4.693 checkpoint candidati, 2.864 parametri). MLP/ResNet e ulteriori dataset sono estensioni, non prerequisiti.
+
+**Chiusura progetto:** WP2–WP6 completati sullo scope concordato; WP1 resta chiuso con limitazioni e non è dichiarato paper-faithful. Relazione finale: [report/final-report.md](report/final-report.md).
 
 **H1 (WP3):** nel test host-held-out, top-1 = 20,43–37,48% nei layer convoluzionali e 8,96–19,63% in fc1, contro chance 5–25%; tutti gli otto test hanno p empirico 0,000999. Il segnale indica predicibilità cross-host della posizione dalla firma content-only, non rilevamento steganografico. Report: reports/wp3-h1-native-order-content-prediction-results-2026-12-19.md.
 
