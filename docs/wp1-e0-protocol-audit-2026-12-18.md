@@ -391,3 +391,18 @@ Exact BA matrix:
 | 20 | 23 | 1 | 0.8900 | 0.8900 |
 
 Interpretation and limitations are recorded in `reports/e0a-support-size-sensitivity-results-2026-12-19.md`. This remains a single-pool diagnostic with local D1 and synthetic inert payload A; no E0 go/no-go conclusion. Freeze the support-size screen and return to WP1's original reproduction/provenance requirements. WP1 IN PROGRESS; WP2 BLOCKED.
+
+
+## E0-C cached Exp1 baseline audit — completed read-only (19 December 2026)
+
+The pinned upstream caches were read and summarized without training:
+- `results/exp1/fsl_osl.csv`: 1,380 rows;
+- `results/exp1/b1_gilkarov_per_x.csv`: 207 rows;
+- `results/exp1/b3_malconv.csv`: 230 rows;
+- `results/exp1/b4_b7_threshold.csv`: 920 rows.
+
+Exact upstream blob SHAs and 23-anchor means are recorded in `reports/e0c-cached-exp1-baseline-audit-2026-12-19.md` and `reports/data/e0c-exp1-cached-per-x-means-2026-12-19.csv`.
+
+Metric-alignment finding: in pinned `scripts/plots/exp1_id_oml.py`, FSL aggregation filters `X_hat == X`, retaining only the attacked-side row for each training anchor. Its y-axis label says “Test Accuracy (Benign + Malicious)”. B1's pinned runner explicitly creates an equal-sized benign + attacked dataset and stratifies the split, recording mixed-set accuracy. Thus the FSL curve as plotted and B1 curve do not have identical metric definitions. Since the FSL cache contains both benign-only and attacked-only rows, compute a separate harmonized FSL class-balanced value (a0+ai)/2; both attacked-only and derived class-balanced means/SD are stored in the summary data CSV.
+
+Repeat counts are non-paired: FSL 30, B1 3, B3 10, B4–B7 10. Do not treat confidence intervals as if they were paired or based on the same host split. The cached data audit does not resolve payload provenance or prove the cache's data-generating environment. No baseline training launched. E0-C is advanced but not fully closed; WP1 stays open, WP2 blocked.
