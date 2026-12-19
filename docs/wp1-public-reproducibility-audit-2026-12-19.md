@@ -282,3 +282,23 @@ Updated decision:
 - WP1: **OPEN / IN PROGRESS**.
 - WP2: **BLOCKED**.
 - No new training is warranted by this audit alone.
+
+
+## D1 cache exact identity and project gate decision — 19 December 2026
+
+The local user executed \`verify_d1_weights_cache_identity.py\`. The loader-order vectorization of \`stl10/dataset.pt\` (trainset -> testset -> valset) matches \`weights.npy\` exactly, element-by-element and order-by-order:
+- shape \`(4693, 2864)\`, dtype \`float32\`;
+- trainset 3286/3286 exact;
+- testset 703/703 exact;
+- valset 704/704 exact;
+- full matrix \`exact_full_matrix_match=True\`;
+- weights.npy SHA256 \`21f2291bc0a97ff3d2b398984581850effce96d203303d96289217a0be44d43b\`.
+
+Combined with source path reconciliation and the GHRP filter audit, the local D1 cohort is now **internally reconciled and frozen** as a candidate journal-era cohort of 4,693 models x 2,864 values from hyp_fix + hyp_rand, epoch 50, GHRP threshold 5, selected layers [0,3,6,9,11], biases included. This does not certify identity with the author-side 5,000-row cache.
+
+### Split gate decision
+
+- Exact reproduction of the author-side 5,000-row D1 / historic Model X-Ray FSL result: **NO-GO / not certified**.
+- Proceeding with the MLS project's own permutation experiments on the frozen 4,693-model cohort: **GO**, with explicit cohort provenance and no claim of exact Model X-Ray reproduction.
+
+This lets the core permutation-steganography study proceed without conflating a locally reproducible input cohort with an author-confirmed reproduction. The original WP1 reproduction audit remains open as a bounded limitation; new WP2/WP3 work can now use the frozen cohort under this declared protocol.
