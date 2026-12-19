@@ -4,7 +4,7 @@ Data aggiornamento: 19 dicembre 2026
 
 ## Revisione dello scope adottata
 
-**WP1 Model X-Ray: CHIUSO CON LIMITAZIONI. WP2 superato. WP3/H1 positivo. WP4A canonicalizer PASS; WP4B manifest completato. WP4C è il prossimo gate.**
+**WP1 Model X-Ray: CHIUSO CON LIMITAZIONI. WP2 superato. WP3/H1 positivo. WP4A PASS; WP4B manifest completato. WP4C è il prossimo gate.**
 
 | WP | Stato corrente |
 |---|---|
@@ -14,23 +14,23 @@ Data aggiornamento: 19 dicembre 2026
 | WP3 — audit ordinamenti nativi | COMPLETATO — H1 positivo su 8/8 test primari |
 | WP4A — canonicalizer pubblico | COMPLETATO — 4.693/4.693 host, 23.465/23.465 controlli |
 | WP4B — manifest coppie benign/stego | COMPLETATO — 187.720 coppie, 375.440 varianti ricostruibili |
-| WP4C — decoding e funzione | PROSSIMO — validazione host-stratified delle varianti materializzate in memoria |
+| WP4C — decoding e funzione | PROSSIMO — validazione di 288 varianti in memoria su 12 host |
 | WP5 — detector e trasferimento | DOPO WP4C e baseline/leakage checks |
 | WP6 — limite teorico e scrittura | IN PARALLELO |
 
 ### Ultimo risultato — WP4B
 
-Il 19 dicembre 2026 è stato generato il manifest appaiato sulla coorte D1: 4.693 host, 4.693 gruppi canonici unici, 187.720 coppie e 375.440 varianti ricostruibili (10 repliche per host e per capacità 16/32/64/90 bit). Conteggi coppie: train 131.440, validation 28.160, test 28.120; ciascuna capacità ha 46.930 coppie.
+Il 19 dicembre 2026 è stato generato il manifest appaiato sulla coorte D1: 4.693 host, 4.693 gruppi canonici unici, 187.720 coppie e 375.440 varianti ricostruibili (10 repliche per host e per capacità 16/32/64/90 bit). Conteggi per split: train 131.440, validation 28.160, test 28.120; ciascuna capacità ha 46.930 coppie.
 
-Self-test del codec: 1.003 rank/unrank del gruppo e 1.011 encode/decode payload; `gcd(A,N)=1`. I ranghi benigni ricadono nel supporto stego 0/46.930 per 16/32/64 bit e 34.435/46.930 per 90 bit, coerente con q teorico 0,730315859. Non sono stati scritti checkpoint permutati, payload binari o detector.
+Self-test del codec: 1.003 rank/unrank del gruppo e 1.011 encode/decode payload; `gcd(A,N)=1`. Il supporto benigno dentro quello stego ha registrato 0/46.930 per 16/32/64 bit e 34.435/46.930 per 90 bit, coerente con q teorico 0,730315859. Nessun checkpoint permutato, payload binario o detector è stato scritto.
 
-Report: reports/wp4b-paired-permutation-manifest-results-2026-12-19.md. Host CSV locale SHA256 545a3a159c11ac8cff3860746615ab6f9a5c6c12460d347794b35d597642902c; pair CSV locale SHA256 8e9566ea1d0532d96126ced594259947d95d5a866c5c93d04feb87bf968dcfdf.
+Report: reports/wp4b-paired-permutation-manifest-results-2026-12-19.md. Host CSV SHA256 545a3a159c11ac8cff3860746615ab6f9a5c6c12460d347794b35d597642902c; pair CSV SHA256 8e9566ea1d0532d96126ced594259947d95d5a866c5c93d04feb87bf968dcfdf.
 
 ### Prossimo gate — WP4C
 
-Verificare su un campione stratificato per split/root/dropout il round-trip del rango a partire dal solo checkpoint permutato, decodificare i payload stego e controllare logits, classi, schema e multiset bit-pattern. Dimostrare anche che la baseline permutation-invariant (multiset globale dei valori) non distingua benigno e stego. Nessun detector appreso prima di WP4C e degli anti-leakage checks.
+Lo script seleziona 12 host (uno per split × root × dropout), tre repliche (0, 4, 9), quattro capacità e due classi: 288 varianti in memoria. Dal solo checkpoint permutato recupera il mapping inverso, ricostruisce il rango e decodifica il payload stego; confronta inoltre il round-trip canonico byte-exact, schema, multiset bit-pattern, logits e classi. La baseline permutation-invariant è verificata con l'hash esatto del multiset globale: deve coincidere per benigno e stego.
 
-La coorte D1 resta una ricostruzione candidata non author-confirmed.
+Protocollo: docs/wp4c-materialized-pair-validation-protocol-2026-12-19.md. Script: scripts/diagnostics/validate_d1_wp4c_materialized_pairs.py. WP5 resta bloccato fino al PASS di WP4C e ai controlli anti-leakage.
 ---
 
 # Snapshot storico del progetto MLS (18 dicembre 2026; superato dalla decisione seguente)
