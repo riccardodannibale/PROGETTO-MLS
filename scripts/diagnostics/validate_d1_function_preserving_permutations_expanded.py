@@ -21,6 +21,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
+import torch.nn as nn
 
 from test_d1_function_preserving_permutations import (
     CANDIDATE,
@@ -30,7 +31,6 @@ from test_d1_function_preserving_permutations import (
     SPLITS,
     ATOL,
     RTOL,
-    CheckpointCompatibleCNN,
     exact_state_dict_bytes_equal,
     float32_multiset_sha256,
     inverse_permutations,
@@ -40,6 +40,43 @@ from test_d1_function_preserving_permutations import (
     permute_state_dict,
     schema_signature,
 )
+
+
+
+class ExpandedCheckpointCNN(nn.Module):
+    """CNN matching D1 state_dict keys, with every upstream GHRP activation."""
+
+    def __init__(self, nlin: str):
+        super().__init__()
+        activations = {
+            "relu": nn.ReLU,
+            "tanh": nn.Tanh,
+            "gelu": nn.GELU,
+            "sigmoid": nn.Sigmoid,
+            "leakyrelu": nn.LeakyReLU,
+            "silu": nn.SiLU,
+        }
+        if nlin not in activations:
+            raise ValueError(f"Unsupported GHRP activation in trial path: {nlin}")
+        self.module_list = nn.ModuleList([
+            nn.Conv2d(3, 8, kernel_size=5),
+            nn.MaxPool2d(2, 2),
+            activations[nlin](),
+            nn.Conv2d(8, 6, kernel_size=5),
+            nn.MaxPool2d(2, 2),
+            activations[nlin](),
+            nn.Conv2d(6, 4, kernel_size=2),
+            activations[nlin](),
+            nn.Flatten(),
+            nn.Linear(3 * 3 * 4, 20),
+            activations[nlin](),
+            nn.Linear(20, 10),
+        ])
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        for layer in self.module_list:
+            x = layer(x)
+        return x
 
 
 def sha256_file(path: Path) -> str:
@@ -168,7 +205,7 @@ def main() -> int:
 
         for host_index, host in enumerate(hosts, start=1):
             state = host["state_dict"]
-            model = CheckpointCompatibleCNN(nlin=host["nlin"]).to(DEVICE).eval()
+            model = ExpandedCheckpointCNN(nlin=host["nlin"]).to(DEVICE).eval()
             model.load_state_dict(state, strict=True)
             original_schema = schema_signature(state)
             original_multiset = float32_multiset_sha256(state)
