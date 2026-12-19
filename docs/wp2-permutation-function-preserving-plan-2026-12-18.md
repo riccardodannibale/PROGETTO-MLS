@@ -118,3 +118,9 @@ Se il controllo multiset o round-trip fallisce, l'implementazione è errata. Se 
 La precedente dipendenza formale da un WP1 Model X-Ray positivo è superata dalla revisione esplicita in docs/scope-revision-original-research-2026-12-19.md. WP1 è chiuso con limitazioni documentate; WP2 è attivo sulla CNN small GHRP D1 candidata.
 
 La validazione iniziale ha superato 20/20 controlli su quattro rappresentanti. Il passaggio tecnico successivo è definito in docs/wp2-expanded-d1-permutation-validation-protocol-2026-12-19.md: 12 host x 5 seed x 5 trasformazioni = 300 controlli. La validazione estesa precede la generazione del benchmark WP4. MLP e ResNet sono rinviate come estensioni.
+
+## 10. Esito finale del gate WP2 — 19 dicembre 2026
+
+La validazione estesa è stata eseguita su 12 host × 5 seed × 5 trasformazioni: **300/300 PASS, zero failure**. Per tutti i casi sono passati logits allclose (errore assoluto massimo riportato 2.3841858e-6; ATOL=1e-5, RTOL=1e-4), classi argmax identiche, schema parametri invariato, multiset globale dei bit-pattern float32 invariato e inverse round-trip byte-exact.
+
+Report: `reports/d1-expanded-function-preserving-validation-results-2026-12-19.md`. Questo chiude il gate dell'operatore per la CNN small D1 candidata nel campione stratificato selezionato. Non è un test di rilevabilità e non copre tutti i 4.693 host né architetture MLP/ResNet. WP3/H1 è il successivo esperimento.
