@@ -14,7 +14,7 @@ La replica Model X-Ray è archiviata come riferimento metodologico con limitazio
 - **WP1 — Model X-Ray:** CHIUSO CON LIMITAZIONI. E0-A/B/C non certificano una replica paper-faithful con gli artefatti correnti; nessuna nuova sweep Model X-Ray è prevista.
 - **WP2 — permutazioni function-preserving:** GATE OPERATORE SUPERATO, 300/300 controlli su 12 host e 5 seed, nessun training.
 - **WP3 — ordinamenti nativi:** COMPLETATO, H1 positivo su 8/8 test (4 layer × 2 probe), host-held-out; report dei risultati registrato.
-- **WP4 — benchmark benign-vs-stego:** WP4A PASS su 4.693/4.693 host e 23.465/23.465 permutazioni; protocollo e script WP4B del manifest host-matched pronti per l'esecuzione.
+- **WP4 — benchmark benign-vs-stego:** WP4A PASS; WP4B MANIFEST_READY con 187.720 coppie/375.440 varianti ricostruibili; WP4C verifica ora decoding dai checkpoint permutati e preservazione della funzione.
 - **WP5 — detector e trasferimento:** dopo WP4; metriche primarie AUROC, AUPRC, TPR@FPR 1% e 0,1%, con bootstrap per host.
 - **WP6 — limite teorico e scrittura:** in parallelo.
 
@@ -24,7 +24,9 @@ La replica Model X-Ray è archiviata come riferimento metodologico con limitazio
 
 **WP4A:** PASS su 4.693 host e 23.465 permutazioni; zero firme duplicate e zero errori. Report: reports/wp4a-canonicalizer-equivalence-results-2026-12-19.md.
 
-**Prossimo test:** eseguire WP4B per generare il manifest compatto delle coppie matched (10 repliche per host e capacità 16/32/64/90 bit). Protocollo: docs/wp4b-paired-permutation-manifest-protocol-2026-12-19.md. Script: scripts/diagnostics/build_d1_paired_permutation_manifest.py.
+**WP4B:** MANIFEST_READY, 4.693 host, 187.720 coppie e 375.440 varianti. Host CSV SHA256 545a3a159c11ac8cff3860746615ab6f9a5c6c12460d347794b35d597642902c; pair CSV SHA256 8e9566ea1d0532d96126ced594259947d95d5a866c5c93d04feb87bf968dcfdf. Report: reports/wp4b-paired-permutation-manifest-results-2026-12-19.md.
+
+**Prossimo test:** WP4C verifica su un campione host-stratified il recupero del rango/payload dai checkpoint permutati, la funzione e gli invarianti. Nessun detector ancora.
 
 **Regola operativa:** nessun altro training di replica Model X-Ray; nessun detector prima del benchmark benign-vs-stego appaiato e dei controlli anti-leakage.
 ## Aggiornamento verifiche D1 e trasformazioni (19 dicembre 2026)
