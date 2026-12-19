@@ -36,7 +36,7 @@ Feature di ciascun neurone: valori dei pesi entranti ordinati, valori dei pesi u
 
 Metriche:
 - top-1 position accuracy (primaria);
-- top-3 accuracy (secondaria);
+- top-3 accuracy (secondaria), con chance reference `min(3,width)/width`;
 - baseline casuale top-1 1 / width per ogni layer;
 - IC 95% bootstrap per host;
 - null Monte Carlo da permutazione indipendente delle etichette di posizione dentro ciascun host held-out (1.000 repliche);
