@@ -46,6 +46,8 @@ CSV locale SHA256 `6b797262d6251381bf30e836d49d0e3e7eea8ce8eccff561af5e7c9bb3e70
 
 ### WP5B — prossimo esperimento preregistrato
 
+Nota operativa: il primo avvio si è fermato prima del training per due hash hardcoded trascritti male. Lo script è stato corretto: ora confronta il digest D1 direttamente con entrambi i manifest WP4B/WP4C oltre a verificare i CSV. Nessun detector è stato addestrato nel tentativo fallito.
+
 Protocollo: `docs/wp5b-position-sensitive-detector-protocol-2026-12-19.md`. Script: `scripts/diagnostics/train_d1_wp5b_position_sensitive.py`.
 
 Detector lineare logistico SGD separato per 16/32/64/90 bit sui soli 2.864 valori float32 in ordine osservato; standardizzazione stimata solo su train, tre epoche, host-batch 32. Split: 3.286 train, 704 validation, 703 test. Test metriche AUROC/AUPRC/TPR@FPR 1% e 0,1%, bootstrap 500 repliche cluster per host. Rank/payload/host ID/pair ID/seed/path/split e metadata sono esclusi dalle feature. Il test non viene usato per fit o selezione.
