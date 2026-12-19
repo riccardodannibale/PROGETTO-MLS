@@ -4,7 +4,7 @@ Data aggiornamento: 19 dicembre 2026
 
 ## Revisione dello scope adottata
 
-**WP1 Model X-Ray: CHIUSO CON LIMITAZIONI. WP2 superato sul gate operatore. WP3/H1 COMPLETATO CON RISULTATO POSITIVO. WP4A canonicalizer PASS sull'intera coorte; WP4B è il prossimo gate.**
+**WP1 Model X-Ray: CHIUSO CON LIMITAZIONI. WP2 superato. WP3/H1 positivo. WP4A canonicalizer PASS; WP4B manifest completato. WP4C è il prossimo gate.**
 
 | WP | Stato corrente |
 |---|---|
@@ -13,23 +13,24 @@ Data aggiornamento: 19 dicembre 2026
 | WP2 — permutazioni function-preserving | OPERATOR GATE PASS: 300/300 su 12 host D1 small CNN |
 | WP3 — audit ordinamenti nativi | COMPLETATO — H1 positivo su 8/8 test primari |
 | WP4A — canonicalizer pubblico | COMPLETATO — 4.693/4.693 host, 23.465/23.465 controlli |
-| WP4B — dataset benign-vs-stego appaiato | PROSSIMO — generazione del manifest di ranghi |
-| WP5 — detector e trasferimento | DOPO WP4B e validazioni successive |
+| WP4B — manifest coppie benign/stego | COMPLETATO — 187.720 coppie, 375.440 varianti ricostruibili |
+| WP4C — decoding e funzione | PROSSIMO — validazione host-stratified delle varianti materializzate in memoria |
+| WP5 — detector e trasferimento | DOPO WP4C e baseline/leakage checks |
 | WP6 — limite teorico e scrittura | IN PARALLELO |
 
-### Ultimo risultato sperimentale — WP4A
+### Ultimo risultato — WP4B
 
-Il 19 dicembre 2026 il canonicalizer content-only è stato verificato sull'intera coorte D1 candidata. Tutti i 4.693 host sono passati; non sono state trovate firme duplicate (0 host con tie, 0 tie totali). Cinque permutazioni di gruppo per host hanno prodotto 23.465/23.465 controlli di equivarianza superati, zero fallimenti. Sono stati verificati mapping inverso, rappresentante canonico byte-exact, schema dei tensori e multiset dei bit-pattern float32.
+Il 19 dicembre 2026 è stato generato il manifest appaiato sulla coorte D1: 4.693 host, 4.693 gruppi canonici unici, 187.720 coppie e 375.440 varianti ricostruibili (10 repliche per host e per capacità 16/32/64/90 bit). Conteggi coppie: train 131.440, validation 28.160, test 28.120; ciascuna capacità ha 46.930 coppie.
 
-Report: reports/wp4a-canonicalizer-equivalence-results-2026-12-19.md. CSV host locale SHA256 364bbad598680ebb4751607ea3a50be60c7b62709f7419099af0e408882da21b.
+Self-test del codec: 1.003 rank/unrank del gruppo e 1.011 encode/decode payload; `gcd(A,N)=1`. I ranghi benigni ricadono nel supporto stego 0/46.930 per 16/32/64 bit e 34.435/46.930 per 90 bit, coerente con q teorico 0,730315859. Non sono stati scritti checkpoint permutati, payload binari o detector.
 
-### Prossimo gate — WP4B
+Report: reports/wp4b-paired-permutation-manifest-results-2026-12-19.md. Host CSV locale SHA256 545a3a159c11ac8cff3860746615ab6f9a5c6c12460d347794b35d597642902c; pair CSV locale SHA256 8e9566ea1d0532d96126ced594259947d95d5a866c5c93d04feb87bf968dcfdf.
 
-Generare il manifest WP4B con `scripts/diagnostics/build_d1_paired_permutation_manifest.py` e protocollo `docs/wp4b-paired-permutation-manifest-protocol-2026-12-19.md`. Per ogni host, capacità b=16/32/64/90 e 10 repliche indipendenti con reinserimento, il manifest conterrà un rango benign uniforme in [0,N) e un rango stego ottenuto da un payload sintetico inerte di b bit tramite una mappa affine pubblica e biunivoca modulo N. Le 187.720 coppie (375.440 varianti) manterranno lo split GHRP del rispettivo host; i checkpoint non verranno duplicati su disco. Payload e ranghi restano audit metadata, mai feature dei detector.
+### Prossimo gate — WP4C
 
-Prima di WP5 serviranno test di rank/unrank, codifica/decodifica, materializzazione e preservazione della funzione, split host-disjoint, baseline permutation-invariant al caso e controlli anti-leakage. Nessun detector prima del completamento di questi gate.
+Verificare su un campione stratificato per split/root/dropout il round-trip del rango a partire dal solo checkpoint permutato, decodificare i payload stego e controllare logits, classi, schema e multiset bit-pattern. Dimostrare anche che la baseline permutation-invariant (multiset globale dei valori) non distingua benigno e stego. Nessun detector appreso prima di WP4C e degli anti-leakage checks.
 
-Il perimetro D1 resta una ricostruzione candidata non author-confirmed.
+La coorte D1 resta una ricostruzione candidata non author-confirmed.
 ---
 
 # Snapshot storico del progetto MLS (18 dicembre 2026; superato dalla decisione seguente)
