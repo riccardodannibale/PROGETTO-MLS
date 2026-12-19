@@ -27,6 +27,13 @@ def normalize_path(value) -> Path:
 
 
 def root_label(path: Path) -> str:
+    # Identify the known source-root component even if the serialized path
+    # retains an original machine-specific absolute prefix.
+    matches = [root for root in EXPECTED_ROOTS if root in path.parts]
+    if len(matches) == 1:
+        return matches[0]
+    if len(matches) > 1:
+        return "<ambiguous-root-components>"
     try:
         relative = path.resolve(strict=False).relative_to(ROOT.resolve(strict=False))
         return relative.parts[0] if relative.parts else "<root>"
