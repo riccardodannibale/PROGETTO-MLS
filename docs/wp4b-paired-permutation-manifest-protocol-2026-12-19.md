@@ -120,3 +120,5 @@ Host CSV SHA256 `545a3a159c11ac8cff3860746615ab6f9a5c6c12460d347794b35d597642902
 Il run non ha scritto copie dei checkpoint, payload binari o modelli detector. Il manifest certifica rango e decoder aritmetico; la decodifica da state_dict permutato e la preservazione della funzione sono demandate a WP4C.
 
 Report: reports/wp4b-paired-permutation-manifest-results-2026-12-19.md.
+
+**Precisazione sulla baseline benigna:** nel benchmark WP4B, “benigno” indica una permutazione sintetica campionata uniformemente dal gruppo completo delle trasformazioni function-preserving, applicata allo stesso host canonico. Non rappresenta una distribuzione empirica di riordinamenti osservati durante training, pruning, esportazione o trasformazioni operative di checkpoint. La conclusione primaria va quindi formulata come confronto con permutazioni uniformi function-preserving; controlli provenienti da pipeline reali restano una possibile estensione.
