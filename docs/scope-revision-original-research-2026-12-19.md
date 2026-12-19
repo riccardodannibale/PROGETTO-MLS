@@ -76,3 +76,9 @@ Questo PASS preliminare non è esteso a tutta la coorte. Il test pianificato su 
 ## Tracciamento e approvazione
 
 Questa decisione aggiorna la pianificazione tecnica sulla base della richiesta esplicita di procedere con il contributo originale. Se il docente richiede ancora E0-A/B/C come prerequisito, la deviazione va comunicata e approvata; non si deve però descrivere il lavoro svolto come replica riuscita.
+
+## Esito WP2 esteso — 19 dicembre 2026
+
+La validazione estesa è stata eseguita: **12 host × 5 seed × 5 trasformazioni = 300/300 PASS, zero failure**. Per tutti i casi sono passati i controlli su logits (ATOL 1e-5, RTOL 1e-4), argmax, schema, multiset dei bit-pattern float32 e round-trip byte-exact. Errore assoluto massimo riportato 2.3841858e-6. Dettagli in `reports/d1-expanded-function-preserving-validation-results-2026-12-19.md`.
+
+Questo risultato chiude il gate dell'operatore per la CNN small D1 candidata sul campione stratificato selezionato; non equivale a testare tutti i 4.693 host né dimostra rilevabilità steganografica. WP3/H1 è il prossimo esperimento.
