@@ -1,7 +1,7 @@
 # WP4C — validazione delle varianti materializzate benign/stego
 
 Data: 19 dicembre 2026  
-Stato: **PRONTO PER ESECUZIONE — campione stratificato, varianti solo in memoria**
+Stato: **COMPLETATO — PASS su 288/288 varianti, zero errori**
 
 ## Prerequisiti
 
@@ -71,3 +71,10 @@ Il run predefinito valida 288 varianti. Per un run su un altro sottoinsieme spec
 PASS richiede che tutti i 288 casi passino rango, decoding/support, canonical round-trip byte-exact, schema, multiset, logits e classi. Un PASS sblocca il successivo gate di audit sul manifest più ampio e la definizione del benchmark per WP5; non dimostra ancora una prestazione di un detector appreso.
 
 Il campione è 12 host e non copre tutti i 4.693 host o tutte le 375.440 varianti. Input sintetici e attivazioni GHRP del campione; D1 rimane una ricostruzione candidata non author-confirmed.
+## Risultati dell'esecuzione — 19 dicembre 2026
+
+Esito console `WP4C_VARIANT_VALIDATION=PASS`: 12 host, 144 coppie, 288 varianti; rank recovery 288/288; payload decode/support 288/288; canonical round-trip 288/288; schema e bitpattern multiset 288/288; logits e classi 288/288; failures=0, rank_collisions=0.
+
+CSV varianti SHA256: `863e1e2e9dbb313e2e5084922dc773f3d9e5941eccb7b3adec2b13759175ef18`. Output: `$HOME/mlsec-local/runs/wp4c_materialized_validation_20261219/`.
+
+WP4C è completato per il campione predefinito. Il risultato non si estende automaticamente a tutti i 375.440 casi, non è una misura di performance detector e usa input sintetici CPU FP32 eval. Nessun checkpoint permutato è stato scritto.
