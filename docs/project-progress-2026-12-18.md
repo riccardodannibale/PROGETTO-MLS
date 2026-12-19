@@ -28,13 +28,24 @@ CPU FP32, eval mode, input sintetici deterministici. Nessun checkpoint modificat
 
 Report: reports/wp4c-materialized-pair-validation-results-2026-12-19.md. CSV varianti locale SHA256 863e1e2e9dbb313e2e5084922dc773f3d9e5941eccb7b3adec2b13759175ef18.
 
-### Prossimo gate — WP5A
+### WP5A — risultato PASS
 
-Valutare il support-membership oracle nel regime di side-information pubblica sull'intero manifest: decodifica aritmetica dei ranghi, FPR empirico benigno e TPR stego per capacità e split, AUROC/AUPRC della score di supporto, bootstrap cluster per host del FPR benigno e limite analitico randomized TPR@FPR 1%/0,1%. Il baseline permutation-invariant riceve input identici per ogni coppia host-matched, quindi ha AUROC=AUPRC=0,5 e può operare a FPR alpha solo randomizzando i pareggi.
+L'evaluator full-manifest ha completato 187.720/187.720 verifiche del supporto benign e 187.720/187.720 decoding dei payload stego. Sul testset (703 host, 7.030 coppie per capacità):
 
-Protocollo: docs/wp5a-oracle-and-invariant-baseline-protocol-2026-12-19.md. Script: scripts/diagnostics/evaluate_d1_wp5a_oracle_baselines.py. È un evaluator senza training, senza caricare checkpoint e senza materializzare varianti.
+| Payload | q=2^b/N | TPR support | FPR support | AUROC | AUPRC | TPR @ 1% | TPR @ 0,1% |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 16 bit | 3,8663e-23 | 1,000 | 0,000 | 1,000 | 1,000 | 1,000 | 1,000 |
+| 32 bit | 2,5338e-18 | 1,000 | 0,000 | 1,000 | 1,000 | 1,000 | 1,000 |
+| 64 bit | 1,0883e-08 | 1,000 | 0,000 | 1,000 | 1,000 | 1,000 | 1,000 |
+| 90 bit | 0,730316 | 1,000 | 0,737269 | 0,631366 | 0,575616 | 0,013693 | 0,001369 |
 
-WP5B svilupperà detector position-sensitive; WP5C valuterà il trasferimento da embedding value-changing. Gli split restano host-disjoint e il testset di 703 host non va usato per fit o tuning.
+Per 16/32/64 bit il FPR=0 è empirico sul campione finito, non il valore teorico: q è piccolo ma positivo. A 90 bit l'overlap del supporto è ampio e l'oracolo ha TPR massima circa 0,1369% a FPR 0,1%. La baseline basata solo sul multiset globale dei bit-pattern è esattamente invariata fra benign/stego e ha AUROC=AUPRC=0,5; TPR attesa alpha solo con tie-breaking randomizzato.
+
+CSV locale SHA256 `6b797262d6251381bf30e836d49d0e3e7eea8ce8eccff561af5e7c9bb3e7041e`. Nessun checkpoint caricato/materializzato e nessun detector addestrato. Report: reports/wp5a-oracle-and-invariant-baseline-results-2026-12-19.md.
+
+### Prossimo gate — WP5B
+
+Valutare detector position-sensitive usando esclusivamente i tensori permutati in ordine nativo. Sono vietati come feature rank, payload, host/pair ID, seed, path, split e metadati di generazione. Fit sul train host-level, selezione sul validation e testset dei 703 host bloccato fino all'inferenza finale; riportare AUROC/AUPRC/TPR@FPR 1% e 0,1%, con bootstrap cluster per host. WP5C valuterà in seguito il transfer da embedding value-changing.
 ---
 
 # Snapshot storico del progetto MLS (18 dicembre 2026; superato dalla decisione seguente)
