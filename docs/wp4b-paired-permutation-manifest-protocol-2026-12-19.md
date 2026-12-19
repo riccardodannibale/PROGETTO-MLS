@@ -1,7 +1,7 @@
 # WP4B — generazione del manifest appaiato benign/stego
 
 Data: 19 dicembre 2026  
-Stato: **PRONTO PER ESECUZIONE — manifest dei ranghi, non ancora materializzazione checkpoint né detector**
+Stato: **COMPLETATO — MANIFEST_READY con 187.720 coppie e 375.440 varianti ricostruibili**
 
 ## Prerequisito
 
@@ -109,3 +109,14 @@ Output predefinito: `$HOME/mlsec-local/runs/wp4b_pair_manifest_20261219/`. Lo sc
 ## Cosa non conclude WP4B
 
 Un manifest generato con successo non equivale ancora a un benchmark validato per detection. Il gate WP4C deve materializzare varianti rappresentative in memoria, verificare decoding da checkpoint permutato, preservazione dei logits e invarianti bitwise/schema, e misurare la baseline permutation-invariant. Solo dopo si sbloccano detector e transfer WP5.
+## Risultati dell'esecuzione — 19 dicembre 2026
+
+Esito console: `PAIR_MANIFEST=MANIFEST_READY`. Host=4.693, canonical_groups=4.693, pairs=187.720, variants=375.440. Coppie train/validation/test=131.440/28.160/28.120; 46.930 coppie per ogni capacità 16/32/64/90 bit.
+
+Codec self-tests: 1.003 group rank/unrank, 1.011 payload encode/decode, gcd(A,N)=1. Benign ranks inside stego support: 0/46.930 per 16, 32, 64 bit; 34.435/46.930 per 90 bit.
+
+Host CSV SHA256 `545a3a159c11ac8cff3860746615ab6f9a5c6c12460d347794b35d597642902c`; pair CSV SHA256 `8e9566ea1d0532d96126ced594259947d95d5a866c5c93d04feb87bf968dcfdf`. Output locale `$HOME/mlsec-local/runs/wp4b_pair_manifest_20261219/`.
+
+Il run non ha scritto copie dei checkpoint, payload binari o modelli detector. Il manifest certifica rango e decoder aritmetico; la decodifica da state_dict permutato e la preservazione della funzione sono demandate a WP4C.
+
+Report: reports/wp4b-paired-permutation-manifest-results-2026-12-19.md.
