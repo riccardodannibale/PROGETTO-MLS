@@ -950,10 +950,21 @@ def main() -> int:
         if not manifest_path.is_file():
             raise RuntimeError("--resume requires an existing manifest.json")
         resume_manifest = read_json(manifest_path)
-        if resume_manifest.get("status") not in {"FAILED", "RUNNING"}:
+        if resume_manifest.get("status") != "FAILED":
             raise RuntimeError(
-                "--resume only accepts a FAILED/RUNNING WP5C directory; found "
+                "--resume only accepts the specific FAILED partial run; found "
                 + repr(resume_manifest.get("status"))
+            )
+        failure_text = str(resume_manifest.get("failure", ""))
+        if "dict contains fields not in fieldnames" not in failure_text:
+            raise RuntimeError(
+                "--resume failure is not the known heterogeneous-CSV writer failure"
+            )
+        if args.bootstrap_repeats != DEFAULT_BOOTSTRAP:
+            raise RuntimeError(
+                "--resume requires the original preregistered bootstrap count ({})".format(
+                    DEFAULT_BOOTSTRAP
+                )
             )
         expected_resume_fields = {
             "experiment_id": "WP5C-FSL-XLSB-TO-PERMUTATION-TRANSFER-001",
@@ -976,8 +987,10 @@ def main() -> int:
         if resume_manifest.get("support", {}).get("source_host_ids") != context["support_ids"]:
             raise RuntimeError("--resume support-host identities differ from this protocol")
         source_models_saved = resume_manifest.get("source_models", {})
-        if "1" not in source_models_saved:
-            raise RuntimeError("--resume cannot find the saved X=1 model artifact record")
+        if set(source_models_saved) != {"1"}:
+            raise RuntimeError(
+                "--resume requires exactly the completed X=1 model, with no later X level"
+            )
         for path_key, hash_key in (
             ("embedding_weights", "embedding_weights_sha256"),
             ("normalization", "normalization_sha256"),
@@ -1092,6 +1105,9 @@ def main() -> int:
         }
         manifest["status"] = "RUNNING"
         manifest.pop("failure", None)
+        manifest.pop("partial_counts", None)
+        manifest["bootstrap_repeats"] = args.bootstrap_repeats
+        manifest["seed"] = args.seed
         manifest["completed_source_x"] = [1]
         manifest["source_models"] = model_artifacts
         manifest["per_x_outputs"] = per_x_outputs
