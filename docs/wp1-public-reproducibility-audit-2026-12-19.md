@@ -1,0 +1,88 @@
+# WP1 — audit della riproducibilità pubblica di Model X-Ray
+
+Data: 19 dicembre 2026  
+Upstream pinned: `danigil/ModelXRay@a880e332f556fc71faf8d3753931005d5d019339`  
+GHRP companion source inspected at: `ModelZoos/ModelZooDataset@efccaf3fc2e15dc55788f132d2341861be13312e`
+
+## Sintesi
+
+Model X-Ray dispone effettivamente di un artefatto pubblico di riproducibilità: il README e `REPRODUCING.md` descrivono sia il percorso plot-only basato sui CSV inclusi sia un percorso end-to-end con script per rigenerare i dataset e rilanciare gli esperimenti. Non è corretto dire che gli autori non abbiano pubblicato una procedura di riproduzione.
+
+L'audit mostra però alcune discontinuità tra le istruzioni pubbliche, gli input dati effettivamente richiesti dal codice e la provenienza dei CSV storici. Queste discontinuità sono rilevanti per interpretare il fallimento del nostro E0-A: il nostro run da 690 repliche non è ancora una replica controllata del risultato pubblicato, e il motivo non è riducibile soltanto al payload.
+
+## 1. Plot-only e end-to-end sono due livelli distinti
+
+Il README upstream propone:
+- plot-only: `python scripts/plots/plot_all.py`, che rigenera le figure dai CSV inclusi in `results/`;
+- end-to-end: scaricare/fornire i model zoos, creare i dataset e lanciare i runner sperimentali.
+
+Quindi il plot-only riproduce le figure usando risultati già presenti, ma non costituisce da solo una rigenerazione indipendente del training e dei risultati numerici.
+
+Fonti:
+- `README.md`, `REPRODUCING.md` e `SETUP.md` nel commit pinned di Model X-Ray.
+
+## 2. Discontinuità concreta tra download GHRP e builder D1
+
+Nel commit pinned di Model X-Ray:
+
+- `scripts/data_creation/download_zoos.sh` scarica tre archivi STL10 (`stl_small_hyp_fix.zip`, `stl_small_hyp_rand.zip`, `stl_small_seed.zip`) dal record Zenodo indicato nello script.
+- La pagina Zenodo del record STL10 raw descrive questi file come archivi dei checkpoint grezzi e dichiara che i dataset preprocessati sono ospitati separatamente.
+- Il README del progetto GHRP/ModelZooDataset distingue anch'esso gli archivi raw dai file PyTorch preprocessati `.pt`; per STL10 elenca una risorsa separata per il dataset preprocessato (DOI 10.5281/zenodo.6634138).
+- Il builder Model X-Ray `scripts/data_creation/01_create_scz_stl10.py` chiama `compile_mz_weights("stl10")`.
+- `model_xray/data/ghrp_zoos.py::compile_mz_weights` cerca direttamente `$MODELXRAY_GHRP_DIR/stl10/dataset.pt` e legge gli oggetti `trainset`, `testset` e `valset`. Non contiene un parser per ricostruire quel file dai tre archivi raw scaricati dallo script.
+
+Nelle istruzioni end-to-end pubbliche non è esplicitato un passaggio che scarichi e collochi il preprocessed `.pt` richiesto dal builder. Sulla base delle descrizioni delle fonti GHRP e del codice pinned, la sequenza di download/build documentata appare quindi incompleta o almeno ambigua per D1. Non è corretto assumere che gli archivi raw scaricati da `download_zoos.sh` siano equivalenti al singolo `stl10/dataset.pt` atteso dal builder.
+
+Questa è una spiegazione concreta del perché il nostro lavoro abbia richiesto una ricostruzione candidata invece di limitarsi a eseguire il builder ufficiale su un dataset inequivocabilmente identificato.
+
+Fonti:
+- Model X-Ray `download_zoos.sh`, `01_create_scz_stl10.py`, `model_xray/data/ghrp_zoos.py`.
+- Zenodo STL10 raw: https://zenodo.org/records/6631784
+- ModelZooDataset README: https://github.com/ModelZoos/ModelZooDataset (STL10 raw e preprocessato sono elencati separatamente).
+
+## 3. Le cache storiche hanno una provenienza legacy non completamente eseguibile dal solo checkout pubblico
+
+È stato ispezionato il commit upstream `13da7836f8e1df8a8c9cb24cbb37c9e80dddaa31` del 11 maggio 2026. Il messaggio del commit spiega che sono stati rimossi dai documenti pubblici riferimenti a un repository companion privato chiamato `IngestModelZoo`, inclusi i riferimenti a:
+- una vecchia implementazione FSL `siamese_repeated_train.py`;
+- vecchi runner MalConv e threshold baseline;
+- vecchi script di timing.
+
+Il diff del commit mostra che la documentazione descriveva i CSV paper-cached come convertiti una tantum dallo schema storico `IngestModelZoo`; la conversione è visibile in `scripts/data_creation/convert_cached_csvs.py`. Il converter mappa le vecchie colonne FSL (`run num`, `model_lsb`, `lsb`, `test_acc_centroid`, `test_acc_nn`) nello schema pubblico attuale.
+
+Questo non dimostra che i risultati storici siano errati. Significa però che il lineage dei CSV cached passa attraverso un'implementazione legacy non inclusa come tale nel checkout pubblico. Il codice pubblico attuale fornisce un runner end-to-end, ma non è dimostrato dal solo converter che il runner pubblico produca esattamente i CSV storici o che abbia condizioni identiche all'implementazione legacy.
+
+Link utili:
+- Commit upstream che rimuove i riferimenti legacy: https://github.com/danigil/ModelXRay/commit/13da7836f8e1df8a8c9cb24cbb37c9e80dddaa31
+- Converter pubblico: https://github.com/danigil/ModelXRay/blob/a880e332f556fc71faf8d3753931005d5d019339/scripts/data_creation/convert_cached_csvs.py
+- Runner FSL pubblico: https://github.com/danigil/ModelXRay/blob/a880e332f556fc71faf8d3753931005d5d019339/scripts/experiments/run_exp1_scz_oml.py
+
+## 4. Differenze tra preprint 2024 e artefatto journal 2026
+
+Il preprint arXiv v1 descrive per SCZ circa 50.000 modelli e riporta il fingerprint MalwareBazaar `6054f328f8d54d0a54f5e3b90cff020e139105eb5aa5a3be52c29dbea6289c30`; descrive inoltre tre modelli benigni e tre malevoli usati per il training, con il resto del model zoo usato per test.
+
+L'attuale documentazione del repository/artefatto journal descrive D1 come circa 5.000 modelli. La landing page journal 2026 dichiara che i model zoo benigni provengono da fonti pubbliche e che le varianti attaccate vengono rigenerate dal framework, ma la pagina accessibile non specifica il fingerprint SCZ o il conteggio dettagliato della sottosezione.
+
+Questi riferimenti vanno mantenuti distinti: non si può trasferire automaticamente ogni dettaglio del preprint 2024 alla versione journal 2026 né assumere che un D1 da circa 4.7k sia equivalente al D1 da circa 50k del preprint.
+
+Fonti:
+- Preprint: https://arxiv.org/html/2409.19310v1 (IV-C1).
+- Journal: https://www.sciencedirect.com/science/article/pii/S221421262600147X (Data availability).
+- Model X-Ray README / REPRODUCING.md al commit pinned.
+
+## 5. Implicazioni per il nostro E0-A
+
+I risultati già ottenuti restano validi per le condizioni effettivamente documentate, ma non passano il gate di replica:
+
+- 690-run: D1 candidato da 4.693 righe, payload pseudo-casuale per `MODELXRAY_PAYLOAD_FILE` unset, split e inizializzazioni del nostro run. Non paper-equivalente.
+- Fixed-payload diagnostic X=1/X=8: payload sintetico inerte, un repeat e un solo split. Diagnostico di pipeline, non replica.
+- MalwareBazaar GET_INFO: hash del preprint risolto a un record metadati; non sono stati ottenuti i byte del campione.
+- La popolazione D1 che il runner ufficiale dovrebbe leggere non è stata riconciliata con un artefatto preprocessed ufficiale identificato e con la selezione del preprint/journal.
+
+### Decisione
+
+1. Riconoscere che un pacchetto di riproducibilità esiste; non descrivere il progetto come privo di istruzioni.
+2. Considerare la procedura D1 pubblica incompleta/ambigua finché non è identificato il preciso preprocessed artifact richiesto da `compile_mz_weights` e il mapping delle popolazioni usate.
+3. Non lanciare altri sweep di training finché non è risolta la provenienza D1 e non è stata definita la versione del paper da replicare.
+4. Tenere WP1 **OPEN / IN PROGRESS**, E0-A **NOT PASSED** e WP2 **BLOCKED**.
+
+Nessun malware è stato scaricato, aperto o eseguito. Nessun nuovo training è stato lanciato per questo audit.
