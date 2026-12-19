@@ -34,7 +34,7 @@ Si concentra la tesi su una coorte primaria e una domanda falsificabile: disting
 | WP2 — permutazioni function-preserving | ATTIVO, scope D1 CNN | operatori CNN verificati su host multipli; MLP/ResNet rinviati |
 | WP3 — ordinamenti nativi | COMPLETATO — H1 positivo | audit contenuto-posizione host-held-out; 8/8 test sopra chance e null |
 | WP4 — benchmark benign-vs-stego | COMPLETATO — WP4A/WP4B/WP4C PASS | decoding, preservazione funzione, baseline e controlli anti-leakage |
-| WP5 — detection/transfer | ATTIVO — WP5A PASS; WP5B prossimo; WP5C dopo | baseline, detector e ROC/AUPRC/TPR@FPR |
+| WP5 — detection/transfer | ATTIVO — WP5A PASS, WP5B learned baseline COMPLETATO; WP5C prossimo | oracle, detector position-sensitive e trasferimento value-changing |
 | WP6 — teoria e scrittura | IN PARALLELO | support gap, limiti e relazione |
 
 ### Restrizione architetturale
@@ -169,3 +169,21 @@ WP5B è il prossimo esperimento: detector position-sensitive da tensori raw in o
 Il passo successivo è un classificatore logistico lineare SGD sui soli 2.864 valori float32 dei tensori nell'ordine osservato, con standardizzazione train-only e un modello per payload capacity. Lo script genera le varianti dai ranghi manifest ma non passa rango, payload, host/pair ID, seed, path, split o altri metadati all'estimatore. Train/validation/test restano host-disjoint (3.286/704/703). Le metriche primarie sono AUROC, AUPRC, TPR@FPR 1% e 0,1%, con bootstrap cluster per host.
 
 Protocollo: `docs/wp5b-position-sensitive-detector-protocol-2026-12-19.md`. Script: `scripts/diagnostics/train_d1_wp5b_position_sensitive.py`. Questo esperimento misura una baseline learned position-sensitive semplice, non una replica di Model X-Ray né il transfer WP5C.
+## WP5B — esito del detector position-sensitive (19 dicembre 2026)
+
+Il run host-held-out è terminato con `WP5B_POSITION_SENSITIVE=COMPLETED`. Il classificatore SGD logistic riceve soltanto i 2.864 valori float32 grezzi in ordine di tensore; scaler stimato solo sui 3.286 host train. Validation: 704 host; test indipendente: 703 host, 7.030 coppie per capacità.
+
+| b | AUROC validation | AUPRC validation | AUROC test | AUPRC test | TPR ROC @ FPR 1% | TPR ROC @ FPR 0,1% |
+|---:|---:|---:|---:|---:|---:|---:|
+| 16 | 0,7832 | 0,7724 | 0,7815 | 0,7782 | 0,0962 | 0,0477 |
+| 32 | 0,7359 | 0,7259 | 0,7278 | 0,7274 | 0,0856 | 0,0410 |
+| 64 | 0,4997 | 0,5010 | 0,4960 | 0,4971 | 0,0073 | 0,0006 |
+| 90 | 0,4965 | 0,4970 | 0,4967 | 0,4985 | 0,0100 | 0,0014 |
+
+Il detector lineare mostra separazione cross-host a 16/32 bit, ma non a 64/90 bit. Rispetto all'oracolo pubblico WP5A, resta un divario sostanziale: la separabilità con side-information esatta non implica che il segnale sia facilmente apprendibile dai soli tensori.
+
+Le TPR@FPR sono massimi empirici sulla ROC del test e quindi descrittivi, non stime ottenute applicando una soglia calibrata su validation. AUROC/AUPRC sono i confronti threshold-free primari. IC bootstrap cluster per host (500 repliche) sono nel CSV locale; il log condiviso non ne mostra i valori.
+
+Metrics CSV SHA256: `052cbc0c370fbe9a3ab2b149283b4dfbc4d524b5626d2284ce8776c3bda3e619`. Report: `reports/wp5b-position-sensitive-detector-results-2026-12-19.md`.
+
+WP5B è chiuso come prima baseline learned. WP5C è il prossimo esperimento: trasferimento da embedding/detector value-changing, mantenendo esclusi i metadati di rango/payload e gli identificativi come feature.
