@@ -176,3 +176,36 @@ That count is compatible in scale with the current journal-era repo's "≈5000" 
 - Keep it labelled **candidate journal-era D1 reconstruction**, not exact-author-confirmed.
 - The next high-value action is to compare the documented GHRP generation parameters (source roots, selected epochs, directory ordering, split and filtering) with the actual candidate manifest and the journal-era D1 protocol. Do not fetch the multi-gigabyte preprocessed files until it is clear which exact file/epoch population is required.
 - WP1 remains **OPEN / IN PROGRESS**; E0-A **NOT PASSED**; WP2 **BLOCKED**.
+
+## Parameter-by-parameter comparison: local journal-era D1 candidate vs GHRP loader
+
+The local D1 manifest already recorded in the project was compared with the public GHRP `ModelDatasetBase` implementation and `code/load_dataset.ipynb` at commit `efccaf3fc2e15dc55788f132d2341861be13312e`.
+
+| Parameter | Local candidate | Public GHRP loader/example | Assessment |
+|---|---|---|---|
+| Source roots | `hyp_fix` + `hyp_rand` | `ModelDatasetBase` accepts a list of roots; notebook example shows one root | Compatible if the two intended journal-era roots are supplied in this order |
+| Directory order | filesystem enumeration, unsorted | `Path.iterdir()`, unsorted | Consistent |
+| Shuffle | Python seed 42 | `random.seed(42)`; `random.shuffle(path_list)` | Equivalent when given the same concatenated path list |
+| Split | 70/15/15 globally before epoch filtering | 70/15/15 on path list before checkpoint loading/filtering | Consistent for the same combined root list |
+| Layer selection | `[(0,conv2d),(3,conv2d),(6,conv2d),(9,fc),(11,fc)]` | Same small-zoo layer list | Match |
+| Bias | included | `use_bias=True` | Match |
+| Weight threshold | 5 | `weight_threshold=5` | Match |
+| Task/mode | reconstruction / checkpoint | reconstruction / checkpoint | Match |
+| Epoch selection | `[50]` only | GHRP notebook's usage example uses `[5,15,50]`; it also documents that the epoch list is configurable | **Unresolved version-specific difference** |
+
+This comparison materially strengthens the local D1 candidate's provenance: the path enumeration, split procedure, selected layers, bias handling, filtering threshold and loading mode align with the upstream GHRP loader. The only explicit configuration difference found in this comparison is the epoch list. The one-epoch `[50]` choice is consistent in scale with the current Model X-Ray README's journal-era D1 description (approximately 5,000 models), and the retained local count is 4,693. However, the accessible journal page does not expose the detailed D1 epoch list, so this is not yet author-confirmed.
+
+## Version pin for the remaining WP1 work
+
+For the primary reproduction gate, use the **September 2026 journal artifact and its matching public Model X-Ray repository** (the pinned `rev` commit `a880e332f556fc71faf8d3753931005d5d019339`). Keep the September 2024 arXiv v1 protocol as a separate historical/preprint reference; do not mix the preprint's approximately 50,000 SCZ count and its explicitly named payload hash into the journal protocol without journal-specific confirmation.
+
+This pin is justified by the current public Model X-Ray README linking DOI `10.1016/j.jisa.2026.104517` and describing D1 as approximately 5,000 models. The local 4,693-row D1 is therefore the best-supported **journal-era candidate** currently available, pending epoch-list confirmation and E0-A resolution.
+
+### Current gate
+
+D1 population provenance is now **substantially narrowed**, not fully certified. The remaining E0-A blockers are:
+1. exact journal-version payload identity/bytes (the preprint hash is independently resolved only to MalwareBazaar metadata, not to the journal version's actual binary);
+2. unresolved lineage equivalence between the legacy cache and the current public runner;
+3. the substantial local-versus-cache performance gap after correcting for metric form.
+
+Do not re-download the multi-gigabyte Zenodo preprocessed files merely to make hashes match. Do not repeat synthetic-payload sweeps. WP1 remains **OPEN / IN PROGRESS**, E0-A **NOT PASSED**, WP2 **BLOCKED**.
