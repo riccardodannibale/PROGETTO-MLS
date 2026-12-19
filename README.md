@@ -12,8 +12,8 @@ La replica Model X-Ray è archiviata come riferimento metodologico con limitazio
 
 - **WP0 — setup e provenienza:** COMPLETATO.
 - **WP1 — Model X-Ray:** CHIUSO CON LIMITAZIONI. E0-A/B/C non certificano una replica paper-faithful con gli artefatti correnti; nessuna nuova sweep Model X-Ray è prevista.
-- **WP2 — permutazioni function-preserving:** ATTIVO sulla CNN small GHRP D1. Il test iniziale ha superato 20/20 verifiche su quattro host; è pronto un test esteso su 12 host × 5 seed × 5 trasformazioni (300 verifiche), senza training.
-- **WP3 — ordinamenti nativi:** PROSSIMO esperimento scientifico dopo il gate tecnico WP2.
+- **WP2 — permutazioni function-preserving:** GATE OPERATORE SUPERATO, 300/300 controlli su 12 host e 5 seed, nessun training.
+- **WP3 — ordinamenti nativi:** protocollo H1 e script pronti; audit contenuto-posizione host-held-out, senza detector steganografico.
 - **WP4 — benchmark benign-vs-stego:** da costruire dopo WP2/WP3, con coppie host-matched e split per checkpoint.
 - **WP5 — detector e trasferimento:** dopo WP4; metriche primarie AUROC, AUPRC, TPR@FPR 1% e 0,1%, con bootstrap per host.
 - **WP6 — limite teorico e scrittura:** in parallelo.
@@ -29,7 +29,7 @@ La ricostruzione candidata locale hyp_fix + hyp_rand / epoch 50 è stata riconci
 - tutti i 4.693 state_dict hanno una firma parametrica uniforme: indici [0,3,6,9,11], 2.864 parametri.
 - quattro rappresentanti × cinque trasformazioni hidden-unit hanno superato 20/20 test di equivalenza in eval() su input sintetici; errore assoluto massimo 9.54e-7.
 
-Queste sono verifiche di provenienza locale e correttezza dell'operatore, non risultati di rilevabilità steganografica e non una replica esatta del dataset author-side. In base alla revisione dello scope del 19 dicembre, WP1 è chiuso con limitazioni e WP2 procede sulla sola CNN D1 candidata. Il controllo esteso su 12 host è il gate tecnico attuale. Dettagli in docs/scope-revision-original-research-2026-12-19.md e reports/d1-function-preserving-permutation-validation-results-2026-12-19.md.
+Queste sono verifiche di provenienza locale e correttezza dell'operatore, non risultati di rilevabilità steganografica e non una replica esatta del dataset author-side. In base alla revisione dello scope del 19 dicembre, WP1 è chiuso con limitazioni e WP2 procede sulla sola CNN D1 candidata. Il controllo esteso su 12 host è stato superato (300/300). Il prossimo gate è l'audit H1 di WP3. Dettagli in docs/scope-revision-original-research-2026-12-19.md e reports/d1-expanded-function-preserving-validation-results-2026-12-19.md.
 
 ## Fonti e codice upstream
 
