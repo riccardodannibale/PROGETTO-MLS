@@ -4,7 +4,7 @@ Data aggiornamento: 19 dicembre 2026
 
 ## Revisione dello scope adottata
 
-**WP1 Model X-Ray: CHIUSO CON LIMITAZIONI. WP2 superato. WP3/H1 positivo. WP4A PASS, WP4B manifest completato, WP4C PASS su 288/288 varianti. WP5A oracle/invariant baseline pronto.**
+**WP1 Model X-Ray: CHIUSO CON LIMITAZIONI. WP2 superato. WP3/H1 positivo. WP4A/WP4B/WP4C completati. WP5A PASS sul manifest completo; WP5B detector position-sensitive è il prossimo gate.**
 
 | WP | Stato corrente |
 |---|---|
@@ -15,8 +15,8 @@ Data aggiornamento: 19 dicembre 2026
 | WP4A — canonicalizer pubblico | COMPLETATO — 4.693/4.693 host, 23.465/23.465 controlli |
 | WP4B — manifest coppie benign/stego | COMPLETATO — 187.720 coppie, 375.440 varianti ricostruibili |
 | WP4C — decoding e funzione | COMPLETATO — 288/288 varianti, zero errori |
-| WP5A — oracle pubblico e baseline invariant | PRONTO — evaluator full-manifest registrato |
-| WP5B — detector position-sensitive | DOPO WP5A |
+| WP5A — oracle pubblico e baseline invariant | COMPLETATO — 187.720/187.720 support checks benign e 187.720/187.720 decoding stego; report PASS |
+| WP5B — detector position-sensitive | PROSSIMO — solo tensori ordinati, nessuna side-information di rank/payload |
 | WP5C — transfer da embedding value-changing | DOPO WP5B |
 | WP6 — limite teorico e scrittura | IN PARALLELO |
 
