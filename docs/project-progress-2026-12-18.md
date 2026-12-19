@@ -4,7 +4,7 @@ Data aggiornamento: 19 dicembre 2026
 
 ## Revisione dello scope adottata
 
-**WP1 Model X-Ray: CHIUSO CON LIMITAZIONI. WP2 superato. WP3/H1 positivo. WP4A/WP4B/WP4C completati. WP5A PASS; WP5B completato; WP5C run parziale X=1, ripresa tecnica pronta; WP6 in parallelo.**
+**WP1 Model X-Ray: CHIUSO CON LIMITAZIONI. WP2 superato. WP3/H1 positivo. WP4A/WP4B/WP4C completati. WP5A PASS; WP5B completato; WP5C COMPLETATO con mancato transfer; WP6 in scrittura.**
 
 | WP | Stato corrente |
 |---|---|
@@ -17,7 +17,7 @@ Data aggiornamento: 19 dicembre 2026
 | WP4C — decoding e funzione | COMPLETATO — 288/288 varianti, zero errori |
 | WP5A — oracle pubblico e baseline invariant | COMPLETATO — 187.720/187.720 support checks benign e 187.720/187.720 decoding stego; report PASS |
 | WP5B — detector position-sensitive | COMPLETATO — AUROC test 0,7815/0,7278 a 16/32 bit; circa 0,5 a 64/90 bit |
-| WP5C — transfer da embedding value-changing | PARZIALE — X=1 valutato su 8.436 coppie; source in-domain circa chance; errore writer CSV dopo salvataggio score; fix --resume pubblicato; X=8/23 mancanti |
+| WP5C — transfer da embedding value-changing | COMPLETATO — 3 source detector; X=8/23 source-positive; nessun transfer target (AUROC circa 0,5) |
 | WP6 — limite teorico e scrittura | IN PARALLELO |
 
 ### Ultimo risultato — WP4C
@@ -87,6 +87,20 @@ Target X=1 (AUROC/AUPRC): 16 bit centroid 0,5024/0,5033 e 1-NN 0,4937/0,4966; 32
 Il crash è un bug di schema CSV: il writer derivava le colonne dalla prima riga source e poi incontrava colonne specifiche delle righe target. I file wp5c_source_scores_x1.csv, wp5c_target_scores_x1.csv e gli artefatti del modello X=1 erano già stati scritti prima dell'errore. WP5C resta INCOMPLETO; non dichiarare il transfer negativo in generale, perché gli altri livelli source X=8/23 non sono stati testati e X=1 non ha superato il proprio controllo in-domain.
 
 Fix pubblicato nello script: unione stabile delle colonne CSV e opzione --resume, limitata al caso esatto di questo errore; verifica manifest, hash D1/WP4B/WP4C/payload, support host, hash dei tre artefatti source e conteggio/classi delle score rows; ricostruisce le metriche X=1 senza rifare training/inferenza e prosegue con X=8/23. Commit di fix: 6fad2a541a351db1b3f41eb254fe20f8605d39d4ddf148ce2a70cd23ae93ca6a. La nuova versione non è ancora stata verificata dall'utente con py_compile/--resume.
+
+### WP5C — esito finale (19 dicembre 2026, 15:07 CET)
+
+La ripresa è stata eseguita dall'utente dopo pull del fix. `py_compile` PASS; `--resume` ha recuperato X=1 dai CSV esistenti, verificato provenance e artefatti, ricalcolato gli aggregati senza riaddestrare né rieseguire inferenza su X=1, quindi ha addestrato e valutato X=8 e X=23. Tutti e tre i modelli hanno processato 8.436 coppie target ciascuno (16.872 varianti); il processo termina con `WP5C_TRANSFER=COMPLETED`.
+
+Controllo sorgente test (AUROC centroid/1-NN): X=1 0,5000/0,5001; X=8 0,8643/0,9240; X=23 0,9453/0,9464. X=8 e X=23 riconoscono quindi il cambiamento X-LSB nel source domain; X=1 resta al caso. Source validation: X=1 0,5000/0,5000; X=8 0,8598/0,9120; X=23 0,9355/0,9362.
+
+Target test (AUROC centroid/1-NN): X=1 — 16 bit 0,5024/0,4937; 32 bit 0,5050/0,5077; 64 bit 0,4963/0,5044; 90 bit 0,5003/0,5038. X=8 — 16 bit 0,5052/0,5021; 32 bit 0,5040/0,5026; 64 bit 0,4984/0,5038; 90 bit 0,4992/0,4928. X=23 — 16 bit 0,5056/0,4870; 32 bit 0,5082/0,5019; 64 bit 0,4982/0,5062; 90 bit 0,5000/0,4958. AUPRC target ugualmente prossime a 0,5 (range console 0,4817–0,5091).
+
+Conclusione: nessun transfer utile del detector few-shot value-changing al benchmark permutation-only, anche per X=8/23 con forte controllo source. L'evidenza è circoscritta all'OSL Siamese, support 3+3, E1-A sintetico/inerto, livelli X testati, D1 candidata e benign null uniforme sintetico; non dimostra l'impossibilità generale del transfer o la rilevabilità contro riordini naturali di pipeline reali. E1-A non è il payload malware del paper, quindi WP5C non è paper-faithful Model X-Ray.
+
+Report: `reports/wp5c-fsl-to-permutation-transfer-results-2026-12-19.md`. CSV target locale: `$HOME/mlsec-local/runs/wp5c_fsl_to_permutation_transfer_20261219/wp5c_transfer_metrics.csv`; SHA-256 `8e8c98066dd7cd74bcc7417f3cedbd25fa87e6d55b79b5e57f296a0471b8d473`. Il CSV contiene anche TPR e IC bootstrap host-clustered (500 repliche), non trascritti dal log console; per i numeri puntuali fare riferimento al file locale. Manifest locale: `manifest.json`.
+
+**WP5C è chiuso sul protocollo preregistrato. Nessuna altra sweep Model X-Ray è necessaria. WP6 — teoria e relazione — è il prossimo lavoro.**
 
 
 ---
