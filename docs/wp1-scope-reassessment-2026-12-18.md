@@ -66,3 +66,15 @@ Un esito negativo è comunque utile se dimostra, con controlli, che le artefatti
 - Nessun codice upstream viene modificato.
 - Nessun payload malware sconosciuto viene scaricato o eseguito.
 - La domanda centrale MLS e i disegni WP2–WP6 restano validi, ma temporaneamente non operativi.
+
+
+## 6. Nuovo controllo tecnico delle trasformazioni — 19 dicembre 2026
+
+Il D1 candidate è stato ulteriormente verificato:
+- la cache weights.npy coincide bit-per-bit con la vectorizzazione di stl10/dataset.pt, shape (4693,2864), SHA256 21f2291bc0a97ff3d2b398984581850effce96d203303d96289217a0be44d43b;
+- tutti i 4.693 state_dict hanno una sola firma parametrica, indici [0,3,6,9,11], 2.864 parametri float32, zero record non canonici;
+- il test preliminare delle trasformazioni function-preserving su quattro rappresentanti × cinque operatori ha superato 20/20 confronti in eval mode su input sintetici, errore assoluto massimo 9.54e-7.
+
+Questo risultato valida l'implementazione dell'operatore per i quattro checkpoint rappresentativi e supporta la scelta dei tensori parametrici della coorte. Non valuta la rilevabilità di payload, non sostituisce E0-A/E0-B/E0-C e non costituisce da solo un go WP1.
+
+**Stato formale invariato in base alla regola di sezione 4:** WP1 è ancora IN CORSO e WP2 resta BLOCCATO fino al go/no-go E0 o a una revisione esplicita dello scope. La prova 20/20 è registrata come controllo tecnico preparatorio in experiments/registry.csv e nel report reports/d1-function-preserving-permutation-validation-results-2026-12-19.md.
