@@ -318,3 +318,20 @@ Le medie sono descrittive su un unico support/test pool e due seed, non stime in
 Caveat aggiuntivo: il confronto K10/K20 non è una pura ablation del reference bank. Per K20, `make_triplets` campiona casualmente 10 identità da 20 per classe ad ogni generatore pass, e il trainer genera train e validation triplets con campionamenti separati. La composizione dei triplets e il numero di riferimenti disponibili in centroid/1-NN cambiano entrambi.
 
 Decisione: congelare il pilot; non fare sweep X=1…23 o altre varianti support-size adesso. Tornare ai gate WP1 E0 originali: provenienza della popolazione/payload, replica X-LSB e confronto con condizioni di riferimento disponibili. Non scaricare né eseguire malware. Questo risultato diagnostico non è paper-faithful e non supera E0. WP1 IN PROGRESS; WP2 BLOCKED.
+
+
+## E0-C — cached Exp1 baseline audit completed (19 December 2026)
+
+A read-only audit was performed on the four cached Exp1 CSVs in the pinned upstream commit `a880e332f556fc71faf8d3753931005d5d019339`. Row counts and Git blob SHAs:
+- FSL OSL: 1,380 rows, blob `f0433e9c111aea9b608384489d81b4a8c7b3ac7d`;
+- B1 Gilkarov: 207 rows, blob `e898a075e413ca5afd63deb6687cfb6ef569dfc4`;
+- B3 MalConv-lite: 230 rows, blob `9619e958ee5ab07e865a04d1702c00bd8c7e8105`;
+- B4–B7 thresholds: 920 rows, blob `b695d587e3f663ab5d105a4dc68719cd35dd7ef7`.
+
+A reproducible 23-anchor summary is saved in `reports/data/e0c-exp1-cached-per-x-means-2026-12-19.csv`; audit: `reports/e0c-cached-exp1-baseline-audit-2026-12-19.md`.
+
+Important source finding: pinned Figure 4 plotting code filters FSL to `X_hat == X`, i.e. attacked-only test rows, while the y-axis says “Benign + Malicious”. The B1 runner explicitly concatenates equal-sized benign and X-LSB-attacked populations, then uses a stratified split, so its recorded accuracy is from a balanced mixed test set. The plotted FSL and B1 lines are therefore not identical metric definitions. A class-balanced FSL curve can be derived from both cached FSL rows per (repeat,X) as (a0+ai)/2, and is included alongside the attacked-only curve in the summary CSV. B3/B4–B7 cached accuracy values are recorded descriptively; their split alignment with FSL is not demonstrated by the CSVs.
+
+No baseline training was launched. Cache repeats differ (FSL n=30, B1 n=3, B3/B4–B7 n=10), so these are unpaired descriptive reference curves, not a common split-level comparison.
+
+Next: keep E0-C as a source/cache comparison until test split and payload provenance are reconciled; do not run new baselines yet. Resume original WP1 requirements, including the unresolved E0-A payload/population provenance and missing E0-B D2/D4 artifacts. WP1 IN PROGRESS; WP2 BLOCKED.
