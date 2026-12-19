@@ -366,3 +366,23 @@ Pinned source blob IDs:
 The local `weights.npy` shape (4693,2864) therefore reflects the concatenated contents of the particular local `dataset.pt`; it does not by itself tell us how many rows were in each source split or which upstream GHRP archive/revision created that object.
 
 Next read-only check: inventory `stl10/dataset.pt` and any other local GHRP `dataset.pt` candidates by path, size, mtime and SHA-256, without calling `torch.load` or unpickling. Then compare those file identities with local build logs/manifests. This is the next D1 provenance task; no training or file modification.
+
+
+## E0-A — identità del dataset.pt locale acquisita (19 dicembre 2026)
+
+Dopo il pull a `9affdc4`, l'utente ha eseguito un inventario filesystem read-only sotto `$HOME/data/modelxray/ghrp_zoos`. Risultati:
+
+| File | Dimensione | mtime locale |
+|---|---:|---|
+| `stl10/dataset.pt` | 140,732,850 byte | 2026-12-15 10:49:43.651819845 |
+| `tune_zoo_stl_small_hyperparameter_10_fixed_seeds/dataset.pt` | 122,409,051 byte | 2021-09-20 11:19:27 |
+| `tune_zoo_stl_small_hyperparameter_10_random_seeds/dataset.pt` | 122,409,051 byte | 2021-09-20 11:17:02 |
+| `tune_zoo_stl_small_uniform/dataset.pt` | 122,409,879 byte | 2021-09-27 09:47:57 |
+
+Hash verificati:
+- D1 `stl10/dataset.pt`: `3f0905ad6f9bb7348bea2abe9a09fcae324e0976f99006c5ef9c8b5256f9c0b5`.
+- D1 `stl10/weights.npy`: `21f2291bc0a97ff3d2b398984581850effce96d203303d96289217a0be44d43b`.
+
+Il file `stl10/dataset.pt` risulta modificato circa quattro minuti prima di `weights.npy` (mtime). Questo è coerente con una compilazione vicina nel tempo, ma i timestamp da soli non provano il comando effettivamente eseguito, la provenienza degli split o la selezione degli epoch. Non è stato eseguito `torch.load`, unpickle o alcun caricamento del dataset durante l'inventario.
+
+Stato interpretativo: abbiamo ora l'identità byte-level del file sorgente locale di D1, ma non sappiamo ancora se sia stato costruito dai tre archivi GHRP elencati, quale loro combinazione sia entrata in `stl10/dataset.pt`, né come si arrivi alla cardinalità 4.693. Servono log/manifest di creazione o metadati di provenienza già esistenti. Nessun training nuovo.
