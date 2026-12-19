@@ -257,3 +257,28 @@ The public model bugs are fixed in the pinned commit, so they are not a sufficie
 Inspect only the already-local GHRP `dataset.pt` objects to report, for each train/validation/test split, the number of records and the epoch values present. Do this for the two source roots (`hyp_fix`, `hyp_rand`) and the merged `stl10` candidate. The aim is to determine whether the 4693-vs-5000 difference is due to source population, selected epoch(s), or checkpoint filtering. Do not start another FSL sweep.
 
 WP1 remains **OPEN / IN PROGRESS**; E0-A **NOT PASSED**; WP2 **BLOCKED**.
+
+
+## Final local D1 exclusion reconciliation — 19 December 2026
+
+The user completed a targeted audit of all 427 source trial directories not represented in the local 4,693-row candidate. Every excluded directory had an epoch-50 checkpoint file. The audit opened only those excluded checkpoints and called the original GHRP helper functions \`test_checkpoint_for_nan\` and \`test_checkpoint_with_threshold\`, with the candidate's recorded settings: layers [(0,3,6,9,11)], biases included, threshold 5.
+
+Observed outcomes:
+- hyp_fix: 1 NaN-only exclusion and 219 over-threshold-only exclusions (220 total);
+- hyp_rand: 207 over-threshold-only exclusions (207 total);
+- overall: 1 NaN-only, 426 over-threshold-only, no overlap, no load/filter errors, 427 total.
+
+Thus the local candidate count is exactly reconciled:
+- 5,120 source trial directories;
+- minus 1 NaN checkpoint;
+- minus 426 checkpoints with an absolute selected weight/bias greater than 5;
+- equals 4,693 retained epoch-50 records.
+
+This demonstrates the internal consistency of the local candidate reconstruction under the recorded GHRP settings. It does **not** establish equivalence to the author-side \`weights.npy\` of shape (5000, 2864) recorded in upstream commit \`6372cb7606e02c0f964721df430b7274d5ef7fe\`. The inputs or selection used for that author-side compilation remain unspecified. The 4,693-vs-5,000 identity gap therefore remains open, but the previous unexplained 427-record discrepancy inside the local 5,120-directory reconstruction is resolved.
+
+Updated decision:
+- D1 local build: internally reconciled; retain label **candidate journal-era D1 reconstruction**, not exact-author-confirmed.
+- E0-A: **NOT PASSED**.
+- WP1: **OPEN / IN PROGRESS**.
+- WP2: **BLOCKED**.
+- No new training is warranted by this audit alone.
