@@ -15,6 +15,16 @@ La direzione scientifica è subordinata a un requisito operativo: **prima si com
 - **Produzione sperimentale MLS:** non iniziata. Verrà dopo la replica della baseline, mantenendo distinti i risultati originali e le estensioni permutation-only.
 - I risultati dell'articolo, i CSV pre-calcolati upstream, gli smoke test e i risultati che produrremo noi devono restare chiaramente distinti. Il registro aggiornato e le discrepanze D1 sono in `docs/m0-audit.md` e `docs/e0-reproduction-plan.md`.
 
+## Aggiornamento verifiche D1 e trasformazioni (19 dicembre 2026)
+
+La ricostruzione candidata locale hyp_fix + hyp_rand / epoch 50 è stata riconciliata internamente:
+- 5.120 trial directory sorgente; 427 checkpoint esclusi dai filtri GHRP originali (1 NaN, 426 oltre soglia 5); 4.693 conservati.
+- weights.npy coincide bit-per-bit con la vectorizzazione di stl10/dataset.pt nell'ordine upstream train/test/validation, shape (4693,2864), float32.
+- tutti i 4.693 state_dict hanno una firma parametrica uniforme: indici [0,3,6,9,11], 2.864 parametri.
+- quattro rappresentanti × cinque trasformazioni hidden-unit hanno superato 20/20 test di equivalenza in eval() su input sintetici; errore assoluto massimo 9.54e-7.
+
+Queste sono verifiche di provenienza locale e di correttezza dell'operatore, non risultati di rilevabilità steganografica e non una replica esatta del dataset author-side da 5.000 righe. WP1 resta aperto: il gate E0-A/E0-B/E0-C e il go/no-go formale non sono superati; WP2 resta bloccato fino a un go o a una revisione esplicita dello scope. Dettagli in docs/wp1-scope-reassessment-2026-12-18.md e reports/d1-function-preserving-permutation-validation-results-2026-12-19.md.
+
 ## Fonti e codice upstream
 
 Il riferimento software è [danigil/ModelXRay](https://github.com/danigil/ModelXRay), branch `rev`, commit fissato in [docs/m0-audit.md](docs/m0-audit.md).
