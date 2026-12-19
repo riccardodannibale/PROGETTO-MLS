@@ -6,15 +6,21 @@ Progetto di ricerca per l'esame *Machine Learning and Security*.
 
 > How detectable are permutation-coded payloads in pretrained neural network checkpoints when compared against host-matched, function-preserving benign permutations, and under which conditions can few-shot white-box detectors trained on value-changing embeddings generalize to this setting?
 
-La direzione scientifica è subordinata a un requisito operativo: **prima si comprende e si valida la baseline Model X-Ray (Milestone 1)**. Non si implementano ancora encoder permutation-only o nuovi detector.
+La replica Model X-Ray è archiviata come riferimento metodologico con limitazioni documentate; non è più il prerequisito che blocca la ricerca originale. Il progetto procede sul contributo permutation-only usando una coorte primaria D1 CNN dichiarata come ricostruzione candidata, non author-confirmed. La revisione è documentata in docs/scope-revision-original-research-2026-12-19.md.
 
-## Stato
+## Stato corrente — 19 dicembre 2026
 
-- **Milestone 0 — audit e ambiente:** documentazione, provenance tracking e ambiente CPU isolato preparati. Plot-only upstream e GF sintetico smoke test superati; non sono risultati scientifici.
-- **Milestone 1 — Model X-Ray originale:** in corso sulla replica D1 STL10. Il preprocessed zoo `seed` è stato caricato e il metodo GHRP originale ha estratto `(7650, 2864)` float32; il relativo audit conferma 1.000 trial distinti × 51 epoch, con split GHRP 700/150/150 senza overlap di trial. `hyp_fix` e `hyp_rand` sono stati verificati sui rispettivi raw; l'unico trial interamente escluso in `hyp_rand` supera la soglia originale in tutti i 51 checkpoint. La scelta più coerente con la guida journal-era è `hyp_fix + hyp_rand` con il solo epoch 50 (4.693 checkpoint conservati da 5.120 trial, contro i circa 5.000 dichiarati), ma resta provvisoria perché il downloader include anche `seed` e l'entry point non documenta la creazione di `stl10/dataset.pt`. Il conteggio epoch-50 supporta questa ricostruzione, ma non ne prova la provenienza esatta. La ricostruzione candidata adotta epoch 50, ma la scelta resta da confermare sul protocollo journal; non concateniamo i pickle per-zoo alla cieca. Il runner Exp 1 ricampiona singoli snapshot dopo la concatenazione; il possibile overlap cross-epoch train/test è registrato come comportamento upstream da preservare nella replica e valutare separatamente. Nessun detector è ancora stato addestrato.
-- **Produzione sperimentale MLS:** non iniziata. Verrà dopo la replica della baseline, mantenendo distinti i risultati originali e le estensioni permutation-only.
-- I risultati dell'articolo, i CSV pre-calcolati upstream, gli smoke test e i risultati che produrremo noi devono restare chiaramente distinti. Il registro aggiornato e le discrepanze D1 sono in `docs/m0-audit.md` e `docs/e0-reproduction-plan.md`.
+- **WP0 — setup e provenienza:** COMPLETATO.
+- **WP1 — Model X-Ray:** CHIUSO CON LIMITAZIONI. E0-A/B/C non certificano una replica paper-faithful con gli artefatti correnti; nessuna nuova sweep Model X-Ray è prevista.
+- **WP2 — permutazioni function-preserving:** ATTIVO sulla CNN small GHRP D1. Il test iniziale ha superato 20/20 verifiche su quattro host; è pronto un test esteso su 12 host × 5 seed × 5 trasformazioni (300 verifiche), senza training.
+- **WP3 — ordinamenti nativi:** PROSSIMO esperimento scientifico dopo il gate tecnico WP2.
+- **WP4 — benchmark benign-vs-stego:** da costruire dopo WP2/WP3, con coppie host-matched e split per checkpoint.
+- **WP5 — detector e trasferimento:** dopo WP4; metriche primarie AUROC, AUPRC, TPR@FPR 1% e 0,1%, con bootstrap per host.
+- **WP6 — limite teorico e scrittura:** in parallelo.
 
+**Perimetro consegnabile:** una sola famiglia primaria, la CNN small GHRP STL10 (4.693 checkpoint candidati, 2.864 parametri). MLP/ResNet e ulteriori dataset sono estensioni, non prerequisiti.
+
+**Regola operativa:** nessun altro training di replica Model X-Ray; nessun detector prima del benchmark benign-vs-stego appaiato. Report e piano: docs/scope-revision-original-research-2026-12-19.md.
 ## Aggiornamento verifiche D1 e trasformazioni (19 dicembre 2026)
 
 La ricostruzione candidata locale hyp_fix + hyp_rand / epoch 50 è stata riconciliata internamente:
@@ -23,7 +29,7 @@ La ricostruzione candidata locale hyp_fix + hyp_rand / epoch 50 è stata riconci
 - tutti i 4.693 state_dict hanno una firma parametrica uniforme: indici [0,3,6,9,11], 2.864 parametri.
 - quattro rappresentanti × cinque trasformazioni hidden-unit hanno superato 20/20 test di equivalenza in eval() su input sintetici; errore assoluto massimo 9.54e-7.
 
-Queste sono verifiche di provenienza locale e di correttezza dell'operatore, non risultati di rilevabilità steganografica e non una replica esatta del dataset author-side da 5.000 righe. WP1 resta aperto: il gate E0-A/E0-B/E0-C e il go/no-go formale non sono superati; WP2 resta bloccato fino a un go o a una revisione esplicita dello scope. Dettagli in docs/wp1-scope-reassessment-2026-12-18.md e reports/d1-function-preserving-permutation-validation-results-2026-12-19.md.
+Queste sono verifiche di provenienza locale e correttezza dell'operatore, non risultati di rilevabilità steganografica e non una replica esatta del dataset author-side. In base alla revisione dello scope del 19 dicembre, WP1 è chiuso con limitazioni e WP2 procede sulla sola CNN D1 candidata. Il controllo esteso su 12 host è il gate tecnico attuale. Dettagli in docs/scope-revision-original-research-2026-12-19.md e reports/d1-function-preserving-permutation-validation-results-2026-12-19.md.
 
 ## Fonti e codice upstream
 
