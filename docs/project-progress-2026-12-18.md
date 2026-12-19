@@ -405,3 +405,38 @@ La versione preprint arXiv v1, §IV-C1, riporta per SCZ/STL10 il payload Malware
 
 Il probe con payload E1 A è stato validato integralmente: manifest complete 2/2; hash D1, payload e CSV corretti; identità BA esatta. Risultati: X1 centroid/1NN BA .500000/.496667; X8 .506667/.591667. È un surrogate diagnostic, non una replica paper-faithful e non recupera le alte prestazioni della cache. Decisione: non ripetere ulteriori training surrogate senza quesito mirato; E0-A resta NON SUPERATO; WP1 APERTO; WP2 BLOCCATO.
 
+
+
+## Aggiornamento D1 e validazione preliminare permutation operator — 19 dicembre 2026
+
+### D1 — provenienza e consistenza interna rafforzate
+- Il candidato hyp_fix + hyp_rand / epoch 50 conserva 4.693 record da 5.120 trial directory.
+- Le 427 esclusioni sono state riconciliate con gli helper GHRP originali: 1 checkpoint NaN, 426 oltre soglia 5. Tutti avevano lo snapshot epoch 50 presente.
+- Tutti i 4.693 path sono unici, corrispondono a trial source, e hanno l'epoch 50 registrato.
+- weights.npy shape (4693,2864) float32 coincide bit-per-bit con la vectorizzazione di stl10/dataset.pt nell'ordine del loader upstream train/test/validation; SHA256 21f2291bc0a97ff3d2b398984581850effce96d203303d96289217a0be44d43b.
+- Tutti i 4.693 state_dict memorizzati nel dataset preprocessato hanno una singola firma parametrica: indici [0,3,6,9,11], 2.864 parametri float32, zero record non canonici. La firma è uniforme anche nei gruppi con path dropout=0.5. Il motivo storico per cui questi checkpoint presentano gli stessi indici pur avendo params.json con dropout=0.5 resta non identificato.
+- La shape author-side 5.000×2.864 riportata nel commit upstream non è ancora riconciliata con la coorte locale. Il D1 resta una ricostruzione candidata internamente verificata, non author-confirmed.
+
+### Test preliminare permutation operator
+- L'utente ha eseguito il test su quattro modelli rappresentativi (hyp_fix/hyp_rand × dropout 0/0.5) e cinque operatori ciascuno.
+- 20/20 confronti delle logits in eval mode su input sintetici sono passati; errore assoluto massimo 9.53674316e-7, con ATOL 1e-5 e RTOL 1e-4.
+- Questo è un test implementativo preliminare, non un esperimento di rilevabilità e non un test su tutta la coorte.
+
+### Controlli esatti aggiunti, ancora da eseguire
+La prima versione del test verificava le logits ma non gli invarianti esatti richiesti dal piano WP2. Lo script è stato aggiornato per verificare anche:
+1. schema identico (chiavi, shape, dtype e numero elementi);
+2. multinsieme globale dei bit-pattern float32 invariato;
+3. applicazione delle permutazioni inverse con ricostruzione byte-per-byte dello state_dict originale;
+4. classi argmax identiche oltre a logits allclose.
+
+Nuovo commit script: 28b6214c97078b47b3b8089e7caef9d450b791ea50818b392d0dbccc320e6f6f. Protocollo dei controlli esatti: reports/d1-function-preserving-exact-invariants-protocol-2026-12-19.md.
+
+### Gate e decisione
+Il test operator 20/20 non chiude E0 e non sostituisce il go/no-go. In base allo scope reassessment approvato:
+- WP1 resta IN CORSO;
+- E0-A non accettato come replica paper-faithful;
+- E0-B non eseguito perché D2/D4 non disponibili;
+- E0-C è soltanto audit descrittivo, non benchmark appaiato;
+- WP2 resta formalmente BLOCCATO fino al go/no-go WP1 o a revisione esplicita dello scope.
+
+Non è stato lanciato alcun training né scaricato/eseguito malware per questi controlli.
