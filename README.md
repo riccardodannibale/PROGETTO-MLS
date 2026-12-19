@@ -16,8 +16,8 @@ La replica Model X-Ray è archiviata come riferimento metodologico con limitazio
 - **WP3 — ordinamenti nativi:** COMPLETATO, H1 positivo su 8/8 test (4 layer × 2 probe), host-held-out; report dei risultati registrato.
 - **WP4 — benchmark benign-vs-stego:** WP4A/WP4B completati; WP4C PASS su 288/288 varianti materializzate; prossimo WP5A oracle pubblico e baseline invariant.
 - **WP5A — oracle pubblico e baseline invariant:** COMPLETATO. 187.720/187.720 verifiche benign e 187.720/187.720 decoding stego; risultati del test per 16/32/64/90 bit registrati.
-- **WP5B — detector position-sensitive:** PROSSIMO. Feature dai soli tensori ordinati; host-disjoint train/validation/test e nessun rank/payload/metadata.
-- **WP5C — transfer value-changing:** DOPO WP5B.
+- **WP5B — detector position-sensitive:** COMPLETATO. AUROC test 0,7815 (16 bit), 0,7278 (32 bit), circa 0,5 (64/90 bit); report registrato.
+- **WP5C — transfer value-changing:** PROSSIMO; valutare il trasferimento dal canale value-changing al canale permutation-only.
 - **WP6 — limite teorico e scrittura:** in parallelo.
 
 **Perimetro consegnabile:** una sola famiglia primaria, la CNN small GHRP STL10 (4.693 checkpoint candidati, 2.864 parametri). MLP/ResNet e ulteriori dataset sono estensioni, non prerequisiti.
@@ -32,7 +32,9 @@ La replica Model X-Ray è archiviata come riferimento metodologico con limitazio
 
 **WP5A:** PASS. L'oracolo sul testset ottiene AUROC/AUPRC=1/1 a 16/32/64 bit (FPR empirico 0 sul campione); a 90 bit FPR=0,737269, AUROC=0,631366, AUPRC=0,575616 e TPR oracle a FPR 0,1%=0,001369. La baseline permutation-invariant è esattamente AUROC=AUPRC=0,5. Report: reports/wp5a-oracle-and-invariant-baseline-results-2026-12-19.md.
 
-**Prossimo — WP5B:** detector position-sensitive sui soli 2.864 valori raw in ordine osservato. Protocollo preregistrato: docs/wp5b-position-sensitive-detector-protocol-2026-12-19.md. Script: scripts/diagnostics/train_d1_wp5b_position_sensitive.py. Testset di 703 host bloccato fino alla valutazione finale.
+**WP5B:** primo detector learned completato. Sul test host-held-out, AUROC/AUPRC = 0,7815/0,7782 a 16 bit; 0,7278/0,7274 a 32 bit; circa 0,5 a 64/90 bit. I punti TPR@FPR sono descrittivi della ROC test, non soglie calibrate su validation. Report: reports/wp5b-position-sensitive-detector-results-2026-12-19.md.
+
+**Prossimo — WP5C:** test di trasferimento da embedding/detector value-changing, senza riaprire la replica Model X-Ray.
 
 **Regola operativa:** nessun altro training di replica Model X-Ray; nessun detector prima del benchmark benign-vs-stego appaiato e dei controlli anti-leakage.
 ## Aggiornamento verifiche D1 e trasformazioni (19 dicembre 2026)
