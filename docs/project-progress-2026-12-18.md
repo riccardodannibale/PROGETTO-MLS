@@ -4,7 +4,7 @@ Data aggiornamento: 19 dicembre 2026
 
 ## Revisione dello scope adottata
 
-**WP1 Model X-Ray: CHIUSO CON LIMITAZIONI. WP2 superato. WP3/H1 positivo. WP4A PASS, WP4B manifest completato, WP4C PASS su 288 varianti. Si apre WP5A (oracle/invariant baseline), poi detector learned.**
+**WP1 Model X-Ray: CHIUSO CON LIMITAZIONI. WP2 superato. WP3/H1 positivo. WP4A PASS, WP4B manifest completato, WP4C PASS su 288/288 varianti. WP5A oracle/invariant baseline pronto.**
 
 | WP | Stato corrente |
 |---|---|
@@ -15,8 +15,8 @@ Data aggiornamento: 19 dicembre 2026
 | WP4A — canonicalizer pubblico | COMPLETATO — 4.693/4.693 host, 23.465/23.465 controlli |
 | WP4B — manifest coppie benign/stego | COMPLETATO — 187.720 coppie, 375.440 varianti ricostruibili |
 | WP4C — decoding e funzione | COMPLETATO — 288/288 varianti, zero errori |
-| WP5A — oracle pubblico e baseline invariant | PROSSIMO — riferimento teorico e controllo esatto |
-| WP5B — detector permutation-specific | DOPO WP5A |
+| WP5A — oracle pubblico e baseline invariant | PRONTO — evaluator full-manifest registrato |
+| WP5B — detector position-sensitive | DOPO WP5A |
 | WP5C — transfer da embedding value-changing | DOPO WP5B |
 | WP6 — limite teorico e scrittura | IN PARALLELO |
 
@@ -30,9 +30,11 @@ Report: reports/wp4c-materialized-pair-validation-results-2026-12-19.md. CSV var
 
 ### Prossimo gate — WP5A
 
-Quantificare il support-membership oracle nel regime di side-information pubblica e formalizzare il baseline permutation-invariant. Il primo è un riferimento analitico/algoritmico, non un detector appreso; il secondo non può distinguere le classi perché il multiset globale dei bit-pattern è identico per ogni coppia host.
+Valutare il support-membership oracle nel regime di side-information pubblica sull'intero manifest: decodifica aritmetica dei ranghi, FPR empirico benigno e TPR stego per capacità e split, AUROC/AUPRC della score di supporto, bootstrap cluster per host del FPR benigno e limite analitico randomized TPR@FPR 1%/0,1%. Il baseline permutation-invariant riceve input identici per ogni coppia host-matched, quindi ha AUROC=AUPRC=0,5 e può operare a FPR alpha solo randomizzando i pareggi.
 
-Solo dopo WP5A si addestrano detector position-sensitive e si misura il trasferimento da embedding value-changing. Tutte le varianti di un host devono restare nel suo split GHRP; il testset di 703 host resta escluso da training e tuning.
+Protocollo: docs/wp5a-oracle-and-invariant-baseline-protocol-2026-12-19.md. Script: scripts/diagnostics/evaluate_d1_wp5a_oracle_baselines.py. È un evaluator senza training, senza caricare checkpoint e senza materializzare varianti.
+
+WP5B svilupperà detector position-sensitive; WP5C valuterà il trasferimento da embedding value-changing. Gli split restano host-disjoint e il testset di 703 host non va usato per fit o tuning.
 ---
 
 # Snapshot storico del progetto MLS (18 dicembre 2026; superato dalla decisione seguente)
