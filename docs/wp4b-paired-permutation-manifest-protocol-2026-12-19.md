@@ -32,7 +32,7 @@ Le capacità considerate sono 16, 32, 64 e 90 bit. Il rapporto di supporto `q=2^
 
 ## Codec del rango
 
-Ogni permutazione per layer viene classificata in ordine lessicografico tramite Lehmer code. I quattro ranghi layer vengono uniti con una codifica mixed-radix nell'ordine `conv1, conv2, conv3, fc1`, con `fc1` fattore meno significativo. La conversione è una biiezione tra il gruppo prodotto e gli interi `[0,N)`.
+Ogni permutazione per layer viene classificata in ordine lessicografico tramite Lehmer code. I quattro ranghi layer vengono uniti con una codifica mixed-radix nell'ordine `conv1, conv2, conv3, fc1`, con `fc1` fattore meno significativo. La conversione è una biiezione tra il gruppo prodotto e gli interi `[0,N)`. La permutazione `p` è il vettore d'indici applicato con `index_select` al rappresentante canonico. Su un checkpoint trasformato, il canonicalizer restituisce l'ordine `p^{-1}`; per decodificare il rango applicato si inverte tale ordine e si calcola il rank del vettore `p`.
 
 Per non concentrare i payload nelle permutazioni di un solo layer, il rango stego usa una mappa affine pubblica e invertibile:
 
@@ -49,7 +49,7 @@ Default: 10 repliche per host e capacità. Per ciascuno dei 4.693 host, ciascun 
 - benign: un rango uniforme `randrange(N)`;
 - stego: un payload intero uniforme di `b` bit, generato come payload sintetico inerte, codificato con la mappa affine;
 - entrambi condividono `pair_id`, host canonico, capacità e replica;
-- il rango benigno deve essere diverso dal rango stego della stessa coppia; i ranghi non si ripetono all'interno di host/capacità/classe;
+- i campioni sono indipendenti e con reinserimento: payload o ranghi possono ripetersi tra repliche; un'eventuale coincidenza esatta benign/stego è ammessa con probabilità `1/N` e non viene rimossa dal campionamento;
 - il payload e i ranghi sono dati di audit e ricostruzione, mai feature dei detector.
 
 Numeri attesi con i default:
@@ -70,7 +70,7 @@ Per ciascuna capacità ci sono 46.930 coppie e 93.860 varianti, metà benign e m
 - verifica dell'invertibilità della mappa affine;
 - 1.000 self-test di rank/unrank del gruppo, oltre a round-trip per i payload di bordo e campioni casuali per capacità;
 - rank/unrank di ciascun rango generato, decoding esatto del payload stego e pair ranks distinti;
-- unicità degli ID e dei ranghi per host/capacità/classe;
+- unicità degli ID host e pair ID; il campionamento statistico è con reinserimento, quindi non impone unicità ai payload o ai ranghi tra repliche;
 - tutte le varianti ereditano lo split dell'host; gruppi di checkpoint canonici identici non possono attraversare split differenti;
 - conteggi esatti per host, split e capacità; hash SHA-256 di entrambi i CSV.
 
@@ -104,7 +104,7 @@ Per `b=16/32/64`, `q` è molto inferiore a FPR 0,1%, quindi l'oracle può recupe
     PYTHONPATH="$GHRP_SRC${PYTHONPATH:+:$PYTHONPATH}" \
     "$PY" scripts/diagnostics/build_d1_paired_permutation_manifest.py
 
-Output predefinito: `$HOME/mlsec-local/runs/wp4b_pair_manifest_20261219/`. Lo script non sovrascrive una directory esistente. Per cambiare il numero di repliche si può specificare `--repeats-per-host 10`; i default del protocollo sono 10 e 16/32/64/90 bit.
+Output predefinito: `$HOME/mlsec-local/runs/wp4b_pair_manifest_20261219/`. Lo script non sovrascrive una directory esistente. Per cambiare il numero di repliche si può specificare `--repeats-per-host 10`; i default del protocollo sono 10 e 16/32/64/90 bit. Il campionamento è con reinserimento, senza rifiutare eventuali collisioni esatte.
 
 ## Cosa non conclude WP4B
 
