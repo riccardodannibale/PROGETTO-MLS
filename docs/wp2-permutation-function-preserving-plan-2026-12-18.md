@@ -1,7 +1,7 @@
 # WP2 — validazione di permutazioni function-preserving
 
 Versione piano: v1.0, 18 dicembre 2026  
-Stato: **BLOCKED — pending WP1 E0 go/no-go**  
+Stato: **ACTIVE UNDER REVISED SCOPE — target primario D1 small CNN**  
 Research project: *Beyond Value-Based Neural Weight Steganalysis: Detectability of Permutation-Coded Payloads in Pretrained Checkpoints*
 
 ## 1. Scopo e perimetro
@@ -13,17 +13,18 @@ Domanda:
 
 Il punto non è soltanto che logits e accuracy siano simili: il multiset globale dei bit-pattern dei parametri deve rimanere identico e l'operazione inversa deve ricostruire esattamente lo state_dict originale.
 
-## 2. P0 — audit architettura e checkpoint (solo dopo il go WP1)
+## 2. P0 — audit architettura e checkpoint (completato sulla coorte candidata)
 
-Prima di implementare la permutazione:
-1. Ispezionare un checkpoint reale D1 all'epoch 50 e il relativo `result.json`.
-2. Identificare `model::type`, `channels_in`, input shape, attivazioni, ordine dei moduli, stato BatchNorm e tutte le connessioni producer/consumer.
-3. Mappare le chiavi e shape dello state_dict alle istanze reali del modello.
-4. Verificare che il checkpoint file locale corrisponda alla trial path del candidato GHRP e registrare SHA256.
-5. Identificare se la feature vector list GHRP `[(0,conv2d),(3,conv2d),(6,conv2d),(9,fc),(11,fc)]` è un indice di estrazione, non assumere che gli indici siano direttamente le posizioni dei moduli PyTorch.
+La precedente regola che subordinava ogni attività WP2 a un go positivo della replica Model X-Ray è superata dalla revisione dello scope del 19 dicembre 2026. Si procede sulla CNN small GHRP osservata nei checkpoint D1 candidati, senza dichiarare equivalenza alla popolazione author-side.
 
-P0 è read-only: non scrive checkpoint, non applica trasformazioni, non addestra e non sovrascrive nulla. **Non eseguirlo prima del go/no-go positivo di WP1**; la sua sola presenza nel repository è preparatoria.
+Audit completato sulla coorte locale:
+1. 4.693 state_dict, tutti allineati ai path e con una sola firma parametrica.
+2. Indici dei tensori: [0,3,6,9,11], 2.864 parametri float32.
+3. Shape uniformi: Conv1 (8,3,5,5), Conv2 (6,8,5,5), Conv3 (4,6,2,2), FC1 (20,36), FC2 (10,20), con bias corrispondenti.
+4. Nessun record non canonico; la discrepanza storica path dropout=0.5 vs chiavi state_dict resta non spiegata.
+5. Un primo test su quattro rappresentanti ha superato 20/20 permutazioni con controlli esatti.
 
+Il test esteso su 12 host è il gate tecnico attuale. La provenienza D1 resta candidata, non author-confirmed.
 ## 3. Schemi di permutazione
 
 ### P1 — MLP, una o più hidden layer (unit test algebraico)
@@ -111,3 +112,9 @@ Se il controllo multiset o round-trip fallisce, l'implementazione è errata. Se 
 - Nessun detector va addestrato in WP2.
 - Non usare un canonicalizer privato per creare negativi che poi sono valutati usando la stessa chiave senza controllare side-information e leakage.
 - Original checkpoints e upstream Model X-Ray restano immutati; ogni variante è un nuovo artefatto project-owned con provenienza e hash.
+
+## 9. Revisione dello scope — 19 dicembre 2026
+
+La precedente dipendenza formale da un WP1 Model X-Ray positivo è superata dalla revisione esplicita in docs/scope-revision-original-research-2026-12-19.md. WP1 è chiuso con limitazioni documentate; WP2 è attivo sulla CNN small GHRP D1 candidata.
+
+La validazione iniziale ha superato 20/20 controlli su quattro rappresentanti. Il passaggio tecnico successivo è definito in docs/wp2-expanded-d1-permutation-validation-protocol-2026-12-19.md: 12 host x 5 seed x 5 trasformazioni = 300 controlli. La validazione estesa precede la generazione del benchmark WP4. MLP e ResNet sono rinviate come estensioni.
