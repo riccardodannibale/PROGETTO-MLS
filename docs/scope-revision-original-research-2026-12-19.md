@@ -139,3 +139,12 @@ Per ogni variante si controllano canonical round-trip byte-exact, schema, multis
 Protocollo: docs/wp4c-materialized-pair-validation-protocol-2026-12-19.md. Script: scripts/diagnostics/validate_d1_wp4c_materialized_pairs.py. Gli hash SHA-256 dei CSV WP4B sono fissati nello script per impedire di validare accidentalmente un manifest differente. WP5 resta bloccato fino al risultato di WP4C.
 
 **Limite del controllo benigno WP4B:** benigno è qui definito come permutazione sintetica uniforme del gruppo function-preserving, host-matched al checkpoint canonico. Non è un campione empirico di riordinamenti prodotti da training, esportazione o trasformazioni operative di modelli. La tesi deve delimitare le conclusioni a questo null sintetico; controlli naturali sono un'estensione separata.
+## WP4C — esito della validazione delle varianti materializzate
+
+PASS su 12 host stratificati, 144 coppie e 288 varianti in memoria. Recupero del rango dai tensori trasformati 288/288; decoding stego/support benigno 288/288; canonical round-trip byte-exact, canonical hash, schema, multiset bit-pattern, logits allclose e classi identiche 288/288; zero failure. CSV varianti locale SHA256 `863e1e2e9dbb313e2e5084922dc773f3d9e5941eccb7b3adec2b13759175ef18`.
+
+Questo è un controllo tecnico campionario su 12 host con input sintetici CPU FP32/eval; non dimostra risultati di detection e non copre tutte le 375.440 varianti. Report: reports/wp4c-materialized-pair-validation-results-2026-12-19.md.
+
+## WP5 — ordine degli esperimenti
+
+WP5A quantifica il support-membership oracle con canonicalizer/codec pubblici e formalizza il baseline permutation-invariant esatto. WP5B sviluppa detector position-sensitive usando le coordinate native, con split rigoroso per host e testset GHRP bloccato. WP5C valuta il transfer da detector addestrati su embedding value-changing. Nessun ID host, rank, payload, seed, path o metadata di generazione può essere usato come feature del detector.
