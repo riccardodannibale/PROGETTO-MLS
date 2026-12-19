@@ -17,7 +17,7 @@ Data aggiornamento: 19 dicembre 2026
 | WP4C — decoding e funzione | COMPLETATO — 288/288 varianti, zero errori |
 | WP5A — oracle pubblico e baseline invariant | COMPLETATO — 187.720/187.720 support checks benign e 187.720/187.720 decoding stego; report PASS |
 | WP5B — detector position-sensitive | COMPLETATO — AUROC test 0,7815/0,7278 a 16/32 bit; circa 0,5 a 64/90 bit |
-| WP5C — transfer da embedding value-changing | PREREGISTRATO — source OSL FSL X-LSB (E1-A inerte), preflight read-only da eseguire |
+| WP5C — transfer da embedding value-changing | PREFLIGHT PASS — source OSL FSL X-LSB (E1-A inerte); training pronto, non ancora avviato |
 | WP6 — limite teorico e scrittura | IN PARALLELO |
 
 ### Ultimo risultato — WP4C
@@ -63,6 +63,7 @@ Metrics CSV locale SHA256 `052cbc0c370fbe9a3ab2b149283b4dfbc4d524b5626d2284ce877
 
 ### WP5C — trasferimento few-shot preregistrato
 
+**Esito preflight eseguito dall'utente — PASS (19 dicembre 2026, 14:22 CET).** `py_compile` completato; lo script ha ispezionato 4.693/4.693 checkpoint. Hash D1 dataset/weights e payload E1-A verificati; WP4B/WP4C manifest e CSV cross-check PASS; uguaglianza multiset tra vettori flattenati e `weights.npy` PASS; split 3.286/704/703 e selezione delle 8.436 coppie target PASS. Il run è terminato con `WP5C_PREFLIGHT=PASS`. Il preflight non ha addestrato detector e non ha creato l'output dir del run.
 Protocollo: `docs/wp5c-fsl-to-permutation-transfer-protocol-2026-12-19.md`. Script: `scripts/diagnostics/run_d1_wp5c_fsl_transfer.py`.
 
 Source: tre detector OSL Siamese FSL distinti, addestrati con supporto 3 clean + 3 X-LSB-modified host dal solo train GHRP, per X=1/8/23. Il payload source è E1-A sintetico/inerto, SHA-256 `247e5e16196b26b75d9e9d2abf1b010c69a417c1b7ec2ccea5dca75cb247d01a`; non è il payload malware né un risultato paper-faithful di Model X-Ray.
