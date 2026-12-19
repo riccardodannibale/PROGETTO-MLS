@@ -85,3 +85,12 @@ Questo risultato valida l'implementazione dell'operatore per i quattro checkpoin
 La seconda esecuzione aggiornata del test, dopo l'aggiunta degli invarianti esatti, ha superato 20/20 casi (quattro checkpoint rappresentativi × cinque permutazioni). Per tutti i casi: `logits_allclose=True`, `classes_identical=True`, `schema_unchanged=True`, `bitpattern_multiset_unchanged=True`, `inverse_roundtrip_byte_exact=True`. Errore assoluto massimo delle logits: `9.53674316e-07` con ATOL `1e-5` e RTOL `1e-4`.
 
 Il test rafforza la validazione implementativa dell'operatore, ma non testa la rilevabilità steganografica, non copre tutti i 4.693 checkpoint e non soddisfa i requisiti E0. **La decisione formale non cambia: WP1 IN CORSO, WP2 BLOCCATO** fino al go/no-go E0 o a una revisione esplicita e concordata dello scope. Nessun training è stato lanciato.
+
+
+## 8. E0-A — esito audit di recuperabilità classwise del run da 690 righe (19 dicembre 2026)
+
+Il runner pinned concatena `X_test_b` e `X_test_m`, concatena le rispettive label, esegue un'unica `evaluate_model` e salva esclusivamente `repeat,X_hat,X,centroid,nn` (`run_exp1_scz_oml.py`, righe 70–81). Non salva predizioni/score individuali, embeddings o checkpoint detector. Con test bilanciato, la metrica combinata è `(a0+ai)/2`; da questo scalare non si ricavano univocamente `a0` e `ai`. **Le 690 esecuzioni classwise non sono recuperabili post-hoc.**
+
+Non si rilancia la sweep. I pilot classwise esistenti (X=1,22,23) sono basati su payload sintetico E1 A, split diversi e inizializzazioni non appaiate: sono diagnostica separata, non la scomposizione del run da 690. Report: `reports/e0a-690-classwise-recoverability-audit-2026-12-19.md`.
+
+Questa evidenza non risolve il payload journal né la provenienza D1, quindi non supera E0-A. E0-B resta non eseguito con D2/D4 assenti localmente; E0-C resta descrittivo. Lo stato formale resta **WP1 IN CORSO — WP2 BLOCCATO** fino al go/no-go E0 o a una revisione esplicita concordata.
