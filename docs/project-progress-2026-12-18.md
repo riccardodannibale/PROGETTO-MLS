@@ -4,7 +4,7 @@ Data aggiornamento: 19 dicembre 2026
 
 ## Revisione dello scope adottata
 
-**WP1 Model X-Ray: CHIUSO CON LIMITAZIONI. WP2 superato. WP3/H1 positivo. WP4A/WP4B/WP4C completati. WP5A PASS; WP5B completato; WP5C COMPLETATO con mancato transfer; WP6 in scrittura.**
+**WP1 Model X-Ray: CHIUSO CON LIMITAZIONI. WP2–WP5 COMPLETATI sullo scope D1. WP6 COMPLETATO: teoria e relazione finale integrate.**
 
 | WP | Stato corrente |
 |---|---|
@@ -18,7 +18,7 @@ Data aggiornamento: 19 dicembre 2026
 | WP5A — oracle pubblico e baseline invariant | COMPLETATO — 187.720/187.720 support checks benign e 187.720/187.720 decoding stego; report PASS |
 | WP5B — detector position-sensitive | COMPLETATO — AUROC test 0,7815/0,7278 a 16/32 bit; circa 0,5 a 64/90 bit |
 | WP5C — transfer da embedding value-changing | COMPLETATO — 3 source detector; X=8/23 source-positive; nessun transfer target (AUROC circa 0,5) |
-| WP6 — limite teorico e scrittura | IN PARALLELO |
+| WP6 — limite teorico e scrittura | COMPLETATO — teorema support gap, discussione integrata e relazione finale |
 
 ### Ultimo risultato — WP4C
 
@@ -557,3 +557,16 @@ Decisione invariata: E0-A paper-faithful non superato (payload e D1 non allineat
 
 
 WP3/H1 è stato pre-registrato in docs/wp3-native-order-content-prediction-protocol-2026-12-19.md e implementato in scripts/diagnostics/audit_d1_native_order_content_prediction.py. Il test usa i 3.286 host GHRP train per il fit, 704 validation e 703 test; due probe (logistico e HistGradientBoosting), quattro layer, null entro-host a 1.000 permutazioni, bootstrap per host a 2.000 repliche e correzione Holm sugli otto confronti. Nessun detector steganografico o modello CNN viene addestrato.
+
+
+### WP6 — esito finale e chiusura progetto (19 dicembre 2026)
+
+WP6 è completato. La relazione finale integra domanda di ricerca, background, modello formale del gruppo di permutazioni, codec affine, derivazione del limite oracle mediante Neyman–Pearson, baseline permutation-invariant, metodi, risultati WP2–WP5, discussione, limiti e bibliografia.
+
+Il risultato teorico centrale è il limite \\(\\operatorname{TPR}_{\\max}(\\alpha)=\\min(1,\\alpha/q)\\), con \\(q=2^b/N\\), per il modello di benign uniforme sul gruppo e stego uniforme su un supporto pubblico di cardinalità \\(2^b\\). È inclusa anche la dimostrazione condizionale dell'indistinguibilità marginale quando il supporto è estratto uniformemente e resta segreto; tale regime è teorico e non è stato testato sperimentalmente.
+
+**Stato conclusivo:** WP0 completato; WP1 chiuso con limitazioni (nessuna pretesa di replica paper-faithful); WP2, WP3, WP4A/B/C e WP5A/B/C completati; WP6 completato. La ricerca sperimentale è chiusa per il perimetro D1 CNN small GHRP STL10. MLP/ResNet, riordinamenti benigni empirici da pipeline reali e valutazione con chiave segreta restano future work, non prerequisiti della consegna corrente.
+
+Relazione sorgente: `report/final-report.md`. Versioni di consegna generate: `relazione_finale.docx` e `relazione_finale.pdf` (fornite separatamente). La relazione dichiara esplicitamente che la coorte D1 è una ricostruzione candidata non author-confirmed, che WP1 non è una replica riuscita e che il null benigno è sintetico e uniforme.
+
+Il completamento del repository non implica l'approvazione formale del docente né la consegna amministrativa sulla piattaforma d'esame: questi passaggi restano esterni al progetto tecnico.
