@@ -349,6 +349,7 @@ def main() -> int:
                 "validation_hosts": n_val_hosts,
                 "test_hosts": n_test_hosts,
                 "chance_top1": 1.0 / width,
+                "chance_top3": min(3, width) / width,
                 "validation_top1": val_top1,
                 "validation_top3": val_top3,
                 "test_top1": test_top1,
@@ -393,7 +394,7 @@ def main() -> int:
     host_path = out_dir / "wp3_test_host_metrics.csv"
     metric_fields = [
         "layer", "width", "feature_dim", "probe", "train_hosts",
-        "validation_hosts", "test_hosts", "chance_top1",
+        "validation_hosts", "test_hosts", "chance_top1", "chance_top3",
         "validation_top1", "validation_top3", "test_top1", "test_top3",
         "test_host_bootstrap_ci95_low", "test_host_bootstrap_ci95_high",
         "within_host_null_95", "within_host_null_p",
