@@ -137,6 +137,7 @@ def main() -> int:
     split_host_sets: dict[str, set[str]] = {
         split: set() for split in SPLITS
     }
+    pairs_per_host_bits: Counter[tuple[str, int]] = Counter()
 
     for row in rows:
         pair_id = row["pair_id"]
@@ -174,6 +175,7 @@ def main() -> int:
             raise RuntimeError("Stego payload decode mismatch for " + pair_id)
         payload_decode_checks += 1
 
+        pairs_per_host_bits[(host_id, bits)] += 1
         by_split_bits[(split, bits)].append({
             "host_id": host_id,
             "benign_inside": benign_inside,
@@ -187,6 +189,13 @@ def main() -> int:
         raise RuntimeError("One host appears in multiple GHRP splits")
     if any(len(splits) != 1 for splits in canonical_splits.values()):
         raise RuntimeError("Canonical-equivalent hosts cross GHRP splits")
+    if len(host_splits) != sum(EXPECTED_HOSTS.values()):
+        raise RuntimeError("Unexpected total number of unique hosts")
+    if any(count != REPEATS for count in pairs_per_host_bits.values()):
+        raise RuntimeError("A host does not have exactly 10 pairs per bit capacity")
+    expected_host_bit_keys = len(host_splits) * len(BITS)
+    if len(pairs_per_host_bits) != expected_host_bit_keys:
+        raise RuntimeError("Missing host x payload-capacity pair groups")
     if {split: len(ids) for split, ids in split_host_sets.items()} != EXPECTED_HOSTS:
         raise RuntimeError("Unexpected unique host counts by split")
 
