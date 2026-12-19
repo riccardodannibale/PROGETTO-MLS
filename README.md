@@ -32,7 +32,7 @@ La replica Model X-Ray è archiviata come riferimento metodologico con limitazio
 
 **WP5A:** PASS. L'oracolo sul testset ottiene AUROC/AUPRC=1/1 a 16/32/64 bit (FPR empirico 0 sul campione); a 90 bit FPR=0,737269, AUROC=0,631366, AUPRC=0,575616 e TPR oracle a FPR 0,1%=0,001369. La baseline permutation-invariant è esattamente AUROC=AUPRC=0,5. Report: reports/wp5a-oracle-and-invariant-baseline-results-2026-12-19.md.
 
-**Prossimo:** WP5B detector position-sensitive su tensori in ordine nativo, senza rank, payload, host ID o metadata. Protocollo e script saranno tracciati separatamente; il testset di 703 host resta bloccato fino alla valutazione finale.
+**Prossimo — WP5B:** detector position-sensitive sui soli 2.864 valori raw in ordine osservato. Protocollo preregistrato: docs/wp5b-position-sensitive-detector-protocol-2026-12-19.md. Script: scripts/diagnostics/train_d1_wp5b_position_sensitive.py. Testset di 703 host bloccato fino alla valutazione finale.
 
 **Regola operativa:** nessun altro training di replica Model X-Ray; nessun detector prima del benchmark benign-vs-stego appaiato e dei controlli anti-leakage.
 ## Aggiornamento verifiche D1 e trasformazioni (19 dicembre 2026)
