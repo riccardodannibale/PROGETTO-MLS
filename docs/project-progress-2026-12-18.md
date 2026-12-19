@@ -4,7 +4,7 @@ Data aggiornamento: 19 dicembre 2026
 
 ## Revisione dello scope adottata
 
-**WP1 Model X-Ray: CHIUSO CON LIMITAZIONI. WP2 superato. WP3/H1 positivo. WP4A/WP4B/WP4C completati. WP5A PASS sul manifest completo; WP5B detector position-sensitive è il prossimo gate.**
+**WP1 Model X-Ray: CHIUSO CON LIMITAZIONI. WP2 superato. WP3/H1 positivo. WP4A/WP4B/WP4C completati. WP5A PASS; WP5B primo detector learned completato; WP5C transfer è il prossimo gate.**
 
 | WP | Stato corrente |
 |---|---|
@@ -16,8 +16,8 @@ Data aggiornamento: 19 dicembre 2026
 | WP4B — manifest coppie benign/stego | COMPLETATO — 187.720 coppie, 375.440 varianti ricostruibili |
 | WP4C — decoding e funzione | COMPLETATO — 288/288 varianti, zero errori |
 | WP5A — oracle pubblico e baseline invariant | COMPLETATO — 187.720/187.720 support checks benign e 187.720/187.720 decoding stego; report PASS |
-| WP5B — detector position-sensitive | PRONTO — protocollo preregistrato e script; 2.864 valori raw, nessun metadata feature |
-| WP5C — transfer da embedding value-changing | DOPO WP5B |
+| WP5B — detector position-sensitive | COMPLETATO — AUROC test 0,7815/0,7278 a 16/32 bit; circa 0,5 a 64/90 bit |
+| WP5C — transfer da embedding value-changing | PROSSIMO — protocollo da finalizzare e run da eseguire |
 | WP6 — limite teorico e scrittura | IN PARALLELO |
 
 ### Ultimo risultato — WP4C
@@ -44,16 +44,26 @@ Per 16/32/64 bit il FPR=0 è empirico sul campione finito, non il valore teorico
 CSV locale SHA256 `6b797262d6251381bf30e836d49d0e3e7eea8ce8eccff561af5e7c9bb3e7041e`. Nessun checkpoint caricato/materializzato e nessun detector addestrato. Report: reports/wp5a-oracle-and-invariant-baseline-results-2026-12-19.md.
 
 
-### WP5B — prossimo esperimento preregistrato
+### WP5B — risultato del primo detector learned
 
-Nota operativa: il primo avvio si è fermato prima del training per due hash hardcoded trascritti male. Lo script è stato corretto: ora confronta il digest D1 direttamente con entrambi i manifest WP4B/WP4C oltre a verificare i CSV. Nessun detector è stato addestrato nel tentativo fallito.
+Il run è terminato con `WP5B_POSITION_SENSITIVE=COMPLETED`. Tutti i 4.693 host sono stati canonicalizzati; preflight WP4B/WP4C PASS; i quattro modelli SGD logistic sono stati addestrati su 3.286 host e valutati su 704 validation e 703 test host disgiunti.
 
-Protocollo: `docs/wp5b-position-sensitive-detector-protocol-2026-12-19.md`. Script: `scripts/diagnostics/train_d1_wp5b_position_sensitive.py`.
+| Payload | AUROC validation | AUPRC validation | AUROC test | AUPRC test | TPR ROC @ 1% FPR | TPR ROC @ 0,1% FPR |
+|---:|---:|---:|---:|---:|---:|---:|
+| 16 bit | 0,7832 | 0,7724 | 0,7815 | 0,7782 | 0,0962 | 0,0477 |
+| 32 bit | 0,7359 | 0,7259 | 0,7278 | 0,7274 | 0,0856 | 0,0410 |
+| 64 bit | 0,4997 | 0,5010 | 0,4960 | 0,4971 | 0,0073 | 0,0006 |
+| 90 bit | 0,4965 | 0,4970 | 0,4967 | 0,4985 | 0,0100 | 0,0014 |
 
-Detector lineare logistico SGD separato per 16/32/64/90 bit sui soli 2.864 valori float32 in ordine osservato; standardizzazione stimata solo su train, tre epoche, host-batch 32. Split: 3.286 train, 704 validation, 703 test. Test metriche AUROC/AUPRC/TPR@FPR 1% e 0,1%, bootstrap 500 repliche cluster per host. Rank/payload/host ID/pair ID/seed/path/split e metadata sono esclusi dalle feature. Il test non viene usato per fit o selezione.
-### Prossimo gate — WP5B
+Il segnale learned è positivo per 16/32 bit e assente per 64/90 bit. L'oracolo WP5A, invece, separava perfettamente il supporto nel campione a 16/32/64 bit: l'apprendimento dai soli pesi grezzi non recupera il vantaggio della side-information esatta. Baseline permutation-invariant: AUROC=AUPRC=0,5.
 
-Valutare detector position-sensitive usando esclusivamente i tensori permutati in ordine nativo. Sono vietati come feature rank, payload, host/pair ID, seed, path, split e metadati di generazione. Fit sul train host-level, selezione sul validation e testset dei 703 host bloccato fino all'inferenza finale; riportare AUROC/AUPRC/TPR@FPR 1% e 0,1%, con bootstrap cluster per host. WP5C valuterà in seguito il transfer da embedding value-changing.
+Nota: le TPR@FPR riportate sono punti della ROC costruita sul test set; sono descrittive, non soglie fissate su validation e poi applicate al test. AUROC/AUPRC sono i confronti threshold-free primari. Lo script ha calcolato anche IC bootstrap cluster per host (500 repliche), ma i valori numerici non sono nel log condiviso e restano nel CSV locale.
+
+Metrics CSV locale SHA256 `052cbc0c370fbe9a3ab2b149283b4dfbc4d524b5626d2284ce8776c3bda3e619`. Output: `$HOME/mlsec-local/runs/wp5b_position_sensitive_d1_20261219/`. Report: `reports/wp5b-position-sensitive-detector-results-2026-12-19.md`.
+
+### Prossimo gate — WP5C
+
+Valutare il trasferimento da embedding/detector value-changing verso la classificazione benign-vs-stego permutation-only. Nessun rank/payload/host/pair ID/seed/path/split o metadata generativo può diventare una feature. Mantenere split host-disjoint e test set bloccato fino all'inferenza finale.
 ---
 
 # Snapshot storico del progetto MLS (18 dicembre 2026; superato dalla decisione seguente)
