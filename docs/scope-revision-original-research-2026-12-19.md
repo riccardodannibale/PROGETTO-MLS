@@ -1,0 +1,78 @@
+# Revisione dello scope — dalla replica al contributo originale
+
+Data decisione: 19 dicembre 2026  
+Progetto: Beyond Value-Based Neural Weight Steganalysis: Detectability of Permutation-Coded Payloads in Pretrained Checkpoints
+
+## Decisione
+
+**La replica esatta di Model X-Ray esce dal percorso critico del progetto. WP1 è chiuso con limitazioni documentate; la ricerca originale permutation-only procede con una revisione esplicita dello scope.**
+
+Questa è una decisione gestionale sul perimetro del progetto, non l'affermazione che la replica sia impossibile in assoluto e non una certificazione di equivalenza ai risultati del paper. Gli esperimenti già eseguiti restano archiviati come diagnostica tecnica e confronto limitato; non verranno ripetuti per inseguire la riproduzione paper-faithful con gli artefatti attualmente disponibili.
+
+La revisione va resa esplicita al docente/supervisore se la consegna richiede formalmente la replica integrale come prerequisito. Il lavoro sperimentale originale qui definito non deve però restare fermo in attesa di nuove sweep Model X-Ray.
+
+## Perché fermare WP1
+
+Evidenze verificate:
+- D1 candidato locale hyp_fix + hyp_rand, epoch 50: 4.693 state_dict, internamente coerenti e con un'unica firma parametrica; resta una ricostruzione candidata non author-confirmed.
+- Run FSL UB da 690 osservazioni: esecuzione tecnicamente completa, ma usa il ramo random-payload perché MODELXRAY_PAYLOAD_FILE non era configurato.
+- Le accuratezze classwise a0 e ai non sono ricostruibili dai CSV aggregati: il runner pinned concatena benigno e attaccato, valuta una volta e salva solo centroid e nn; non salva predizioni, embeddings o detector checkpoint.
+- Pilot classwise separati disponibili solo per X=1,22,23 usano il payload sintetico inerte E1 A e non sono appaiati al run da 690 righe.
+- E0-B MaleficNet non è stato eseguito perché gli artefatti D2/D4 necessari non sono presenti nell'inventario locale registrato.
+- E0-C è un audit descrittivo delle cache, non un confronto completo e appaiato delle baseline.
+
+Conclusione: **NO-GO per dichiarare una replica paper-faithful con i materiali e gli output correnti.** Nessun'altra sweep Model X-Ray è autorizzata nel piano corrente.
+
+## Nuovo perimetro sperimentale consegnabile
+
+Si concentra la tesi su una coorte primaria e una domanda falsificabile: distinguere una permutazione steganografica da una permutazione benigna function-preserving applicata allo stesso host.
+
+| WP | Nuovo stato | Deliverable |
+|---|---|---|
+| WP0 — ambiente e provenance | COMPLETATO | repository, ambiente e manifest |
+| WP1 — Model X-Ray | CHIUSO CON LIMITAZIONI | report dei limiti e dei risultati diagnostici, nessuna pretesa di replica |
+| WP2 — permutazioni function-preserving | ATTIVO, scope D1 CNN | operatori CNN verificati su host multipli; MLP/ResNet rinviati |
+| WP3 — ordinamenti nativi | PROSSIMO | audit contenuto-posizione e test contro il null uniforme |
+| WP4 — benchmark benign-vs-stego | DOPO WP2/WP3 | dataset host-matched, varianti benign/stego e controlli anti-leakage |
+| WP5 — detection/transfer | DOPO WP4 | baseline, detector e ROC/AUPRC/TPR@FPR |
+| WP6 — teoria e scrittura | IN PARALLELO | support gap, limiti e relazione |
+
+### Restrizione architetturale
+
+La coorte primaria è la CNN piccola GHRP STL10 osservata in D1 (4.693 checkpoint candidati, 2.864 parametri per stato). Non si promettono risultati su MLP o ResNet18 nel nucleo consegnabile. La generalizzazione ad altre architetture diventa estensione/future work, salvo tempo e disponibilità di coorti comparabili.
+
+Il motivo è metodologico: prima si vuole costruire un benchmark appaiato e privo di leakage su una geometria reale completamente ispezionata, anziché combinare checkpoint eterogenei senza poter controllare la provenienza.
+
+## Piano di esecuzione aggiornato
+
+1. **WP2 — estendere il test operator:** 12 host selezionati (due radici GHRP × tre split × due strati dropout), cinque seed di permutazione per host, cinque casi (quattro layer singoli più combinazione), 300 verifiche totali. Tutti i test in FP32/eval, con logits, classi, schema, multiset bitwise e round-trip byte-exact. È un controllo tecnico, non training.
+2. **WP3 — audit H1:** definire un canonicalizer pubblico e deterministico per ogni layer; misurare se il contenuto del neurone predice la posizione nativa con split per host. Usare il test GHRP predefinito e confrontare col caso uniforme. Nessun detector steganografico in questa fase.
+3. **WP4 — costruzione appaiata:** per ciascun host, generare varianti benigne e stego a partire dallo stesso state_dict; non separare mai varianti dello stesso host tra train e test. Codificare payload con una mappa di rango verificabile e registrare side-information/chiavi.
+4. **WP5 — valutazione:** baseline permutation-invariant, detector permutation-specific e trasferimento value-based; metriche primarie AUROC, AUPRC, TPR@FPR 1% e 0,1%, con bootstrap raggruppato per host.
+5. **WP6 — interpretazione:** confrontare risultati empirici col limite support-gap e distinguere rilevazione di un riordino dalla rilevazione del payload.
+
+## Regole anti-dispersione
+
+- Nessun altro training/replica Model X-Ray senza una nuova domanda scientifica che lo giustifichi.
+- Nessun detector prima che WP4 produca un benchmark benign-vs-stego appaiato.
+- Nessuna espansione a MLP/ResNet prima di avere risultati validi sulla coorte CNN primaria.
+- Nessun confronto originale-vs-stego come test primario: il controllo negativo primario è la permutazione benigna host-matched.
+- Nessuna variante dello stesso host può comparire in più split.
+- I parametri non si modificano: si riordinano solo unità e assi consumer corrispondenti.
+- La baseline basata sul multiset dei pesi deve essere al caso; altrimenti c'è leakage o un errore nella costruzione dei dati.
+- Ogni esperimento ha manifest, seed, hash, commit, script, output grezzo e report.
+
+## Stato WP2 al momento della revisione
+
+La validazione preliminare D1 ha superato 20/20 casi su quattro checkpoint rappresentativi, incluse:
+- logits allclose (errore assoluto massimo 9.53674316e-7; ATOL=1e-5, RTOL=1e-4);
+- classi argmax identiche;
+- schema parametri invariato;
+- multiset globale dei bit-pattern float32 invariato;
+- inverse round-trip byte-exact.
+
+Questo PASS preliminare non è esteso a tutta la coorte. Il test pianificato su 12 host × 5 seed × 5 trasformazioni è il gate tecnico successivo prima di costruire il dataset WP4.
+
+## Tracciamento e approvazione
+
+Questa decisione aggiorna la pianificazione tecnica sulla base della richiesta esplicita di procedere con il contributo originale. Se il docente richiede ancora E0-A/B/C come prerequisito, la deviazione va comunicata e approvata; non si deve però descrivere il lavoro svolto come replica riuscita.
