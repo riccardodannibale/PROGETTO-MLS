@@ -22,7 +22,7 @@ Il 19 dicembre 2026 l'utente ha completato la validazione estesa WP2: 12 host (2
 
 Report: reports/d1-expanded-function-preserving-validation-results-2026-12-19.md. CSV e manifest grezzi restano locali, con CSV SHA256 990d9876f71f535de12c3d9018aa33cd6a1ac31b485d412d2c5f7f845ef49fb9.
 
-### Prossimo esperimento
+### Prossimo esperimento — pronto da eseguire
 
 WP3/H1: audit non circolare del legame tra descrittori del contenuto di un neurone (input e output weights/bias, con statistiche invarianti all'ordinamento dei canali vicini) e la sua posizione nativa. Un canonicalizer basato sul contenuto non deve essere valutato testando la sola uniformità della permutazione residua che esso stesso induce. La valutazione deve essere host-held-out, con null da permutazione interna a ciascun host e baseline casuale; nessuna variante dello stesso host va in train e test. Nessun detector steganografico o training FSL in questa fase.
 
@@ -479,3 +479,6 @@ Poiché il test è bilanciato, `A_combined=(a0+ai)/2`: una misura aggregata non 
 I pilot classwise già disponibili su X=1,22,23 usano payload sintetico E1 A e split separati; restano evidenza diagnostica autonoma, non possono essere attribuiti retroattivamente alle 690 esecuzioni o confrontati come run appaiati. Report: `reports/e0a-690-classwise-recoverability-audit-2026-12-19.md`.
 
 Decisione invariata: E0-A paper-faithful non superato (payload e D1 non allineati/confermati); E0-B non eseguito per D2/D4 mancanti nell'inventario locale; E0-C descrittivo e non appaiato. WP1 resta IN CORSO; WP2 BLOCCATO. Nessun training nuovo.
+
+
+WP3/H1 è stato pre-registrato in docs/wp3-native-order-content-prediction-protocol-2026-12-19.md e implementato in scripts/diagnostics/audit_d1_native_order_content_prediction.py. Il test usa i 3.286 host GHRP train per il fit, 704 validation e 703 test; due probe (logistico e HistGradientBoosting), quattro layer, null entro-host a 1.000 permutazioni, bootstrap per host a 2.000 repliche e correzione Holm sugli otto confronti. Nessun detector steganografico o modello CNN viene addestrato.
