@@ -335,3 +335,18 @@ Important source finding: pinned Figure 4 plotting code filters FSL to `X_hat ==
 No baseline training was launched. Cache repeats differ (FSL n=30, B1 n=3, B3/B4–B7 n=10), so these are unpaired descriptive reference curves, not a common split-level comparison.
 
 Next: keep E0-C as a source/cache comparison until test split and payload provenance are reconciled; do not run new baselines yet. Resume original WP1 requirements, including the unresolved E0-A payload/population provenance and missing E0-B D2/D4 artifacts. WP1 IN PROGRESS; WP2 BLOCKED.
+
+
+## E0-A — local 690-run vs cached FSL discrepancy quantified (19 December 2026)
+
+A read-only per-anchor comparison was added between the complete local 690-row FSL UB run and the pinned historical `results/exp1/fsl_osl.csv` cache. The comparison uses the same class-balanced metric form:
+- local 690 run: one balanced accuracy from a concatenated equal benign+attacked test set;
+- historic cache: derive `(a0+ai)/2` from its separate benign-only and attacked-only rows.
+
+The difference is substantial from X=8 onward. At X=22 the local 690 run has centroid/1-NN 0.5023/0.5094, while the historical derived class-balanced reference is 0.9844/0.9514. At X=23 the local run is 0.5547/0.6446 versus historical 0.9931/0.9798. At X=1 the two are close to chance.
+
+Full per-X comparison: `reports/data/e0a-local-690-vs-cached-classbalanced-per-x-2026-12-19.csv`; report: `reports/e0a-local-690-vs-cached-classbalanced-discrepancy-2026-12-19.md`.
+
+Do not interpret this as an error in the paper or a definitive cause. The local 690 run used unseeded pseudo-random payload bytes, a candidate D1 population of 4,693 models, and different/unpaired run randomness; historical cache payload/data/runtime provenance is not fully established. The K=3/10/20 diagnostic also used a different deterministic inert payload A. This is now a material open E0-A reproduction gap, not a reason to run more synthetic training.
+
+Decision: freeze further surrogate/payload support tests. Next WP1 work is read-only provenance reconciliation of D1 builder inputs/counts, local artifact manifests and reproduction-guide assumptions; E0-B remains unavailable because D2/D4 are absent. E0-C is audited descriptively with the metric mismatch recorded. WP1 IN PROGRESS; WP2 BLOCKED.
