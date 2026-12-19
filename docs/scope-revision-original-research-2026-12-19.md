@@ -187,3 +187,12 @@ Le TPR@FPR sono massimi empirici sulla ROC del test e quindi descrittivi, non st
 Metrics CSV SHA256: `052cbc0c370fbe9a3ab2b149283b4dfbc4d524b5626d2284ce8776c3bda3e619`. Report: `reports/wp5b-position-sensitive-detector-results-2026-12-19.md`.
 
 WP5B è chiuso come prima baseline learned. WP5C è il prossimo esperimento: trasferimento da embedding/detector value-changing, mantenendo esclusi i metadati di rango/payload e gli identificativi come feature.
+## WP5C — protocollo preregistrato di trasferimento few-shot (19 dicembre 2026)
+
+WP5C valuterà se l'embedding FSL OSL Siamese addestrato nel source value-changing X-LSB trasferisce alla distinzione permutation-only. Sono previsti tre source detector separati con X=1/8/23 e supporto 3 clean + 3 value-changed host scelti dal solo train GHRP. Si usa il payload E1-A (358 byte, SHA-256 `247e5e16196b26b75d9e9d2abf1b010c69a417c1b7ec2ccea5dca75cb247d01a`), documentato come sintetico e inerte, non payload malware e non replica paper-faithful.
+
+Target: 703 host test × quattro capacità 16/32/64/90 bit × WP4B repliche 0/4/9 = 8.436 coppie host-matched per source detector. Il target riceve solo GF images a x=0 dei checkpoint permutati; il rank è usato esclusivamente nel generatore offline e non è feature o input del modello. Readout predefiniti centroid e 1-NN, senza segno ricalibrato post-hoc. Source-domain validation/test è riportato come controllo di apprendimento X-LSB in-domain.
+
+Metriche target: AUROC/AUPRC principali, TPR punti della ROC test solo descrittivi e bootstrap cluster per host (500 repliche). TPR@FPR non sono soglie calibrate su validation. La conclusione, qualunque sia il risultato, resta circoscritta a OSL Siamese, support 3+3, E1-A source, D1 candidato e null benign uniforme sintetico.
+
+Protocollo: `docs/wp5c-fsl-to-permutation-transfer-protocol-2026-12-19.md`. Script: `scripts/diagnostics/run_d1_wp5c_fsl_transfer.py`. Prima del training si richiede py_compile e preflight read-only `--preflight-only`; nessun training inizia se `WP5C_PREFLIGHT=PASS` non è stampato.
